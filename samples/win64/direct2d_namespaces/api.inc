@@ -6,12 +6,14 @@ option win64:15
 option frame:auto
 option literals:on
 option vtable:on
+
 RECT struct
  left sdword ?
  top sdword ?
  right sdword ?
  bottom sdword ?
 RECT ends
+
 WNDCLASSEXW struct
  cbSize dword ?
  style dword ?
@@ -26,6 +28,7 @@ WNDCLASSEXW struct
  lpszClassName qword ?
  hIconSm qword ?
 WNDCLASSEXW ends
+
 PAINTSTRUCT struct
  hdc qword ?
  fErase dword ?
@@ -35,6 +38,7 @@ PAINTSTRUCT struct
  rgbReserved byte 32 dup(?)
  pad dword ?
 PAINTSTRUCT ends
+
 MSG struct
  hwnd qword ?
  message dword ?
@@ -46,67 +50,76 @@ MSG struct
  ptY sdword ?
  lPrivate dword ?
 MSG ends
+
 namespace Win32
-GetModuleHandleW proto (qword) :ptr
-GetLastError proto (dword)
-ExitProcess proto (void) :dword
-RegisterClassExW proto (word) :ptr
-CreateWindowExW proto (qword) :dword,:ptr,:ptr,:dword,:sdword,:sdword,:sdword,:sdword,:qword,:qword,:qword,:ptr
-DefWindowProcW proto (qword) :qword,:dword,:qword,:qword
-ShowWindow proto (dword) :qword,:sdword
-UpdateWindow proto (dword) :qword
-GetMessageW proto (sdword) :ptr,:qword,:dword,:dword
-TranslateMessage proto (dword) :ptr
-DispatchMessageW proto (qword) :ptr
-PostQuitMessage proto (void) :sdword
-BeginPaint proto (qword) :qword,:ptr
-EndPaint proto (dword) :qword,:ptr
-GetClientRect proto (dword) :qword,:ptr
-LoadCursorW proto (qword) :qword,:ptr
-SetTimer proto (qword) :qword,:qword,:dword,:ptr
-DestroyWindow proto (dword) :qword
-InvalidateRect proto (dword) :qword,:ptr,:dword
+    GetModuleHandleW proto (qword) :ptr
+    GetLastError proto (dword)
+    ExitProcess proto (void) :dword
+    RegisterClassExW proto (word) :ptr
+    CreateWindowExW proto (qword) :dword,:ptr,:ptr,:dword,:sdword,:sdword,:sdword,:sdword,:qword,:qword,:qword,:ptr
+    DefWindowProcW proto (qword) :qword,:dword,:qword,:qword
+    ShowWindow proto (dword) :qword,:sdword
+    UpdateWindow proto (dword) :qword
+    GetMessageW proto (sdword) :ptr,:qword,:dword,:dword
+    TranslateMessage proto (dword) :ptr
+    DispatchMessageW proto (qword) :ptr
+    PostQuitMessage proto (void) :sdword
+    BeginPaint proto (qword) :qword,:ptr
+    EndPaint proto (dword) :qword,:ptr
+    GetClientRect proto (dword) :qword,:ptr
+    LoadCursorW proto (qword) :qword,:ptr
+    SetTimer proto (qword) :qword,:qword,:dword,:ptr
+    DestroyWindow proto (dword) :qword
+    InvalidateRect proto (dword) :qword,:ptr,:dword
 endnamespace
+
 namespace D2D
-D2D1CreateFactory proto (dword) :dword,:ptr,:ptr,:ptr
-RenderProperties struct
- kind dword 0
- format dword 0
- alphaMode dword 0
- dpiX real4 0.0
- dpiY real4 0.0
- usage dword 0
- minLevel dword 0
-RenderProperties ends
-WindowProperties struct
- hwnd qword 0
- pixelWidth dword 0
- pixelHeight dword 0
- options dword 0
- padding dword 0
-WindowProperties ends
-Color struct
- red real4 0.0
- green real4 0.0
- blue real4 0.0
- alpha real4 1.0
-Color ends
-RoundedRectangle struct
- left real4 0.0
- top real4 0.0
- right real4 0.0
- bottom real4 0.0
- radiusX real4 0.0
- radiusY real4 0.0
-RoundedRectangle ends
-Ellipse struct
- centerX real4 0.0
- centerY real4 0.0
- radiusX real4 0.0
- radiusY real4 0.0
-Ellipse ends
+    D2D1CreateFactory proto (dword) :dword,:ptr,:ptr,:ptr
+    
+    RenderProperties struct
+        kind dword 0
+        format dword 0
+        alphaMode dword 0
+        dpiX real4 0.0
+        dpiY real4 0.0
+        usage dword 0
+        minLevel dword 0
+    RenderProperties ends
+
+    WindowProperties struct
+        hwnd qword 0
+        pixelWidth dword 0
+        pixelHeight dword 0
+        options dword 0
+        padding dword 0
+    WindowProperties ends
+
+    Color struct
+        red real4 0.0
+        green real4 0.0
+        blue real4 0.0
+        alpha real4 1.0
+    Color ends
+
+    RoundedRectangle struct
+        left real4 0.0
+        top real4 0.0
+        right real4 0.0
+        bottom real4 0.0
+        radiusX real4 0.0
+        radiusY real4 0.0
+    RoundedRectangle ends
+
+    Ellipse struct
+        centerX real4 0.0
+        centerY real4 0.0
+        radiusX real4 0.0
+        radiusY real4 0.0
+    Ellipse ends
+
 COMINTERFACE IUnknown
 ENDCOMINTERFACE
+
 COMINTERFACE Factory
  ReloadSystemMetrics qword 0
  GetDesktopDpi qword 0
@@ -123,6 +136,7 @@ COMINTERFACE Factory
  CreateDxgiSurfaceRenderTarget qword 0
  CreateDCRenderTarget qword 0
 ENDCOMINTERFACE
+
 COMINTERFACE WindowTarget
  GetFactory qword 0
  CreateBitmap qword 0
@@ -182,9 +196,11 @@ COMINTERFACE WindowTarget
  CVIRTUAL Resize, <DWORD>, :PTR
  GetHwnd qword 0
 ENDCOMINTERFACE
+
 ; Only IUnknown methods are used on the brush; its later methods are omitted.
 COMINTERFACE Brush
 ENDCOMINTERFACE
+
 .errnz Factoryvtbl.CreateHwndRenderTarget - 14*8
 .errnz WindowTargetvtbl.CreateSolidColorBrush - 8*8
 .errnz WindowTargetvtbl.FillRoundedRectangle - 19*8
@@ -195,7 +211,9 @@ ENDCOMINTERFACE
 .errnz WindowTargetvtbl.Resize - 58*8
 .errnz sizeof RenderProperties - 28
 .errnz sizeof WindowProperties - 24
+
 endnamespace
+
 .errnz sizeof WNDCLASSEXW - 80
 .errnz sizeof PAINTSTRUCT - 72
 .errnz sizeof MSG - 48
