@@ -344,7 +344,12 @@ static struct namespace_info *NamespacePath(const char *name, const char **leaf,
         for (scan = ns; scan; scan = (!absolute && first ? scan->parent : NULL)) {
             n = NamespaceChild(scan, part);
             if (n) break;
-            if (NamespaceRaw(scan, part)) { EmitErr(SYNTAX_ERROR_EX, name); return NULL; }
+            if (NamespaceRaw(scan, part)) {
+                /* Macro arguments may contain non-namespace qualification.
+                 * A speculative lookup must not diagnose their syntax. */
+                if (create) EmitErr(SYNTAX_ERROR_EX, name);
+                return NULL;
+            }
         }
         if (!n && create) n = NamespaceNew(ns, part);
         if (!n) return NULL;

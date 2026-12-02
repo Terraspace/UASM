@@ -1,0 +1,21 @@
+Speculative namespace lookup regression (2026-12-02)
+
+NamespacePath returns not-found without a diagnostic when a lookup encounters
+an ordinary symbol where a namespace would be required. Creating a symbol still
+reports the invalid qualification. Namespace syntax and tokenization unchanged.
+
+macro_arguments.asm covers data labels, text macros, types, numeric equates,
+registers, undefined heads, quoted text, real namespace lookup and a forward
+branch requiring another pass. Expected BIN is independently constructed:
+90, eight A5 bytes, 2A, E9 8C 00 00 00, 140 NOPs, A5 C3, three alignment zeros,
+and eight data zeros. The pre-fix executable rejects this fixture.
+
+Three negative fixtures cover ordinary-symbol qualifiers in references and
+nested paths, and qualified definitions. Existing namespace declaration,
+scope, collision and undefined-path cases remain unchanged.
+
+Windows MSVC x64 release: Go tests pass; 861 passed, 0 failed, 0 incomplete.
+Linux GCC x64 release: Go tests pass; 861 passed, 0 failed, 0 incomplete.
+Windows DEBUG_OUT: all 31 namespace cases pass both normally and with -nfp.
+No existing EXP files changed. No full external ObjAsm project run was required
+or performed; the supplied minimal argument forms are covered locally.
