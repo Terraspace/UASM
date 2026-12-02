@@ -370,7 +370,10 @@ struct asym *CreateConstant( struct asm_tok tokenarray[] )
     sym = SymFindDefinition( name );
 	
 	/* UASM 2.46.10 Ensure that struct.member references are also encoded as text macros so they expand correctly in invoke */
-	symA = SymSearch(tokenarray[2].string_ptr);
+	/* Only an identifier followed by a dot can name a structure member.
+     * In particular, do not look up the contents of a text literal. */
+    symA = (tokenarray[2].token == T_ID && tokenarray[3].token == T_DOT)
+        ? SymSearch(tokenarray[2].string_ptr) : NULL;
 	if (symA && symA->mem_type == MT_TYPE && tokenarray[3].token == T_DOT)
 	{
 		memset(&retok, 0, MAX_LINE_LEN);

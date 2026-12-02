@@ -1,0 +1,18 @@
+Long text EQU lookup regression - 2026-12-02
+
+The struct.member special case in CreateConstant now performs a symbol lookup
+only for T_ID followed by T_DOT. Text-literal contents are not identifiers.
+No symbol-length limit or general namespace lookup semantics changed.
+
+long_text_equates.asm checks the complete WinHTTP OR expression (127), a
+namespace-qualified text equate passed to a macro, and 248/900-character
+string payloads in a namespace. Independently constructed expected bytes:
+two little-endian DWORDs of 127, 1148 ASCII x bytes, one DWORD of 127.
+The previous executable fails this fixture with A2070.
+long_identifier_err.asm confirms a 248-character identifier still errors.
+
+Windows MSVC x64 and Linux GCC x64: Go tests pass; each full suite reports
+863 passed, 0 failed, 0 incomplete. Windows DEBUG_OUT: all 33 namespace cases
+pass with FASTPASS enabled and with -nfp.
+The complete WinHTTP expression also assembles standalone with the fix.
+No existing EXP files changed. Performance changes are deferred.
