@@ -1,0 +1,34 @@
+Root-scope lookup fast path - 2026-12-02
+
+Scope: item 1 only. Module-level unqualified root lookups bypass namespace
+metadata checks and scope traversal. Root misses no longer repeat the same
+search to restore insertion state. NamespaceRaw still prepares pending_name,
+pending_namespace and gsym. Local lookup/used tracking and qualified lookup
+behaviour are unchanged. The active scope is tested, not sticky NamespaceUsed,
+so this also works after transient qualification and after ENDNAMESPACE.
+
+No tokenizer, hash algorithm, namespace-child indexing, local-search deduplication,
+or instruction-selection changes are included.
+
+Regression: root_lookup.asm exercises root creation/reference before and after
+an invalid-but-consumed macro qualification, entry/exit of a namespace, absolute
+root references and a forward equate. Independently constructed expected bytes.
+Windows MSVC x64 and Linux GCC x64: Go tests pass; 864 passed, 0 failed,
+0 incomplete. Windows DEBUG_OUT: all 34 namespace cases pass normally and -nfp.
+
+Alternating before/after release benchmark medians, excluding warm-up:
+Linux (nine samples per executable):
+  60,000 global EQU definitions + references: 0.170783 -> 0.160456 s (6.05% faster)
+  200,000 global-reference instructions:      0.422115 -> 0.415138 s (1.65% faster)
+  Same instructions inside one namespace:    0.509819 -> 0.508907 s
+  Qualified references across 128 namespaces: 0.964583 -> 0.971548 s
+  Mixed instruction workload:                0.446838 -> 0.452785 s
+All five benchmark BIN files compare byte-for-byte equal.
+Windows game (seven samples per executable): 1.346158 -> 1.370674 s (1.82% slower).
+Game non-debug file-backed section contents are identical; BSS has no file data.
+Debug paths/timestamps are not compared byte-for-byte for the game; debug output
+is covered by the regression suite's existing normalizers.
+
+Small timing changes are not evidence of a universal speedup. The measurable
+benefit is currently strongest for definition-heavy global code. The reporter's
+project was unavailable, so these results do not attribute its 37s/48s slowdown.

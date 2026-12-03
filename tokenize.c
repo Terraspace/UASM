@@ -960,24 +960,34 @@ static ret_code get_id( struct asm_tok *buf, struct line_status *p )
     char *p1  = p->input;
     int  index;
     unsigned size;
+    bool qualified = FALSE;
 	int len = 0;
 	int i = 0;
 #if CONCATID || DOTNAMEX
 continue_scan:
 #endif
-    if (src[0] == ':' && src[1] == ':') { *dst++ = *src++; *dst++ = *src++; }
+    if (src[0] == ':' && src[1] == ':') {
+        *dst++ = *src++; *dst++ = *src++;
+        qualified = TRUE;
+    }
+scan_identifier:
+    /* The common path classifies each character once. Qualification is only
+     * possible at the end of an ordinary identifier component. */
     do {
         *dst++ = *src++;
-        if (!fast_is_valid_id_char(*src) && src[0] == ':' && src[1] == ':' &&
-            (islalpha(src[2]) || src[2]=='_' || src[2]=='@' || src[2]=='$' || src[2]=='?')) {
-            int head;
-            *dst = 0;
-            head = FindResWord(p->output, dst - p->output);
-            /* INVOKE's existing register-pair syntax is not qualification. */
-            if (head && head < SPECIAL_LAST && SpecialTable[head].type == RWT_REG) break;
+    } while (fast_is_valid_id_char(*src));
+    if (src[0] == ':' && src[1] == ':' &&
+        (islalpha(src[2]) || src[2]=='_' || src[2]=='@' || src[2]=='$' || src[2]=='?')) {
+        int head;
+        *dst = 0;
+        head = FindResWord(p->output, dst - p->output);
+        /* INVOKE's existing register-pair syntax is not qualification. */
+        if (!(head && head < SPECIAL_LAST && SpecialTable[head].type == RWT_REG)) {
             *dst++ = *src++; *dst++ = *src++;
+            qualified = TRUE;
+            goto scan_identifier;
         }
-    } while ( fast_is_valid_id_char( *src ) );
+    }
 #if CONCATID
     /* v2.05: in case there's a backslash right behind
      * the ID, check if a line concatenation is to occur.
@@ -1019,7 +1029,9 @@ continue_scan:
         buf->string_ptr = "?";
         return( NOT_ERROR );
     }
-    index = strstr(p->output, "::") ? 0 : FindResWord( p->output, size );
+    /* Preserve the old classification of a truncated, invalid identifier. */
+    if (size > MAX_ID_LEN) qualified = strstr(p->output, "::") != NULL;
+    index = qualified ? 0 : FindResWord( p->output, size );
     /* Namespace delimiters are contextual keywords. They cannot change scope
      * inside a type/procedure, and member access always names an identifier.
      * PROC/PROTO parameters are tokenized before CurrProc has been entered.

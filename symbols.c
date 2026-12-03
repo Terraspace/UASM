@@ -365,6 +365,11 @@ static struct asym *NamespaceLookup(const char *name, bool declaration)
     struct namespace_info *ns;
     struct asym *sym;
     const char *leaf = name;
+    /* Ordinary module-level names need neither scope traversal nor local lookup.
+     * Test the active scope rather than NamespaceUsed: a transient qualified
+     * lookup must not permanently penalize subsequent global-only source. */
+    if (current_namespace == &root_namespace && !CurrProc && !strstr(name, "::"))
+        return NamespaceRaw(&root_namespace, name);
     /* Shared assembler-generated metadata/helpers are module-owned. */
     if (!strcmp(name, "$xdatasym") || !strncmp(name, "@__uasm_stack_probe_", 20))
         return NamespaceRaw(&root_namespace, name);
@@ -374,6 +379,11 @@ static struct asym *NamespaceLookup(const char *name, bool declaration)
         return NamespaceRaw(ns, leaf);
     }
     if (CurrProc && SymFindLocalDeclare(name)) return SymFindRaw(name);
+    /* The root has no parent to search and already owns a missing name.
+     * Keep NamespaceRaw's pending insertion state, but avoid the repeated
+     * search below on a miss. This also applies after leaving a namespace. */
+    if (current_namespace == &root_namespace)
+        return NamespaceRaw(&root_namespace, name);
     for (ns = current_namespace; ns; ns = declaration ? NULL : ns->parent) {
         sym = NamespaceRaw(ns, name);
         if (sym) return sym;

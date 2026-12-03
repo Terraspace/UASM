@@ -1102,7 +1102,7 @@ OPTFUNC(SetWin64)
       }
 
 
-    /* Smart modes retain their historic defaults but honour an explicit stack base. */
+    /* WIN64 modes control frame policies, never the selected stack base. */
     if (opndx.llvalue & W64F_SMART || opndx.llvalue > 7) 
 	{  
         /* In this case STACKBASESUPP must be set */
@@ -1114,22 +1114,7 @@ OPTFUNC(SetWin64)
 			opndx.llvalue = 11;        /* Preserve the existing 8-14 aliases of mode 11. */
 		ModuleInfo.frame_auto = 1; /* frame auto must also be implied for all stackbase rsp options */
       
-		/* Keep the historic RSP default unless STACKBASE was specified. */
-		if (!ModuleInfo.stackbase_explicit && ModuleInfo.basereg[ModuleInfo.Ofssize] != T_RSP)
-		{
-            EmitWarn(2, STACKBASE_CHANGED);
 
-			ModuleInfo.basereg[ModuleInfo.Ofssize] = T_RSP;
-			if (!ModuleInfo.g.StackBase) 
-			{
-				ModuleInfo.g.StackBase = CreateVariable("@StackBase", 0);
-				ModuleInfo.g.StackBase->predefined = TRUE;
-				ModuleInfo.g.StackBase->sfunc_ptr = UpdateStackBase;
-				ModuleInfo.g.ProcStatus = CreateVariable("@ProcStatus", 0);
-				ModuleInfo.g.ProcStatus->predefined = TRUE;
-				ModuleInfo.g.ProcStatus->sfunc_ptr = UpdateProcStatus;
-			}
-		}
 	}
 	else
 	{
