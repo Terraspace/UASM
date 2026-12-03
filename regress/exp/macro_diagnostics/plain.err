@@ -1,0 +1,3 @@
+..\src\macro_diagnostics\plain.inc(2) : Error A2102: Symbol not defined : missing_plain
+ ..\src\macro_diagnostics\plain.inc(2): Included by
+  ..\src\macro_diagnostics\plain.asm(2): Main line code

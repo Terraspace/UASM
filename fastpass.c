@@ -86,6 +86,7 @@ void StoreLine( const char *srcline, int flags, uint_32 lst_position )
     LineStoreCurr->next = NULL;
     LineStoreCurr->namespace_scope = NamespaceCurrent();
     LineStoreCurr->lineno = GetLineNumber();
+    LineStoreCurr->source_trace = SaveSourceTrace();
     if ( MacroLevel ) {
         LineStoreCurr->srcfile = 0xfff;
     } else {

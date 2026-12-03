@@ -1,0 +1,10 @@
+..\src\macro_diagnostics\loop.inc(4) : Error A2102: Symbol not defined : missing_symbol
+ Broken(1)[defs.inc]: Macro called from
+  MacroLoop(1): iteration 1: Macro called from
+   ..\src\macro_diagnostics\loop.inc(4): Included by
+    ..\src\macro_diagnostics\loop.asm(3): Main line code
+..\src\macro_diagnostics\loop.inc(4) : Error A2102: Symbol not defined : missing_symbol
+ Broken(1)[defs.inc]: Macro called from
+  MacroLoop(1): iteration 2: Macro called from
+   ..\src\macro_diagnostics\loop.inc(4): Included by
+    ..\src\macro_diagnostics\loop.asm(3): Main line code

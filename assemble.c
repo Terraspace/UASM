@@ -1198,6 +1198,7 @@ static int OnePass( void )
 #endif
             NamespaceRestore(LineStoreCurr->namespace_scope);
             set_curr_srcfile( LineStoreCurr->srcfile, LineStoreCurr->lineno );
+            RestoreSourceTrace(LineStoreCurr->source_trace);
             /* v2.06: list flags now initialized on the top level */
             ModuleInfo.line_flags = 0;
             MacroLevel = ( LineStoreCurr->srcfile == 0xFFF ? 1 : 0 );
@@ -1211,6 +1212,7 @@ static int OnePass( void )
                 ParseLine( ModuleInfo.tokenarray );
             LineStoreCurr = LineStoreCurr->next;
         }
+        RestoreSourceTrace(NULL);
     } else
 #endif
     {

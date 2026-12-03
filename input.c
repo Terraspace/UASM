@@ -60,11 +60,34 @@ enum src_item_type {
     SIT_MACRO,
 };
 
+#if FASTPASS
+/* Immutable nodes share unchanged callers. Names are copied because macros may
+ * be purged/redefined and source-stack items are recycled before replay. */
+struct source_trace {
+    struct source_trace *next;
+#if FASTMEM==0
+    struct source_trace *allocated_next;
+#endif
+    uint_32 line_num;
+    unsigned srcfile;
+    unsigned iteration;
+    uint_8 type;
+    char name[1];
+};
+static struct source_trace *replay_trace;
+#if FASTMEM==0
+static struct source_trace *allocated_traces;
+#endif
+#endif
+
 /* item on src stack ( contains currently open source files & macros ) */
 struct src_item {
     struct src_item     *next;
     uint_8              type;       /* item type ( see enum src_item_type ) */
     uint_16             srcfile;    /* index of file in ModuleInfo.g.FNames */
+#if FASTPASS
+    struct source_trace *trace;
+#endif
     union {
         void            *content;   /* generic */
         FILE            *file;      /* if item is a file */
@@ -416,6 +439,9 @@ void AddFileSeq( unsigned file )
     curr->type = type;
     curr->content = pv;
     curr->line_num = 0;
+#if FASTPASS
+    curr->trace = NULL;
+#endif
     return( curr );
 }
 
@@ -454,6 +480,51 @@ unsigned get_curr_srcfile( void )
 }
 
 #if FASTPASS
+static struct source_trace *SaveTraceItem(struct src_item *item)
+{
+    struct source_trace *parent = item->next ? SaveTraceItem(item->next) : NULL;
+    struct source_trace *trace = item->trace;
+    const char *name = item->type == SIT_MACRO ? item->mi->macro->name : "";
+    if (trace && trace->next == parent && trace->line_num == item->line_num)
+        return trace;
+    trace = LclAlloc(sizeof(*trace) + strlen(name));
+#if FASTMEM==0
+    trace->allocated_next = allocated_traces;
+    allocated_traces = trace;
+#endif
+    trace->next = parent;
+    trace->line_num = item->line_num;
+    trace->type = item->type;
+    trace->iteration = 0;
+    trace->srcfile = 0;
+    strcpy(trace->name, name);
+    if (item->type == SIT_FILE)
+        trace->srcfile = item->srcfile;
+    else if (*name)
+        trace->srcfile = ((struct dsym *)item->mi->macro)->e.macroinfo->srcfile;
+    else
+        trace->iteration = item->mi->macro->value + 1;
+    item->trace = trace;
+    return trace;
+}
+
+struct source_trace *SaveSourceTrace(void)
+{
+    /* Ordinary main-file lines already have a filename/line in line_item. */
+    return src_stack && src_stack->next ? SaveTraceItem(src_stack) : NULL;
+}
+
+void RestoreSourceTrace(struct source_trace *trace)
+{
+    struct source_trace *file;
+    replay_trace = trace;
+    for (file = trace; file; file = file->next)
+        if (file->type == SIT_FILE) {
+            src_stack->srcfile = file->srcfile;
+            break;
+        }
+}
+
 void set_curr_srcfile( unsigned file, uint_32 line_num )
 /******************************************************/
 {
@@ -480,6 +551,14 @@ int GetCurrSrcPos( char *buffer )
 {
     struct src_item *curr;
 
+#if FASTPASS
+    if (replay_trace) {
+        struct source_trace *trace;
+        for (trace = replay_trace; trace; trace = trace->next)
+            if (trace->type == SIT_FILE)
+                return sprintf(buffer, ModuleInfo.EndDirFound == FALSE ? "%s(%" I32_SPEC "u) : " : "%s : ", GetFName(trace->srcfile)->fname, trace->line_num);
+    }
+#endif
     for( curr = src_stack; curr; curr = curr->next ) {
         if ( curr->type == SIT_FILE ) {
             return( sprintf( buffer, ModuleInfo.EndDirFound == FALSE ? "%s(%" I32_SPEC "u) : " : "%s : ", GetFName( curr->srcfile )->fname , curr->line_num ) );
@@ -499,6 +578,22 @@ void print_source_nesting_structure( void )
     struct src_item *curr;
     unsigned        tab = 1;
 
+#if FASTPASS
+    if (replay_trace) {
+        struct source_trace *trace;
+        for (trace = replay_trace; trace->next; trace = trace->next) {
+            if (trace->type == SIT_FILE)
+                PrintNote(NOTE_INCLUDED_BY, tab, "", GetFName(trace->srcfile)->fname, trace->line_num);
+            else if (!*trace->name)
+                PrintNote(NOTE_ITERATION_MACRO_CALLED_FROM, tab, "", "MacroLoop", trace->line_num, trace->iteration);
+            else
+                PrintNote(NOTE_MACRO_CALLED_FROM, tab, "", trace->name, trace->line_num, GetFNamePart(GetFName(trace->srcfile)->fname));
+            tab++;
+        }
+        PrintNote(NOTE_MAIN_LINE_CODE, tab, "", GetFName(trace->srcfile)->fname, trace->line_num);
+        return;
+    }
+#endif
     /* in main source file? */
     if ( src_stack == NULL || src_stack->next == NULL )
         return;
@@ -859,6 +954,12 @@ void InputInit( void )
     struct src_item *fl;
 
     SrcFree = NULL; /* v2.11 */
+#if FASTPASS
+    replay_trace = NULL;
+#if FASTMEM==0
+    allocated_traces = NULL;
+#endif
+#endif
 #if FILESEQ
     FileSeq.head = NULL;
 #endif
@@ -895,6 +996,13 @@ void InputFini( void )
         MemFree( ModuleInfo.g.IncludePath );
 
     /* free items in ModuleInfo.g.FNames ( and FreeFile, if FASTMEM==0 ) */
+#if FASTPASS && FASTMEM==0
+    while (allocated_traces) {
+        struct source_trace *next = allocated_traces->allocated_next;
+        LclFree(allocated_traces);
+        allocated_traces = next;
+    }
+#endif
     FreeFiles();
     ModuleInfo.tokenarray = NULL;
     LclFree( srclinebuffer );

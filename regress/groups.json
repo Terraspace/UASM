@@ -1,4 +1,5 @@
 {
+  "macro_diagnostics": ["-q", "-win64"],
   "new_instructions": [
     "-q",
     "-bin"

@@ -87,6 +87,9 @@ extern void     ClearSrcStack( void );
 extern unsigned get_curr_srcfile( void );
 #if FASTPASS
 extern void     set_curr_srcfile( unsigned, uint_32 );
+struct source_trace;
+extern struct source_trace *SaveSourceTrace(void);
+extern void RestoreSourceTrace(struct source_trace *);
 #endif
 extern const struct fname_item *GetFName( unsigned );
 #ifdef DEBUG_OUT

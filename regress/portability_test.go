@@ -46,3 +46,19 @@ func TestCOFFFilePathNormalization(t *testing.T) {
 		t.Fatal("malformed object changed")
 	}
 }
+
+func TestPortableIncludeDiagnostics(t *testing.T) {
+	a := []byte("../src/group/inner.inc(2): Included by\n")
+	b := bytes.ReplaceAll(a, []byte("/"), []byte("\\"))
+	if d, _ := compare(a, b, ".err"); d != "" {
+		t.Fatal(d)
+	}
+	for _, changed := range [][]byte{
+		bytes.Replace(b, []byte("inner.inc"), []byte("other.inc"), 1),
+		bytes.Replace(b, []byte("(2)"), []byte("(3)"), 1),
+	} {
+		if d, _ := compare(a, changed, ".err"); d == "" {
+			t.Fatal("include provenance change ignored")
+		}
+	}
+}

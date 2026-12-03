@@ -32,6 +32,7 @@ struct line_item {
     uint_32 lineno:20, srcfile:12;
     uint_32 list_pos; /* position .LST file */
     void *namespace_scope; /* scope before this cached line executes */
+    struct source_trace *source_trace; /* immutable diagnostic provenance */
     char line[1];
 };
 

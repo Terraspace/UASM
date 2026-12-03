@@ -405,7 +405,7 @@ var listingBanner = regexp.MustCompile(`^UASM v[0-9]+\.[0-9]+[^,\r\n]*, [A-Z][a-
 
 var listingTiming = regexp.MustCompile(`(?m)^([^\r\n]+: [0-9]+ lines, [0-9]+ passes, )[0-9]+( ms, [0-9]+ warnings, [0-9]+ errors\r?\n)\z`)
 
-var diagnosticSourcePath = regexp.MustCompile(`(?i)\.\.[\\/]src[\\/][^\r\n()<>" ]+\.asm`)
+var diagnosticSourcePath = regexp.MustCompile(`(?i)\.\.[\\/]src[\\/][^\r\n()<>" ]+\.(?:asm|inc)`)
 
 func portableText(b []byte) []byte {
 	b = bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n"))

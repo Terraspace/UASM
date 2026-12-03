@@ -1,0 +1,4 @@
+..\src\macro_diagnostics\firstpass.inc(5) : Error A2049: Invalid instruction operands
+ BadOperands(1)[firstpass.inc]: Macro called from
+  ..\src\macro_diagnostics\firstpass.inc(5): Included by
+   ..\src\macro_diagnostics\firstpass.asm(2): Main line code

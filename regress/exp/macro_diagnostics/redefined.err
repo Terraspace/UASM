@@ -1,0 +1,4 @@
+..\src\macro_diagnostics\logic.inc(2) : Error A2102: Symbol not defined : missing_symbol
+ Broken(1)[defs.inc]: Macro called from
+  ..\src\macro_diagnostics\logic.inc(2): Included by
+   ..\src\macro_diagnostics\redefined.asm(3): Main line code
