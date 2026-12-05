@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory(prefix='uasm-macro-diagnostics-') as folder:
         shutil.copy2(file, root / file.name)
     names = sorted(p.name for p in source.glob('*.asm'))
     # One process exercises module cleanup and recycled source-stack records.
-    result = subprocess.run([assembler, '-q', '-win64', *names], cwd=root, capture_output=True)
+    result = subprocess.run([assembler, '-q', '-win64', *sys.argv[2:], *names], cwd=root, capture_output=True)
     assert result.returncode != 0, 'Expected intentional assembly errors'
     for name in names:
         err = Path(name).with_suffix('.err')

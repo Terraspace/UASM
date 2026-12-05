@@ -1046,8 +1046,6 @@ ret_code MacroDir( int i, struct asm_tok tokenarray[] )
         macro->e.macroinfo = LclAlloc( sizeof( struct macro_info ) );
         memset( macro->e.macroinfo, 0, sizeof( struct macro_info ) );
     }
-    macro->e.macroinfo->srcfile = get_curr_srcfile();
-
     if ( ( Parse_Pass == PASS_1 ) || ( macro->sym.variable ) ) {
         /* is the macro redefined? */
         if ( macro->e.macroinfo->data != NULL ) {
@@ -1065,6 +1063,9 @@ ret_code MacroDir( int i, struct asm_tok tokenarray[] )
         store_data = TRUE;
     } else
         store_data = FALSE;
+
+    /* ReleaseMacroData clears srcfile when rebuilding a redefined macro. */
+    macro->e.macroinfo->srcfile = get_curr_srcfile();
 
     if ( ModuleInfo.list )
         LstWriteSrcLine();

@@ -1,0 +1,12 @@
+..\src\macro_diagnostics\inner.inc(2) : Error A2102: Symbol not defined : missing_symbol
+ Broken(1)[defs.inc]: Macro called from
+  Outer(1)[defs.inc]: Macro called from
+   ..\src\macro_diagnostics\inner.inc(2): Included by
+    ..\src\macro_diagnostics\outer.inc(2): Included by
+     ..\src\macro_diagnostics\redefined_nested.asm(3): Main line code
+..\src\macro_diagnostics\inner.inc(2) : Error A2102: Symbol not defined : missing_replacement
+ Broken(1)[replacement.inc]: Macro called from
+  Outer(1)[defs.inc]: Macro called from
+   ..\src\macro_diagnostics\inner.inc(2): Included by
+    ..\src\macro_diagnostics\outer.inc(2): Included by
+     ..\src\macro_diagnostics\redefined_nested.asm(6): Main line code
