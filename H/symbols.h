@@ -394,7 +394,10 @@ struct cv_local_location {
     uint_16 piece_regs[4];
 };
 
+struct stack_probe_helper;
+
 struct proc_info {
+    struct stack_probe_helper *stack_probe; /* owned by this PROC, retained across passes */
     bool explicit_return; /* Return contract supplied by PROC/PROTO. */
     struct dsym **call_temps; /* Per-activation nested-call results. */
     struct cv_local_location *debug_locations;

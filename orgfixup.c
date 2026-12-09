@@ -8,25 +8,20 @@
 #include "orgfixup.h"
 
 struct orgFixup *pOrgTable = NULL;
+static struct orgFixup *pOrgTail = NULL;
 
 void AddOrgFixup(int curPos, int orgValue)
 {
-	struct orgFixup *curPtr = pOrgTable;
 	struct orgFixup *pFixup = (struct orgFixup*)malloc(sizeof(struct orgFixup));
 	pFixup->startPos = curPos;
 	pFixup->orgValue = orgValue;
 	pFixup->pNext = NULL;
-	if (!curPtr)
-	{
-		curPtr = pFixup;
-		pOrgTable = pFixup;
-	}
+	/* Preserve insertion order without walking all preceding ranges. */
+	if (pOrgTail)
+		pOrgTail->pNext = pFixup;
 	else
-	{
-		while (curPtr->pNext != NULL)
-			curPtr = curPtr->pNext;
-		curPtr->pNext = pFixup;
-	}
+		pOrgTable = pFixup;
+	pOrgTail = pFixup;
 	return;
 }
 
@@ -35,10 +30,9 @@ void ResetOrgFixup()
 	struct orgFixup *curPtr = pOrgTable;
 	struct orgFixup *nextPtr;
 
-	if (!curPtr)
-		return;
-
-	nextPtr = curPtr->pNext;
+	/* Called at pass start and module cleanup, including empty/error paths. */
+	pOrgTable = NULL;
+	pOrgTail = NULL;
 
 	while (curPtr != NULL)
 	{
@@ -46,7 +40,6 @@ void ResetOrgFixup()
 		free(curPtr);
 		curPtr = nextPtr;
 	}
-	pOrgTable = NULL;
 }
 
 bool InOrgRange(int position)

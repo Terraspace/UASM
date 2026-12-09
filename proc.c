@@ -1862,6 +1862,7 @@ struct asym *CreateProc(struct asym *sym, const char *name, enum sym_state state
 		}
 		info = LclAlloc(sizeof(struct proc_info));
 		((struct dsym *)sym)->e.procinfo = info;
+		info->stack_probe = NULL;
 		info->regslist = NULL;
 		info->paralist = NULL;
 		info->locallist = NULL;
@@ -2160,6 +2161,7 @@ ret_code CopyPrototype(struct dsym *proc, struct dsym *src)
 		return(ERROR);
 	memcpy(proc->e.procinfo, src->e.procinfo, sizeof(struct proc_info));
     /* Spill locations belong to this procedure, not the prototype. */
+    proc->e.procinfo->stack_probe = NULL;
     proc->e.procinfo->call_temps = NULL;
     proc->e.procinfo->debug_locations = NULL;
     proc->e.procinfo->vector_layout = NULL;
@@ -3403,20 +3405,20 @@ struct stack_probe_helper {
     bool uses_r11, emit;
 };
 static struct stack_probe_helper *stack_probe_helpers;
+static unsigned stack_probe_count;
 
 static struct stack_probe_helper *get_stack_probe(struct dsym *proc)
 {
     struct stack_probe_helper *helper;
     uint_16 *reg;
-    unsigned count, id = 1;
-    for (helper = stack_probe_helpers; helper; helper = helper->next) {
-        if (helper->proc == proc) return helper;
-        ++id;
-    }
+    unsigned count;
+    helper = proc->e.procinfo->stack_probe;
+    if (helper) return helper;
     helper = LclAlloc(sizeof(*helper));
     memset(helper, 0, sizeof(*helper));
     helper->proc = proc;
-    helper->id = id;
+    helper->id = ++stack_probe_count;
+    proc->e.procinfo->stack_probe = helper;
     helper->next = stack_probe_helpers;
     stack_probe_helpers = helper;
     reg = proc->e.procinfo->regslist;
@@ -3439,13 +3441,11 @@ static void finish_stack_probe(struct dsym *proc)
 {
     struct stack_probe_helper *helper;
     if (Parse_Pass != PASS_1) return;
-    for (helper = stack_probe_helpers; helper; helper = helper->next) {
-        if (helper->proc != proc) continue;
-        helper->size += proc->e.procinfo->ReservedStack - helper->reserved;
-        if (helper->size > 3 * 4096 || (helper->uses_r11 && helper->size >= 4096))
-            helper->emit = TRUE;
-        break;
-    }
+    helper = proc->e.procinfo->stack_probe;
+    if (!helper) return;
+    helper->size += proc->e.procinfo->ReservedStack - helper->reserved;
+    if (helper->size > 3 * 4096 || (helper->uses_r11 && helper->size >= 4096))
+        helper->emit = TRUE;
 }
 
 static void win64_stack_probe(unsigned size)
@@ -5976,7 +5976,7 @@ void ProcInit(void)
 	ModuleInfo.no_stackprobe = FALSE;
     ModuleInfo.sysvhome = FALSE;
     ModuleInfo.stackbase_explicit = FALSE;
-	if (Parse_Pass == PASS_1) stack_probe_helpers = NULL;
+	if (Parse_Pass == PASS_1) { stack_probe_helpers = NULL; stack_probe_count = 0; }
 	ModuleInfo.prologuemode = PEM_DEFAULT;
 	ModuleInfo.epiloguemode = PEM_DEFAULT;
 	/* v2.06: no forward references in INVOKE if -Zne is set */

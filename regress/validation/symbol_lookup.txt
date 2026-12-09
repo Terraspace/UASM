@@ -1,0 +1,54 @@
+Symbol lookup optimisation and hash review - ADE
+================================================
+Retained change in symbols.c:
+- Root-scope PROC lookups hash once and search locals/globals directly.
+- Namespaced local hits reuse the result instead of repeating the search.
+- Successful global lookups avoid copying the name into pending_name.
+- Misses retain namespace ownership and insertion slots. Local used flags and
+  structLookup handling remain as before, including smart parameter homing.
+- Symbol/reserved-word/CodeGenV2 hash functions and table sizes are unchanged.
+
+Regression: namespaces_fastpass/lookup_paths.asm
+Expected BIN generated with the pre-change executable. Exercises root/local
+shadowing, qualified root access, parent scope lookup, definition ownership,
+forward local labels, scope exit, speculative macro qualification, and CASEMAP
+changes. Existing namespace/CV/frame/smart-homing tests remain unchanged.
+
+Validation of retained final source:
+Windows MSVC: 891 passed, 0 failed, 0 incomplete.
+Linux GCC:   891 passed, 0 failed, 0 incomplete.
+Both platforms: 37 namespace tests pass with FASTPASS disabled.
+Go unit tests pass on both platforms.
+
+Uninstrumented ADE benchmark, alternating before/after/after/before:
+Before: 41.0530694, 40.8096694 s; mean 40.9313694 s.
+After:  39.2595779, 39.2256038 s; mean 39.2425909 s.
+Saving: 1.6887785 s (4.13%). Baseline already includes export/probe fixes.
+All four objects match after zeroing only the COFF timestamp:
+SHA256 1eab572ff63972a4d965b85ae424558d5e3ad4d6387c63d29513c80501244a26
+The final rebuilt executable also produces this object in the diagnostic run.
+
+Separate scratch-build diagnostics (not benchmark timings):
+Symbol table: 122834 entries / 8192 buckets, all buckets occupied, max chain 33.
+Pre-change SymFindRaw: 65323048 calls; 656241930 global-chain entries examined.
+Pre-change SymFindLocalDeclare: 41608486 calls; 20887677 entries examined.
+Reserved words: 2341 active entries / 1900 buckets, 1331 occupied, max chain 6.
+FindResWord: 84067521 calls; 101314163 entries examined (1.21 per lookup).
+CodeGenV2: 1199 instruction forms / 16384 buckets, 1124 occupied, max chain 4.
+LookupInstruction: 10842083 calls; 3538852 entries examined. Empty buckets are
+cheap misses; not every instruction is encoded by CodeGenV2.
+
+Hash experiment NOT retained:
+The symbol hash only uses low 32 bits of its 64-bit FNV intermediate. An
+unsigned 32-bit equivalent preserved all 122834 ADE symbol hashes and output,
+but measured slightly worse on Win64:
+64-bit hash with lookup changes: 38.3575907, 38.3097223 s (mean 38.3336565).
+32-bit equivalent:              38.8976074, 38.6708118 s (mean 38.7842096).
+That separate experiment was reverted; it is not part of the final changes.
+
+Conclusions:
+The global table is heavily loaded, but no pathological hash distribution was
+observed. Both instruction tables have short chains. Changing symbol table
+size/hash would also change enumeration order, affecting output/debug records;
+that requires a separate controlled experiment rather than silently replacing
+expected fixtures. Current changes preserve bucket and output order.

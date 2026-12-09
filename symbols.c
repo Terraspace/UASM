@@ -302,10 +302,13 @@ static struct asym *NamespaceRaw(struct namespace_info *ns, const char *leaf)
     struct dsym *save = CurrProc;
     struct asym *sym;
     pending_namespace = ns;
-    if (!NamespaceName(ns, leaf, pending_name)) return NULL;
+    /* Root lookups need no canonical-name construction. Keep insertion state
+     * on a miss, but avoid copying every successfully resolved name. */
+    if (ns != &root_namespace && !NamespaceName(ns, leaf, pending_name)) return NULL;
     CurrProc = NULL;
-    sym = SymFindRaw(pending_name);
+    sym = SymFindRaw(ns == &root_namespace ? leaf : pending_name);
     CurrProc = save;
+    if (!sym && ns == &root_namespace) NamespaceName(ns, leaf, pending_name);
     return sym;
 }
 
@@ -378,12 +381,25 @@ static struct asym *NamespaceLookup(const char *name, bool declaration)
         if (!ns) return NULL;
         return NamespaceRaw(ns, leaf);
     }
-    if (CurrProc && SymFindLocalDeclare(name)) return SymFindRaw(name);
-    /* The root has no parent to search and already owns a missing name.
-     * Keep NamespaceRaw's pending insertion state, but avoid the repeated
-     * search below on a miss. This also applies after leaving a namespace. */
-    if (current_namespace == &root_namespace)
-        return NamespaceRaw(&root_namespace, name);
+    /* Search locals and the root with one hash calculation. SymFindRaw also
+     * preserves lsym/gsym insertion slots and smart-homing usage tracking. */
+    if (current_namespace == &root_namespace) {
+        sym = SymFindRaw(name);
+        if (!sym) {
+            pending_namespace = &root_namespace;
+            NamespaceName(&root_namespace, name, pending_name);
+        }
+        return sym;
+    }
+    if (CurrProc && (sym = SymFindLocalDeclare(name)) != NULL) {
+        if (sym->ttype && sym->ttype->e.structinfo)
+            structLookup = TRUE;
+        else {
+            if (!structLookup) sym->used = TRUE;
+            structLookup = FALSE;
+        }
+        return sym;
+    }
     for (ns = current_namespace; ns; ns = declaration ? NULL : ns->parent) {
         sym = NamespaceRaw(ns, name);
         if (sym) return sym;
@@ -1440,7 +1456,11 @@ void NamespaceCheckExports(void)
     int index = 0;
     size_t count = 0, i;
     char (*names)[MAX_ID_LEN + 64];
-    if (!NamespaceUsed) return;
+    /* Speculative :: lookup (for example an ObjAsm macro argument) can set
+     * NamespaceUsed without creating a namespace. Export collisions need this
+     * extra check only when actual namespace scopes exist. The tree persists
+     * across FASTPASS replay and also includes forward-created scopes. */
+    if (!root_namespace.children) return;
     while ((sym = SymEnum(sym, &index)) != NULL)
         if (sym->ispublic || sym->state == SYM_EXTERNAL) ++count;
     if (count < 2) return;

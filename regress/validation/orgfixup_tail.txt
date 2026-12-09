@@ -1,0 +1,40 @@
+ORG fixup tail-pointer validation
+=================================
+AddOrgFixup now appends through a private tail pointer, preserving list order.
+ResetOrgFixup clears both head and tail before freeing the detached list.
+Reset is called at the beginning of every assembly pass and at module cleanup
+(including error exits). No other source modifies the list head.
+
+Windows MSVC and Linux GCC full suites: 892 passed, 0 failed, 0 incomplete each.
+All 9 ORG fixtures pass with FASTPASS disabled on both platforms.
+New flat/org_ranges.asm has 256 forward absolute ORG gaps; expected output was
+built with the pre-change executable and independently checked as A5 + 256*5A.
+No existing expected outputs changed.
+
+orgfixup_tail.c directly checks insertion order, start/end boundaries, empty
+and double resets, singleton lists and 20 lifetimes of 4096 entries each.
+Windows driver: passed. Linux AddressSanitizer/UndefinedBehaviorSanitizer:
+passed, including leak checking with the final list reset.
+Example Linux command from repo root (do not define NDEBUG):
+ gcc -std=gnu99 -funsigned-char -D__UNIX__ -IH -fsanitize=address,undefined -g orgfixup.c regress/validation/orgfixup_tail.c -o /tmp/org-tail-test
+ /tmp/org-tail-test
+Windows: compile/link the same two sources with /DWIN64 /IH and the CRT.
+
+ADE uninstrumented benchmark, before/after/after/before:
+Before: 39.8162687, 40.3531128 seconds; mean 40.084691.
+After:  38.5591729, 38.2879864 seconds; mean 38.423580.
+Saving: 1.661111 seconds (4.14%).
+All four COFF objects identical after zeroing only timestamp bytes 4..7:
+SHA256 1eab572ff63972a4d965b85ae424558d5e3ad4d6387c63d29513c80501244a26
+Baseline includes preceding namespace-export, stack-probe and symbol-lookup
+optimisations. This change does not alter the range predicate or ORG semantics.
+
+Separate pre-existing observation, NOT changed in this optimisation:
+With OPTION FLAT:1, repeated ORG $+3 does not omit the same holes as equivalent
+absolute ORG values. Three repetitions after DB A5, each followed by DB 5A:
+relative output: A5 5A 00 00 00 5A 00 00 00 5A
+absolute output: A5 5A 5A 5A
+Identical behaviour confirmed in both pre/post optimisation executables.
+OrgDirective's EXPR_ADDR range-registration condition compares opndx.value
+against current_loc rather than the resolved address. Track separately from
+the list-append optimisation; the new fixture deliberately uses absolute ORGs.

@@ -1,0 +1,38 @@
+Resolved ORG comparison - flat BIN output
+=========================================
+posndir.c now compares sym->offset + value against current_loc for EXPR_ADDR,
+matching the already-resolved destination passed to AddOrgFixup/SetCurrOffset.
+Only the forward-gap registration condition changes. No evaluator, branch,
+backward-ORG handling, output range predicate or ordinary padding logic changed.
+
+Scope: AddOrgFixup records ranges consumed by InOrgRange in bin.c's
+ModuleInfo.flat output path. This is a flat BIN gap-omission defect, not a
+shared failure to evaluate $ or label-relative expressions. Ordinary BIN,
+COFF and ELF do not use that range list to suppress output bytes.
+
+History.txt, version 2.17, explicitly describes ORG changing addresses without
+padding in flat mode, alongside USE16/USE32/USE64 switching. The original
+flat/flat.asm, flat/flat1.asm and flat16/flat16_1.asm sources and EXPs match the
+archived suite byte-for-byte and still pass; they did not compare ORG spellings.
+
+New fixtures:
+flat/org_absolute.asm, org_equate.asm, org_relative.asm, org_label.asm:
+- Identical destinations across 16 -> 32 -> 64 -> 32 -> 16 mode changes.
+- Operand-size prefixes checked with XOR AX/EAX and XOR RAX in 64-bit mode.
+- $/label differences emitted as words to check logical addresses without
+  introducing mode-dependent absolute relocations.
+- JMP $+2 checks ordinary relative branch evaluation (EB 00).
+- Four identical 64-byte expected binaries derived independently from the
+  instruction encodings, logical addresses and markers.
+Before the fix: absolute/equate match EXP; relative/label do not.
+After the fix: all four match EXP.
+plain_bin/org_relative_padding.asm: ordinary BIN still includes the ORG holes;
+its 14-byte expected output is independently constructed.
+
+Validation: Windows MSVC and Linux GCC rebuilt.
+Full suite: 897 passed, 0 failed, 0 incomplete on each platform.
+All 14 ORG cases also pass with FASTPASS disabled on each platform.
+No existing EXP files changed.
+
+This resolves the separate issue recorded in orgfixup_tail.txt; the earlier
+tail-pointer optimisation itself did not change this behaviour.

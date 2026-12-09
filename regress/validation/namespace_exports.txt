@@ -1,0 +1,35 @@
+Namespace export-check gate validation - 9 December 2026
+
+Change: NamespaceCheckExports skips work when root_namespace.children is NULL,
+rather than checking NamespaceUsed. Speculative :: lookup can set NamespaceUsed
+without creating a namespace. Actual namespace trees (including forward-created
+scopes) still require the existing export-collision check on every pass.
+No lookup, mangling, collision comparison, or stack-probe behaviour changed.
+
+New fixtures:
+- namespaces_fastpass/speculative_exports.asm: macro :: arguments, module public
+  symbol, no namespace declaration. Independently specified output: 90 A5 A5 C3
+  01 00 00 00.
+- namespaces/speculative_export_collision_err.asm: the same speculative lookups
+  followed by real namespace creation and colliding public item names. A2056
+  must still be emitted, including with FASTPASS disabled.
+
+Windows MSVC x64: Go tests pass; 889 passed, 0 failed, 0 incomplete.
+Linux GCC x64: Go tests pass; 889 passed, 0 failed, 0 incomplete.
+Windows and Linux DEBUG_OUT builds: all 36 namespace cases pass with -nfp.
+Existing fixtures and expectations unchanged.
+
+ADE assembly-only comparison, identical flags and environment:
+-win64 -c -q -less -nomlib -FwNUL -DISABLE_DEBUG -Zp8 -W1
+OBJASM_PATH=D:\objasm; UASM environment option variable cleared.
+Both binaries use the same v2.61 source except this export-check gate.
+Run order before/after/after/before; all four runs succeeded.
+Before: 48.685, 47.572 seconds; mean 48.129.
+After:  43.999, 43.713 seconds; mean 43.856.
+Improvement: 4.272 seconds (8.88% lower elapsed time).
+All four COFF objects are byte-identical after zeroing only TimeDateStamp
+(bytes 4..7); SHA-256: 1eab572ff63972a4d965b85ae424558d5e3ad4d6387c63d29513c80501244a26.
+
+The earlier review measured 55 export checks over 18,894 names each, taking
+3.994 seconds in total, despite no actual namespace scopes in ADE.
+Timing is machine/workload specific; no general speedup is claimed.

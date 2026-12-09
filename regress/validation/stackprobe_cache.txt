@@ -1,0 +1,38 @@
+Stack-probe helper lookup cache (ADE performance)
+================================================
+Each PROC retains its helper pointer across assembly passes. Allocation IDs
+use a per-module counter; emission still walks the original linked list in
+its original order. CreateProc/CopyPrototype initialise/reset ownership.
+
+Regression fixture: src/stackprobe/cached_helpers.asm
+Expected object generated with the pre-cache executable. Covers small,
+inline and out-of-line probes, USES R11, disabled probes, prototypes and
+RBP/RSP frames. No existing expected outputs changed.
+
+Validation:
+- Windows MSVC and Linux GCC full suites: 890 passed, 0 failed/incomplete.
+- All 9 stackprobe fixtures pass with FASTPASS disabled on both platforms.
+- stackprobe_cache.py passes on both platforms with FASTPASS on/off:
+  repeating a module in one process preserves code/helper IDs/unwind.
+- Windows runtime driver: WIN64 modes 1-15, fresh-thread stack growth,
+  registers/flags and helper unwind all pass.
+
+ADE benchmark, alternating before/after/after/before:
+Before: 43.968997, 43.684212 seconds; mean 43.826604.
+After:  40.913135, 40.605731 seconds; mean 40.759433.
+Saving: 3.067171 seconds (7.0%).
+All four COFF objects identical except timestamp; canonical SHA256:
+1eab572ff63972a4d965b85ae424558d5e3ad4d6387c63d29513c80501244a26
+Before already includes the namespace-export fast path.
+
+ADE remains at 55 passes; old UASM 2.56 used 52. Late-pass instrumentation
+shows HLL label offsets still changing in passes 53/54 and settling on 55.
+Neither this cache nor the namespace-export fast path changes emitted code.
+The precise historical change responsible for the extra passes is not yet
+isolated; this optimisation reduces work per pass.
+Exact branch trace confirms relaxation: the conditional branch at 0x6E020
+in CvsWndProc to @C295C uses OP_I8 on pass 52 (displacement 0x7C), then
+OP_I32 on pass 53 (displacement 0x80 after accounting for the longer
+instruction). Its target moves another four bytes. CanvasCursor's first
+label change is three bytes on pass 54; pass 55 settles. This demonstrates
+late jump widening, not additional passes introduced by the lookup cache.
