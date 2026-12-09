@@ -233,15 +233,10 @@ ret_code process_branch( struct code_info *CodeInfo, unsigned CurrOpnd, const st
     /* v2.02: removed SYM_UNDEFINED. Don't check segment of such symbols! */
 //    if ( state == SYM_UNDEFINED || state == SYM_INTERNAL || state == SYM_EXTERNAL ) {
     if ( state == SYM_INTERNAL || state == SYM_EXTERNAL ) {
-        /* v2.04: if the symbol is internal, but wasn't met yet
-         * in this pass and its offset is < $, don't use current offset
-         */
-        if ( state == SYM_INTERNAL &&
-            sym->asmpass != ( Parse_Pass & 0xFF) &&
-            sym->offset < addr )
-            ;
-        else
-            addr = sym->offset; /* v2.02: init addr, so sym->offset isn't changed */
+        /* A source-forward label can have a lower address after ORG.
+         * Use its known offset from the previous pass; source order does not
+         * determine address order. Label changes still trigger another pass. */
+        addr = sym->offset;
         symseg = GetSegm( sym );
         if( symseg == NULL || ( CurrSeg != symseg ) ) {
             /* if label has a different segment and jump/call is near or short,

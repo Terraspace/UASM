@@ -205,11 +205,11 @@ extern char *strupr(char *);
 
 /* Uasm version info */
 #ifdef _WIN64
-#define _UASM_VERSION_STR_ "2.60"
+#define _UASM_VERSION_STR_ "2.61"
 #else
-#define _UASM_VERSION_STR_ "2.60"
+#define _UASM_VERSION_STR_ "2.61"
 #endif
-#define _UASM_VERSION_INT_ 260
+#define _UASM_VERSION_INT_ 261
 #define _UASM_VERSION_SUFFIX_ "pre"
 #define _UASM_VERSION_ _UASM_VERSION_STR_ //_UASM_VERSION_SUFFIX_
 
