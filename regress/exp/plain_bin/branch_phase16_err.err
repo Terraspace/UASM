@@ -1,0 +1,3 @@
+../src/plain_bin/branch_phase16_err.asm(9) : Error A2053: Jump out of range by 78 byte(s)
+../src/plain_bin/branch_phase16_err.asm(10) : Error A2053: Jump out of range by 79 byte(s)
+../src/plain_bin/branch_phase16_err.asm(11) : Error A2053: Jump out of range by 79 byte(s)

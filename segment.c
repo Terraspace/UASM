@@ -521,6 +521,8 @@ void SetSymSegOfs( struct asym *sym )
 {
     sym->segment = &CurrSeg->sym;
     sym->offset = GetCurrOffset();
+    sym->org_index = CurrSeg->sym.org_index;
+    sym->backward_org = (GetCurrOffset() < CurrSeg->sym.max_offset);
 }
 
 /* get segment type from alignment, combine type or class name */
@@ -1252,6 +1254,7 @@ void SegmentInit( int pass )
      */
     for( curr = SymTables[TAB_SEG].head, p = ModuleInfo.pCodeBuff; curr; curr = curr->next ) {
         curr->e.seginfo->current_loc = 0;
+        curr->sym.org_index = 0;
         if ( curr->e.seginfo->internal )
             continue;
         if ( curr->e.seginfo->bytes_written ) {

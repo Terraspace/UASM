@@ -145,6 +145,7 @@ struct debug_info {
 
 struct namespace_info;
 struct asym {
+    uint_32         org_index;      /* address symbol/segment: backward-ORG region */
     struct namespace_info *namespace_owner;
     struct asym     *nextitem;       /* next symbol in hash line */
     char            *name;           /* symbol name */
@@ -185,7 +186,8 @@ struct asym {
                     fwdref:1,     /* symbol was forward referenced */
                     included:1,   /* COFF: static symbol added to public queue. ELF:symbol added to symbol table (SYM_INTERNAL) */
                     isparam:1;    /* symbol is local parametar above rsp */
-    unsigned char   generated_label; /* anonymous or assembler-generated HLL code label */
+    unsigned char   generated_label:1; /* anonymous or assembler-generated HLL code label */
+    unsigned char   backward_org:1; /* address assigned below the segment high-water mark */
     union {
         /* for SYM_INTERNAL (data labels, memtype != NEAR|FAR), SYM_STRUCT_FIELD */
         uint_32         first_size;   /* size of 1st initializer's dimension in bytes */

@@ -58,4 +58,27 @@ with tempfile.TemporaryDirectory(prefix='uasm-org-') as temp:
                                               (0x300, 3 if bits == 16 else 5)):
                             assert bytes(contents[i] for i in range(start, start + length)) == expected[start:start + length], (bits, fmt, start)
                 checks += 1
+    # Layout growth must not turn nearby short branches into range errors.
+    # The mixed case also grows code inside an already lowered ORG region.
+    for source in sorted((root / 'src/plain_bin').glob('branch_phase*.asm')):
+        output = temp / 'phase.bin'
+        proc = subprocess.run([assembler, '-q', '-bin', *extra,
+            '-Fo=' + str(output), '-Fw=' + str(temp / 'phase.err'), str(source)],
+            cwd=temp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+            timeout=15)
+        if source.stem.endswith('_err'):
+            assert proc.returncode == 1 and proc.stdout.count('A2053') == 3, proc.stdout
+        else:
+            assert proc.returncode == 0, proc.stdout
+            expected = (root / 'exp/plain_bin' / (source.stem + '.bin')).read_bytes()
+            assert output.read_bytes() == expected, source.name
+        checks += 1
+    source = root / 'src/plain_bin/org_symbol_addresses.asm'
+    output = temp / 'addresses.bin'
+    proc = subprocess.run([assembler, '-q', '-bin', *extra,
+        '-Fo=' + str(output), str(source)], cwd=temp,
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=15)
+    assert proc.returncode == 0, proc.stdout
+    assert output.read_bytes() == (root / 'exp/plain_bin/org_symbol_addresses.bin').read_bytes()
+    checks += 1
 print(f'PASS: {checks} backward-ORG encoding/range checks ({" ".join(extra) or "FASTPASS default"})')
