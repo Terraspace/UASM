@@ -2568,6 +2568,10 @@ static void output_opc(struct code_info *CodeInfo)
           tmp &= ~0x38;
           tmp |= 0x08;
           }
+        if (CodeInfo->token == T_BLSI){
+          tmp &= ~0x38;
+          tmp |= 0x18;
+          }
         /* ModR/M.mod (bit 7:6) = 0 specifies the scale factor [Scaled Vector Register] + Disp32, Uasm 2.16 */
         if ((CodeInfo->basetype == 0xfe) && ((CodeInfo->indextype == OP_XMM) ||
           (CodeInfo->indextype == OP_YMM) || (CodeInfo->indextype == OP_ZMM))){
@@ -2705,7 +2709,9 @@ static void output_data(struct code_info *CodeInfo, enum operand_type determinan
     if (CodeInfo->token >= VEX_START){
       if ((CodeInfo->token == T_ANDN) || (CodeInfo->token == T_MULX) ||
         (CodeInfo->token == T_PDEP) || (CodeInfo->token == T_PEXT)){
-        if ((CodeInfo->opnd[OPND2].data32l == 0) || (index == 2))
+        /* A zero displacement is not always omitted: [rbp], [r13], an index
+         * without base and relocated symbols need it. */
+        if (index == 2)
           return;
       }
       if ((CodeInfo->token >= T_BEXTR) && (CodeInfo->token <= T_SHRX) || (CodeInfo->token == T_BZHI)) {
