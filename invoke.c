@@ -1767,11 +1767,18 @@ static int sysv_GetNextVEC(struct proc_info *info, int size)
 static char *sysv_stack_line(struct proc_info *info)
 {
 	static char overflow[MAX_LINE_LEN];
-	if (info->stackOpCount == sizeof(info->stackOps) / sizeof(info->stackOps[0])) {
+	if (info->stackOpCount == SYSV_STACK_LINES) {
 		EmitErr(INVOKE_ARGUMENT_NOT_SUPPORTED);
 		return overflow;
 	}
-	return info->stackOps[info->stackOpCount++];
+	if (!info->stackOps) {
+        info->stackOps = LclAlloc(SYSV_STACK_LINES * sizeof(*info->stackOps));
+        memset(info->stackOps, 0, SYSV_STACK_LINES * sizeof(*info->stackOps));
+    }
+    if (!info->stackOps[info->stackOpCount])
+        info->stackOps[info->stackOpCount] = LclAlloc(MAX_LINE_LEN);
+    info->stackOps[info->stackOpCount][0] = NULLC;
+    return info->stackOps[info->stackOpCount++];
 }
 
 /* Stack vectors are laid out in source order, but emitted in reverse order.
@@ -4495,8 +4502,7 @@ ret_code InvokeDirective(int i, struct asm_tok tokenarray[])
 	{
 		// For SYSV calls, we use vecused to track used xmm registers for overwrite so reset it each pass.
 		info->vecused = 0;
-		for (j = 0; j < 64; j++)
-			*(info->stackOps[j]) = NULLC;
+		/* Retain allocated lines; sysv_stack_line resets each reused slot. */
 		info->stackOpCount = 0;
 		info->stackOfs = 0;
 		info->stackAlign = 16;

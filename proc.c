@@ -1886,6 +1886,10 @@ struct asym *CreateProc(struct asym *sym, const char *name, enum sym_state state
 		info->ret_type = 0xff;
         info->explicit_return = FALSE;
         info->call_temps = NULL;
+#if SYSV_SUPPORT
+        info->stackOps = NULL;
+        info->stackOpCount = 0;
+#endif
 		switch (sym->state) {
 		case SYM_INTERNAL:
 			/* v2.04: don't use sym_add_table() and thus
@@ -1950,6 +1954,14 @@ void DeleteProc(struct dsym *proc)
 		}
 #endif
 	}
+#if SYSV_SUPPORT && FASTMEM==0
+    if (proc->e.procinfo->stackOps) {
+        unsigned i;
+        for (i = 0; i < SYSV_STACK_LINES; ++i)
+            LclFree(proc->e.procinfo->stackOps[i]);
+        LclFree(proc->e.procinfo->stackOps);
+    }
+#endif
 	LclFree(proc->e.procinfo);
 	return;
 }
@@ -2174,6 +2186,11 @@ ret_code CopyPrototype(struct dsym *proc, struct dsym *src)
 	memcpy(proc->e.procinfo, src->e.procinfo, sizeof(struct proc_info));
     /* Spill locations belong to this procedure, not the prototype. */
     proc->e.procinfo->stack_probe = NULL;
+#if SYSV_SUPPORT
+    /* Deferred-call scratch belongs to the new procedure, not its prototype. */
+    proc->e.procinfo->stackOps = NULL;
+    proc->e.procinfo->stackOpCount = 0;
+#endif
     proc->e.procinfo->call_temps = NULL;
     proc->e.procinfo->debug_locations = NULL;
     proc->e.procinfo->vector_layout = NULL;

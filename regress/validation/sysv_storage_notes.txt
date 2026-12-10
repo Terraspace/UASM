@@ -1,0 +1,32 @@
+System V deferred INVOKE storage / ADE UASM32 memory fix
+
+Previously every proc_info contained char stackOps[64][1024], including
+Windows PROC/PROTO declarations that never use System V. This accounted
+for roughly 1.5 GiB during ADE's first pass. The shipped non-LAA UASM32
+reproduced A1105 at ADE_CodeTips.inc(4729), around 1813 MiB private memory.
+It was an address-space failure, not per-pass code-buffer accumulation.
+
+Replace with a nullable table of 64 line pointers. Allocate the table and
+each 1024-byte line only on first use. Keep/reuse slots across calls and
+passes, reset count per call and clear each slot on reuse. Retain the
+existing 64-line bound and diagnostic. Initialize ownership on CreateProc;
+CopyPrototype does not share scratch ownership. DeleteProc frees lines and
+table when FASTMEM=0; otherwise module arena teardown releases them.
+This deliberately avoids global scratch/re-entrancy changes.
+
+ADE private-memory measurements (single runs, Windows process counters):
+  prior successful diagnostic LAA x86: 1893.58 MiB
+  fixed ordinary non-LAA x86:           163.90 MiB
+  prior x64:                          1929.52 MiB
+  fixed x64:                           229.68 MiB
+Both fixed builds succeed. All four successful objects have identical
+SHA256 after clearing only COFF timestamp:
+1eab572ff63972a4d965b85ae424558d5e3ad4d6387c63d29513c80501244a26
+Timing runs overlapped other validation; not controlled speed benchmarks.
+
+systemv/deferred_storage.asm expected output captured with old assembler.
+check_sysv_storage.py verifies four lazy line allocations per module,
+reuse across calls/passes, two modules per process, FASTPASS on/off, exact
+ELF expected bytes, and native linked executable argument checks.
+All targeted checks passed on Linux debug build.
+Full rebuilt Windows x86, Windows x64 and Linux GCC suites: 1200 passed, 0 failed, 0 incomplete each. Go tests passed. No existing EXP changed. No commit performed.
