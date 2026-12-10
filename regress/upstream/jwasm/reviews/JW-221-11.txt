@@ -1,0 +1,29 @@
+JW-221-11: non-OMF per-pass code buffer allocation reproduced and fixed
+
+ModuleInfo.pCodeBuff was in FASTPASS's restored portion of module state.
+Replay restored its saved null value, losing ownership and allocating a
+new buffer each subsequent pass. With FASTMEM these allocations remained
+in the module arena until module teardown, causing avoidable peak memory.
+
+GDB on existing branch_phase32 showed allocations on zero-based passes
+1/2/3 of 636/921/1011 bytes. Move pCodeBuff into module_vars (not restored),
+update all references including teardown, clear reused storage, and retain
+the existing 25% code growth allowance. Unlike blindly retaining the first
+buffer, recalculate required capacity each pass and replace it when needed.
+LclFree releases replacement storage with FASTMEM=0; FASTMEM's arena
+reclaims it at module teardown. No per-pass reset of the owning pointer.
+
+The original small branch-growth case now allocates only 636 and 921
+bytes; it genuinely needs the second allocation. Final binary is byte
+identical to before. New fixture adds 8192 initialized bytes to the
+existing multi-pass branch pattern, making first capacity sufficient.
+Its golden output was captured before the fix and remains unchanged.
+
+check_code_buffer.py uses GDB with a debug build to verify one allocation
+per module for BIN/COFF/ELF with FASTPASS on/off. Each invocation assembles
+two modules and verifies multiple passes and module-lifetime reset. BIN
+output is independently compared to EXP. All six configurations passed.
+
+Full Windows MSVC and Linux GCC release/debug rebuilds (header change).
+Go tests passed. Full suites: 1192 passed, 0 failed, 0 incomplete on both.
+No existing EXP changed. No commit performed.

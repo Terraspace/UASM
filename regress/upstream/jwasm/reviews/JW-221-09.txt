@@ -1,0 +1,20 @@
+JW-221-09 / TYPES18: reproduced and fixed
+
+TYPE INT8/INT16 after INT8 EQU BYTE / INT16 = WORD returned 1/2;
+MASM and upstream expected 0/0. SetValue copied an implicit mem_type
+onto a numeric equate. Preserve it only when opndx.explicit is set,
+matching upstream. Initialize flags1 in the plain-number '=' fast path
+because the explicit flag is now read there too.
+
+Original fixture now matches upstream bytes 01 01 00 00 01 02 01 02.
+Extended fixture independently matches Microsoft ML .data, checking
+EQU/= numeric constants, TYPE/SIZEOF for real TYPEDEFs, explicit BYTE/
+WORD PTR casts, a data address alias, numeric values, and reassignment
+from implicit to explicit to plain numeric type after FASTPASS starts.
+No attempt to implement the commented SIZEOF-on-EQU extension in TYPES18;
+that is separate from this TYPE bug.
+
+Windows MSVC and Linux GCC release/debug rebuilt. Go tests passed.
+Full suites: 1189 passed, 0 failed, 0 incomplete on each host.
+Both new fixtures verified with Linux debug -nfp.
+No existing EXP changed. No commit performed.

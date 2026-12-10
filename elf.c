@@ -313,6 +313,9 @@ static uint_32 set_symtab32( struct elfmod *em, uint_32 entries, struct localnam
         p32->st_name = strsize;
         p32->st_info = ELF32_ST_INFO( STB_GLOBAL, stt );
         p32->st_value = sym->offset;
+        /* Size is the whole declared object, not merely its element type. */
+        if ( stt == STT_OBJECT )
+            p32->st_size = sym->total_size;
 #if 1 /* v2.07: changed - to make MT_ABS obsolete */
         if ( sym->state == SYM_INTERNAL )
             if ( curr )
@@ -502,6 +505,9 @@ static uint_32 set_symtab64( struct elfmod *em, uint_32 entries, struct localnam
         p64->st_info = ELF64_ST_INFO( STB_GLOBAL, stt );
         p64->st_other = sym->elf_visibility;
         p64->st_value = sym->offset;
+        /* Size is the whole declared object, not merely its element type. */
+        if ( stt == STT_OBJECT )
+            p64->st_size = sym->total_size;
 #if 1 /* v2.07: changed - to make MT_ABS obsolete */
         if ( sym->state == SYM_INTERNAL )
             if ( curr )

@@ -127,6 +127,7 @@ struct expr {
     };
     struct asym     *sym;   /* label used */
     struct asym     *mbr;   /* struct member */
+    bool is_signed; /* integer arithmetic provenance; high-bit literals stay unsigned */
 	bool isptr;
     struct asym     *type;  /* for DOT operator. Must be last (see TokenAssign)! */
 };

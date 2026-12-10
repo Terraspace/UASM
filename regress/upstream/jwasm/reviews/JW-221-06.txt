@@ -1,0 +1,28 @@
+JW-221-06 / STRUCT44 and STRUCT45: reproduced and fixed
+
+STRUCT44 rejected both -32 as BYTE and -300 as WORD with A2173.
+The field evaluator only added to the low 32-bit value, leaving a
+zero-extended negative offset in the full 64-bit expression.
+
+Use value64 for the signed offset addition and record signedness.
+Propagate it through constant dot access. Add upstream's typed signed
+narrowing check in data_item: sign extension alone would allow -130 to
+truncate into a BYTE. Restrict the check to typed signed expressions,
+preserving ordinary untyped constant behaviour.
+
+Original STRUCT44 now matches upstream BIN exactly. Original STRUCT45
+reports only lines 33 and 38 (-130 BYTE and -32770 WORD), matching the
+upstream acceptance/rejection boundary; UASM diagnostic is A2173.
+Additional test covers -128/-1/0/+255 BYTE, -32768/+65535 WORD, DWORD
+sign extension, field equate and offset arithmetic. Its entire output
+matches Microsoft ML COFF .data. Existing EXP files are unchanged.
+
+Exploratory DQ comparison: ML/ML64 zero-extend the negative field's low
+DWORD when stored as QWORD; UASM's corrected full-width value sign-extends.
+The retained MASM-comparison fixture tests BYTE/WORD/DWORD, the scope of
+this report. No attempt was made to reproduce MASM's DQ peculiarity.
+
+Windows MSVC and Linux GCC release/debug rebuilt. Go tests passed.
+Windows/Linux full suites: 1182 passed, 0 failed, 0 incomplete each.
+Linux debug -nfp verified all three fixtures including exact error lines.
+No commit performed.

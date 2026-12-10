@@ -1,0 +1,21 @@
+JW-221-01 / ABSSEG4.ASM: reproduced and fixed
+
+SEG COM2, where COM2 is at offset 2 in SEGMENT AT 40h, fell through
+FIX_SEG into FIX_PTR16 for BIN. It wrote 0002h followed by 0040h,
+corrupting the next instruction. MZ also failed to use the absolute frame
+for the indirect SEG expression. Direct segment-symbol handling was OK.
+
+Added an absolute owning-segment check within FIX_SEG, writing exactly
+one WORD abs_frame and stopping. Existing MZ group handling and pointer
+fixups are unchanged. This is narrower than upstream's handler rewrite.
+
+Promoted original ABSSEG4 into BIN and MZ groups. Expected BIN matches
+upstream exactly: B8 40 00 B8 02 00 B8 00 4C CD 21 90 02 00 40 00.
+Verified SEG=0040h, OFFSET=0002h and far pointer 0040:0002.
+MZ payload is identical, header is 32 bytes, relocation count is zero.
+MZ retains its expected no-stack warning. No existing EXP files changed.
+
+Windows MSVC and Linux GCC rebuilt; Go tests passed on both.
+Full suites: 1166 passed, 0 failed, 0 incomplete on each host.
+Linux debug -nfp independently verified BIN/MZ payloads and relocation count.
+No commit performed.

@@ -14,6 +14,7 @@
  here - once! */
 
 struct equ_item {
+    bool is_signed;
     struct equ_item *next;
     struct asym *sym;
     int lvalue;

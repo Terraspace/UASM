@@ -1,0 +1,24 @@
+JW-221-02 / MACRO25: reproduced and fixed
+
+The BIN test failed with A2231 (structure improperly initialized) followed
+by A2080. RunMacro treated {} like <> for comma protection. MASM treats
+{1,2,3} as three arguments, retaining braces; <{1,2,3}> is one argument.
+
+Adapted upstream's argument rescan: only angle brackets protect commas;
+rescan braces including the closing brace, then restore the original
+token-stream position. Retained UASM's existing angle-literal fast path.
+No changes to tokenizer/decorator recognition or call generation.
+
+Three fixtures: original BIN test (01 02 03); additional assertions and
+byte checks for statement macros, angle quoting, macro functions, VARARG,
+percent evaluation, multiple calls and trailing initializers; original
+error/MACRO25 excess-argument warning case. Independently checked expanded
+case against Microsoft ML COFF .data, matching all 23 bytes. Original BIN
+matches upstream EXP. Expected warning case emits 01 02 02 02 and four
+A4150 warnings. No existing EXP changed.
+
+Windows MSVC and Linux GCC rebuilt. Go tests passed on both.
+Full suites: 1169 passed, 0 failed, 0 incomplete on each host.
+Linux debug -nfp: all three byte outputs verified; warning fixture emits
+the same four warnings on each of the two full passes.
+No commit performed.

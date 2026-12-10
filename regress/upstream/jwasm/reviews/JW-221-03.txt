@@ -1,0 +1,26 @@
+JW-221-03 / MOD1 and MOD2: reproduced; fixed to MASM semantics
+
+Original UASM unsigned remainder gave 4,100,12,-100 for the four sign
+combinations of 100 MOD 16. JWasm's expected 4,4,-4,-4 deliberately differs
+from Microsoft ML, which produces 4,-4,-4,4. User explicitly selected
+MASM compatibility. Verified both original tests against ML COFF data.
+New expectations therefore intentionally differ from upstream EXP.
+
+Added integer signedness provenance to expr/symbols, propagated through
+unary signs, constant addition/subtraction/multiplication and equate reads
+and writes. Plain-number EQU/= fast paths initialize it as unsigned.
+FASTPASS saves/restores it with variable values. MOD computes unsigned
+magnitudes and applies the combined operand signs, avoiding host signed
+division overflow for INT64_MIN MOD -1. The / operator is unchanged.
+
+Five fixtures: both originals; wide unsigned high-bit constants, signed
+minimum, signed equates, arithmetic/chained results and zero dividend;
+FASTPASS variable switching from -1 to unsigned FFFFFFFFFFFFFFFFh (same
+bits, different sign); divide-by-zero errors. ML64 .data exactly matches
+both wide and FASTPASS fixture expected bytes. All golden values computed
+independently; no existing EXP files modified.
+
+Full rebuilds (header changes): Windows MSVC and Linux GCC release/debug.
+Go tests passed on both. Full suites: 1174 passed, 0 failed, 0 incomplete
+on each host. Linux debug -nfp verified all five cases, including errors.
+No commit performed.

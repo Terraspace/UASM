@@ -1,0 +1,4 @@
+../src/plain_bin/jw221_02_extra_args.asm(17) : Warning A4150: Too many arguments in macro call: m1: ,2,3
+../src/plain_bin/jw221_02_extra_args.asm(18) : Warning A4150: Too many arguments in macro call: m2: ,2,3)
+../src/plain_bin/jw221_02_extra_args.asm(19) : Warning A4150: Too many arguments in macro call: m2: ,2,3), m2(1,2)
+../src/plain_bin/jw221_02_extra_args.asm(19) : Warning A4150: Too many arguments in macro call: m2: ,2)

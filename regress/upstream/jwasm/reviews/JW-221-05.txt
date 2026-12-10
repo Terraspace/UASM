@@ -1,0 +1,30 @@
+JW-221-05: ELF public data sizes reproduced and fixed
+
+Both symbol writers left public data st_size zero. Set it from total_size
+for STT_OBJECT entries in the public queue. Unlike upstream's scalar
+SizeFromMemtype approach, this includes entire arrays and structure objects.
+ELF ABI defines object size as its contained byte count:
+https://gabi.xinuos.com/elf/05-symtab.html
+
+Added ELF32 and ELF64 cases: scalar 1, WORD array 6, structure 8,
+structure array 16, BSS array 19, empty object 0. Undefined external/code
+entries remain zero. Standalone check_elf_data_sizes.py decodes symbol
+entries independently and verifies binding, section and size. Linux
+readelf -sW independently confirms the expected ELF64 table.
+
+Six existing EXP files updated only after verifying that every differing
+byte belongs to an STT_OBJECT st_size field, previously zero. No other
+bytes changed, including code/data, DWARF, relocations and visibility.
+No changes to PLT/GOT selection or helper expansion.
+
+systemv/sysvhome.obj: GlobalScalar: 0 -> 8, GlobalDouble: 0 -> 8, GlobalArray: 0 -> 12, NodeInstance: 0 -> 32, GlobalPointer: 0 -> 8, DoublePointer: 0 -> 8, GlobalChoice: 0 -> 8, GlobalFlags: 0 -> 2
+elf/jw218_06_early.obj: _data_before: 0 -> 4, _data_after: 0 -> 4
+elf/jw218_06_replay.obj: _data_before: 0 -> 4, _data_after: 0 -> 4
+elf64_pic_calls/visibility.obj: default_data: 0 -> 8, hidden_data: 0 -> 8, protected_data: 0 -> 8
+elf64_got/local_addresses.obj: local_data: 0 -> 8, hidden_data: 0 -> 8
+elf64_got/runtime.obj: local_counter: 0 -> 4
+
+Windows MSVC and Linux GCC release/debug rebuilt. Go tests passed.
+Full suites: 1179 passed, 0 failed, 0 incomplete on both hosts.
+Standalone semantic checks passed on Windows and Linux debug -nfp.
+No commit performed.

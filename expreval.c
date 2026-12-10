@@ -114,6 +114,7 @@ static void init_expr( struct expr *opnd )
     opnd->scale    = 0;
     opnd->Ofssize  = USE_EMPTY;
     opnd->flags1   = 0;
+    opnd->is_signed = FALSE;
     opnd->sym      = NULL;
     opnd->mbr      = NULL;
     opnd->type     = NULL;
@@ -1221,8 +1222,10 @@ static ret_code get_operand( struct expr *opnd, int *idx, struct asm_tok tokenar
         case SYM_STRUCT_FIELD:
             DebugMsg1(("get_operand(%s): structure field, ofs=%Xh\n", sym->name, sym->offset ));
 
-            /* opnd->value might have been set by SearchNameInStruct() already! */
-            opnd->value += sym->offset;
+            /* SearchNameInStruct() may already have supplied an outer offset.
+             * Preserve the signed field offset across the full expression value. */
+            opnd->value64 += sym->offset;
+            opnd->is_signed = (sym->offset < 0);
             opnd->kind = EXPR_CONST;
             opnd->mbr = sym;
             /* skip "alias" types (probably obsolete by now!) */
@@ -1246,6 +1249,7 @@ static ret_code get_operand( struct expr *opnd, int *idx, struct asm_tok tokenar
                 opnd->kind = EXPR_CONST;
                 opnd->uvalue = sym->uvalue;
                 opnd->hvalue = sym->value3264;
+                opnd->is_signed = sym->is_signed;
                 DebugMsg1(("get_operand(%s): equate hval=%Xh, lval=%Xh\n", sym->name, opnd->hvalue, opnd->uvalue ));
                 opnd->mem_type = sym->mem_type;
                 /* don't set the symbol reference, it isn't a label */
@@ -2567,6 +2571,7 @@ static ret_code plus_op( struct expr *opnd1, struct expr *opnd2 )
     if( check_same( opnd1, opnd2, EXPR_CONST ) ) {
 
         DebugMsg1(("plus_op: CONST - CONST\n" ));
+        opnd1->is_signed |= opnd2->is_signed;
         opnd1->llvalue += opnd2->llvalue;
 
     } else if( check_same( opnd1, opnd2, EXPR_ADDR ) ) {
@@ -2680,6 +2685,7 @@ static ret_code minus_op( struct expr *opnd1, struct expr *opnd2 )
     if( check_same( opnd1, opnd2, EXPR_CONST ) ) {
 
         DebugMsg1(("minus_op: CONST-CONST\n" ));
+        opnd1->is_signed |= opnd2->is_signed || opnd1->llvalue < opnd2->llvalue;
         opnd1->llvalue -= opnd2->llvalue;
 
     } else if( opnd1->kind == EXPR_ADDR &&
@@ -2966,6 +2972,7 @@ static ret_code dot_op( struct expr *opnd1, struct expr *opnd2 )
 
     } else if ( opnd1->kind == EXPR_CONST && opnd2->kind == EXPR_CONST ) {
 
+        opnd1->is_signed |= opnd2->is_signed;
         DebugMsg1(("dot_op, CONST - CONST, t1-t2 value=%u-%u, memtype=%Xh-%Xh istype=%u-%u\n",
                    opnd1->value, opnd2->value, opnd1->mem_type, opnd2->mem_type, opnd1->is_type, opnd2->is_type));
         if ( opnd2->mbr == NULL && !ModuleInfo.oldstructs ) {
@@ -3157,6 +3164,7 @@ static ret_code positive_op( struct expr *opnd1, struct expr *opnd2 )
         opnd1->kind = EXPR_CONST;
         opnd1->llvalue = opnd2->llvalue;
         opnd1->hlvalue = opnd2->hlvalue; /* v2.06: added */
+        opnd1->is_signed = opnd2->is_signed;
     } else if( opnd2->kind == EXPR_FLOAT ) {
         opnd1->kind = EXPR_FLOAT;
         opnd1->float_tok = opnd2->float_tok;
@@ -3182,6 +3190,7 @@ static ret_code negative_op( struct expr *opnd1, struct expr *opnd2 )
     if( opnd2->kind == EXPR_CONST ) {
         opnd1->kind = EXPR_CONST;
         opnd1->llvalue = -opnd2->llvalue;
+        opnd1->is_signed = TRUE;
         /* v2.06: the unary '-' operator is to work with
          * magnitudes > 64-bit. Current implementation is
          * a bit hackish.
@@ -3512,6 +3521,7 @@ static ret_code calculate( struct expr *opnd1, struct expr *opnd2, const struct 
         MakeConst( opnd2 );
 
         if( check_same( opnd1, opnd2, EXPR_CONST ) ) {
+            opnd1->is_signed |= opnd2->is_signed;
             opnd1->llvalue *= opnd2->llvalue;
         } else if( check_both( opnd1, opnd2, EXPR_REG, EXPR_CONST ) ) {
             if( check_direct_reg( opnd1, opnd2 ) == ERROR ) {
@@ -3564,7 +3574,17 @@ static ret_code calculate( struct expr *opnd1, struct expr *opnd2, const struct 
             return( fnEmitErr( DIVIDE_BY_ZERO_IN_EXPR ) );
         }
 
-        opnd1->value64 /= opnd2->value64;
+        {
+            /* Divide magnitudes so unsigned high-bit constants remain unsigned,
+             * and signed minimum / -1 cannot overflow the host C division. */
+            bool neg1 = opnd1->is_signed && opnd1->value64 < 0;
+            bool neg2 = opnd2->is_signed && opnd2->value64 < 0;
+            uint_64 dividend = neg1 ? 0 - opnd1->llvalue : opnd1->llvalue;
+            uint_64 divisor = neg2 ? 0 - opnd2->llvalue : opnd2->llvalue;
+            uint_64 quotient = dividend / divisor;
+            opnd1->llvalue = (neg1 != neg2) ? 0 - quotient : quotient;
+            opnd1->is_signed = (neg1 != neg2);
+        }
         break;
     case T_BINARY_OPERATOR:
         DebugMsg1(("calculate(%s [T_BINARY_OPERATOR] ): t1-t2 kind %d/%d memtype %X-%X sym %s-%s type %s-%s\n",
@@ -3715,8 +3735,17 @@ static ret_code calculate( struct expr *opnd1, struct expr *opnd2, const struct 
         case T_MOD:
             if ( opnd2->llvalue == 0 ) {
                 return( fnEmitErr( DIVIDE_BY_ZERO_IN_EXPR ) );
-            } else
-                opnd1->llvalue %= opnd2->llvalue;
+            } else {
+                /* MASM gives MOD the combined operand signs, unlike C's %.
+                 * Use unsigned magnitudes to avoid INT64_MIN / -1 overflow. */
+                bool neg1 = opnd1->is_signed && opnd1->value64 < 0;
+                bool neg2 = opnd2->is_signed && opnd2->value64 < 0;
+                uint_64 dividend = neg1 ? 0 - opnd1->llvalue : opnd1->llvalue;
+                uint_64 divisor = neg2 ? 0 - opnd2->llvalue : opnd2->llvalue;
+                uint_64 remainder = dividend % divisor;
+                opnd1->llvalue = (neg1 != neg2) ? 0 - remainder : remainder;
+                opnd1->is_signed = (neg1 != neg2);
+            }
             break;
         case T_SHL:
             /* v2.04: check for shift count < 0 */

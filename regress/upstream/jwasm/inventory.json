@@ -3312,8 +3312,16 @@
     ],
     "missing_references": [],
     "id": "JW-221-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L26"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L26",
+    "review": {
+      "outcome": "Fixed SEG of a symbol in an absolute segment falling through to far-pointer emission.",
+      "active_tests": [
+        "plain_bin/jw221_01_absseg4.asm",
+        "mz/jw221_01_absseg4.asm"
+      ],
+      "evidence": "reviews/JW-221-01.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3350,8 +3358,17 @@
     ],
     "missing_references": [],
     "id": "JW-221-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L28"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L28",
+    "review": {
+      "outcome": "Curly braces preserve their text but no longer quote commas in macro arguments; angle brackets retain quoting.",
+      "active_tests": [
+        "plain_bin/jw221_02_macro25.asm",
+        "plain_bin/jw221_02_braces.asm",
+        "plain_bin/jw221_02_extra_args.asm"
+      ],
+      "evidence": "reviews/JW-221-02.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3399,8 +3416,19 @@
     ],
     "missing_references": [],
     "id": "JW-221-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L30"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L30",
+    "review": {
+      "outcome": "Fixed negative MOD with user-selected MASM sign semantics rather than JWasm/C semantics; preserves unsigned high-bit operands.",
+      "active_tests": [
+        "plain_bin/jw221_03_mod1.asm",
+        "plain_bin/jw221_03_mod2.asm",
+        "plain_bin/jw221_03_wide.asm",
+        "plain_bin/jw221_03_fastpass.asm",
+        "plain_bin/jw221_03_zero.asm"
+      ],
+      "evidence": "reviews/JW-221-03.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3410,8 +3438,17 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-221-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L32"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L32",
+    "review": {
+      "outcome": "Correct unsigned high-bit division using operand signedness and unsigned magnitudes; verified against ML64.",
+      "active_tests": [
+        "plain_bin/jw221_04_div64.asm",
+        "plain_bin/jw221_04_fastpass.asm",
+        "plain_bin/jw221_04_zero.asm"
+      ],
+      "evidence": "reviews/JW-221-04.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3421,8 +3458,16 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-221-05",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L34"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L34",
+    "review": {
+      "outcome": "ELF32/64 public data symbols now report full declared object size, including arrays and structures.",
+      "active_tests": [
+        "elf/jw221_05_data_size.asm",
+        "elf64/jw221_05_data_size.asm"
+      ],
+      "evidence": "reviews/JW-221-05.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3460,8 +3505,17 @@
     ],
     "missing_references": [],
     "id": "JW-221-06",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L35"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L35",
+    "review": {
+      "outcome": "Sign-extend negative structure offsets, propagate signedness through dot access, and reject typed values that lose their sign when narrowed.",
+      "active_tests": [
+        "plain_bin/jw221_06_struct44.asm",
+        "plain_bin/jw221_06_struct45.asm",
+        "plain_bin/jw221_06_limits.asm"
+      ],
+      "evidence": "reviews/JW-221-06.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3482,8 +3536,15 @@
     ],
     "missing_references": [],
     "id": "JW-221-07",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L38"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L38",
+    "review": {
+      "outcome": "Already covered by earlier ELF64 RELA handling; original ELF2 and linked print-enabled variant verified.",
+      "active_tests": [
+        "elf64_rela/jw221_07_elf2.asm"
+      ],
+      "evidence": "reviews/JW-221-07.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3504,8 +3565,18 @@
     ],
     "missing_references": [],
     "id": "JW-221-08",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L40"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L40",
+    "review": {
+      "outcome": "@code now expands to DGROUP in TINY model; other models retain their code-segment name.",
+      "active_tests": [
+        "mz/jw221_08_tinycode.asm",
+        "plain_bin/jw221_08_tiny.asm",
+        "plain_bin/jw221_08_small.asm",
+        "plain_bin/jw221_08_flat.asm"
+      ],
+      "evidence": "reviews/JW-221-08.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3535,8 +3606,16 @@
     ],
     "missing_references": [],
     "id": "JW-221-09",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L42"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L42",
+    "review": {
+      "outcome": "Numeric EQU/= definitions no longer inherit implicit operand types; explicit casts, TYPEDEF and address aliases preserved.",
+      "active_tests": [
+        "plain_bin/jw221_09_types18.asm",
+        "plain_bin/jw221_09_equ_types.asm"
+      ],
+      "evidence": "reviews/JW-221-09.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3557,8 +3636,16 @@
     ],
     "missing_references": [],
     "id": "JW-221-10",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L44"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L44",
+    "review": {
+      "outcome": "Fixed late target-language propagation for COFF aliases. OMF not promoted; ELF alias output is disabled.",
+      "active_tests": [
+        "coff/jw221_10_alias3.asm",
+        "coff/jw221_10_order.asm"
+      ],
+      "evidence": "reviews/JW-221-10.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3568,8 +3655,15 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-221-11",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L45"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L45",
+    "review": {
+      "outcome": "Preserve non-OMF buffer ownership across FASTPASS; reuse/clear capacity and grow when required.",
+      "active_tests": [
+        "plain_bin/jw221_11_buffer.asm"
+      ],
+      "evidence": "reviews/JW-221-11.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3598,8 +3692,18 @@
     ],
     "missing_references": [],
     "id": "JW-221-12",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L47"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L47",
+    "review": {
+      "outcome": "Fix MOV sizing and direct PROTO-local INVOKE; restore source-selected Win64 ABI on every full pass.",
+      "active_tests": [
+        "plain_bin/jw221_12_pproc.asm",
+        "plain_bin/jw221_12_proc32.asm",
+        "plain_bin/jw221_12_proc64.asm",
+        "plain_bin/model_win64_pass.asm"
+      ],
+      "evidence": "reviews/JW-221-12.txt"
+    }
   },
   {
     "version": "2.21",
@@ -3609,8 +3713,17 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-221-13",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L49"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L49",
+    "review": {
+      "outcome": "Already covered by PR240: no padded EQU sprintf; add alias listing coverage in 16/32/64-bit modes.",
+      "active_tests": [
+        "equate_listing/jw221_13_lst5.asm",
+        "equate_listing/jw221_13_alias32.asm",
+        "equate_listing/jw221_13_alias64.asm"
+      ],
+      "evidence": "reviews/JW-221-13.txt"
+    }
   },
   {
     "version": "2.22",

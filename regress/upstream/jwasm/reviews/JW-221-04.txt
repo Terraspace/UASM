@@ -1,0 +1,25 @@
+JW-221-04: unsigned 64-bit division reproduced and fixed
+
+The evaluator always used signed C division. FFFFFFFFFFFFFFFFh / 2
+produced 0, and 8000000000000000h / 2 produced C000000000000000h instead
+of 7FFFFFFFFFFFFFFFh and 4000000000000000h respectively.
+
+Uses the signedness provenance introduced for JW-221-03. Divide unsigned
+magnitudes, apply combined operand signs, and retain result signedness
+for subsequent operations. Unlike a direct upstream copy, this also
+avoids host signed-division overflow at INT64_MIN / -1 and handles a
+signed dividend with an unsigned high-bit divisor by its actual magnitude.
+Microsoft ML64 confirms the tested results, including wrapped INT64_MIN
+/ -1 and signed/unsigned mixed operands.
+
+Three new fixtures: 13 arithmetic results (high-bit literal/equate,
+four ordinary sign combinations, mixed signed/unsigned, signed minimum,
+chained / and MOD, zero dividend); FASTPASS variable changing between
+signed/unsigned identical bit patterns; division-by-zero diagnostics.
+Golden arithmetic values independently computed and exactly match ML64
+COFF .data. No existing EXP changed. No upstream named test for this item.
+
+Windows MSVC and Linux GCC release/debug rebuilt. Go tests passed.
+Full suites: 1177 passed, 0 failed, 0 incomplete on each host.
+Linux debug -nfp verified all three fixtures including error diagnostics.
+No commit performed.

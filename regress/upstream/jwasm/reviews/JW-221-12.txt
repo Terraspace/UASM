@@ -1,0 +1,31 @@
+JW-221-12 / PPROC: reproduced and fixed
+
+Original fails at line 38 with A2169 General Failure: memory_operand passes
+null type to SizeFromMemtype(MT_PROC). Fall back to operand symbol.
+INVOKE follows target_type for direct PROTO locals, checking isproc.
+
+Original 16-bit near/far arrays plus new 32/64-bit cases match equivalent
+TYPEDEF PTR controls assembled by the previous Windows binary. Original
+matches upstream EXP except equivalent ADD SP,-12 versus SUB SP,12.
+No existing EXP changed. Windows/Linux full suites: 1195 passed, zero
+failed/incomplete; Go tests passed on both. MSVC/GCC builds succeeded.
+
+Additional check_proto_locals.py --nfp validation passes 16/32-bit but
+fails the 64-bit EXP assertion. Both direct and PTR control forms emit
+PUSH 7 rather than MOV ECX,7 and change the frame. Explicit FASTCALL does
+not avoid it. This separate full-pass Win64 indirect-call issue remains
+for follow-up; keep the assertion rather than bless incorrect output.
+
+Follow-up: full-pass ABI issue fixed in cpumodel.c. ModulePassInit resets
+langtype/fctype from command-line defaults each full pass. ModelDirective
+previously skipped language parsing after pass one, so .MODEL FLAT,FASTCALL
+failed to reselect FCT_WIN64 for BIN. Reparse the declaration every pass;
+keep the duplicate-model warning restricted to pass one. This fixes direct
+calls too, not only prototype locals. No INVOKE workaround is needed.
+
+Added model_win64_pass.asm with direct/indirect calls, integer/REAL8 and
+fifth stack argument. check_model_passes.py compares FASTPASS on/off for
+WIN64:1-15 with RBP and RSP. All 30 Linux configurations pass; original
+check_proto_locals.py --nfp now passes all three cases. No existing EXP
+changes. Full Linux suite: 1196 passed, zero failed/incomplete.
+Windows debug verification also passes all 30 mode/base combinations and all three PPROC cases with -nfp. Final Windows suite: 1196 passed, zero failed/incomplete. No commit performed.

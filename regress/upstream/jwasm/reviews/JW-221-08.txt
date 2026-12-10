@@ -1,0 +1,21 @@
+JW-221-08 / TINYCODE: reproduced and fixed
+
+Original listing expanded mov ax,@code to mov ax,_TEXT and listed @code
+as Text _TEXT, despite TINY's shared DGROUP. Changed only predefined
+@code initialization in cpumodel.c: MODEL_TINY uses szDgroup; all other
+models retain SimGetSegName(SIM_CODE), matching upstream.
+
+Promoted original TINYCODE as MZ fixture. Its output remains B8 00 00
+with one MZ segment relocation at offset 1; expected missing-stack and
+missing-entry warnings retained. Because bytes alone cannot distinguish
+the original error, added TINY/SMALL/FLAT fixtures with expanded .ERRDIF
+assertions before and after first code emission. TINY asserts DGROUP;
+SMALL/FLAT assert _TEXT. All three also pass Microsoft ML.
+The old executable fails both TINY assertions, confirming sensitivity.
+
+Linux debug checks verify original listing mov ax,DGROUP and symbol-table
+Text DGROUP with FASTPASS on/off, MZ exact bytes, and all three assertion
+fixtures with -nfp. No existing EXP changed.
+Windows MSVC and Linux GCC release/debug rebuilt. Go tests passed.
+Full suites: 1187 passed, 0 failed, 0 incomplete on each host.
+No commit performed.

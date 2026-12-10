@@ -889,6 +889,13 @@ next_item:  /* <--- continue scan if a comma has been detected */
                      * 1-8 and 10 bytes instead of just 1-4.
                      */
                     if ( no_of_bytes <= sizeof( int_64 ) ) {
+                        /* Typed negative offsets must retain their sign at the
+                         * destination width; do not silently truncate -130 to a BYTE. */
+                        if ( opndx.is_signed && opndx.mem_type != MT_EMPTY &&
+                             no_of_bytes < 8 &&
+                             ((opndx.chararray[no_of_bytes - 1] & 0x80) !=
+                              (opndx.chararray[no_of_bytes] & 0x80)) )
+                            return( EmitErr( INITIALIZER_MAGNITUDE_TOO_LARGE, opndx.sym ? opndx.sym->name : "" ) );
                         tmp = ( opndx.chararray[7] < 0x80 ? 0 : 0xFF );
                         memset( opndx.chararray, tmp, no_of_bytes );
                         if ( opndx.llvalue != 0 && opndx.llvalue != -1 ) {

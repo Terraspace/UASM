@@ -61,11 +61,11 @@ static void SetValue( struct asym *sym, struct expr *opndx )
     sym->state = SYM_INTERNAL;
     sym->isdefined = TRUE;
     if ( opndx->kind == EXPR_CONST ) {
-        /* v2.07: use expression's memtype */
-        //sym->mem_type = MT_ABS;
-        sym->mem_type = opndx->mem_type;
+        /* A numeric equate is not a TYPEDEF. Preserve only an explicit cast. */
+        sym->mem_type = opndx->explicit ? opndx->mem_type : MT_EMPTY;
         sym->uvalue = opndx->uvalue;
         sym->value3264 = opndx->hvalue;
+        sym->is_signed = opndx->is_signed;
         sym->segment = NULL;
         sym->isproc = FALSE;
     } else {
@@ -140,6 +140,8 @@ static struct asym *CreateAssemblyTimeVariable( struct asm_tok tokenarray[] )
         myatoi128( tokenarray[i].string_ptr, &opnd.llvalue, tokenarray[i].numbase, tokenarray[i].itemlen );
 
 	check_number:
+        opnd.flags1 = 0;
+        opnd.is_signed = FALSE;
         opnd.kind = EXPR_CONST;
         opnd.mem_type = MT_EMPTY; /* v2.07: added */
         /* v2.08: check added. the number must be 32-bit */
@@ -332,6 +334,7 @@ struct asym *CreateVariable(const char *name, int value)
 	sym->value = value;
 	/* Replace the full value only after FASTPASS saved its previous state. */
 	sym->value3264 = (value >= 0 ? 0 : -1);
+    sym->is_signed = (value < 0);
 	sym->isequate = TRUE;
 	return(sym);
 }
@@ -435,6 +438,7 @@ struct asym *CreateConstant( struct asm_tok tokenarray[] )
 		 myatoi128( tokenarray[2].string_ptr, &opnd.llvalue, tokenarray[2].numbase, tokenarray[2].itemlen );
 
     check_single_number:
+        opnd.is_signed = FALSE;
         opnd.instr = EMPTY;
         opnd.kind = EXPR_CONST;
         opnd.mem_type = MT_EMPTY; /* v2.07: added */

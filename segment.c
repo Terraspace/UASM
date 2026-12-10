@@ -1257,33 +1257,34 @@ void SegmentInit( int pass )
         CV8Label = NULL;
     }
 
-    /*
-     * alloc a buffer for the contents
-     */
-    if ( ModuleInfo.pCodeBuff == NULL && Options.output_format != OFORMAT_OMF ) {
-        for( curr = SymTables[TAB_SEG].head, buffer_size = 0; curr; curr = curr->next ) {
-            if ( curr->e.seginfo->internal )
+    /* The buffer survives FASTPASS replay. Recheck capacity because branch
+     * relaxation may grow segments beyond the previous pass's spare space. */
+    if ( Options.output_format != OFORMAT_OMF ) {
+        uint_32 required = 0;
+        uint_32 reserve = 0;
+        for( curr = SymTables[TAB_SEG].head; curr; curr = curr->next ) {
+            if ( curr->e.seginfo->internal || !curr->e.seginfo->bytes_written )
                 continue;
-            if ( curr->e.seginfo->bytes_written ) {
-                i = curr->sym.max_offset - curr->e.seginfo->start_loc;
-                /* the segment can grow in step 2-n due to forward references.
-                 * for a quick solution just add 25% to the size if segment
-                 * is a code segment. (v2.02: previously if was added only if
-                 * code segment contained labels, but this isn't sufficient.)
-                 */
-                if ( curr->e.seginfo->segtype == SEGTYPE_CODE )
-                    i = i + (i >> 2);
-                buffer_size += i;
-            }
+            i = curr->sym.max_offset - curr->e.seginfo->start_loc;
+            required += i;
+            reserve += i;
+            if ( curr->e.seginfo->segtype == SEGTYPE_CODE )
+                reserve += i >> 2;
         }
-        if ( buffer_size ) {
-            ModuleInfo.pCodeBuff = LclAlloc( buffer_size );
+        if ( required > buffer_size ) {
+            uint_8 *old_buffer = ModuleInfo.g.pCodeBuff;
+            ModuleInfo.g.pCodeBuff = LclAlloc( reserve );
+            LclFree( old_buffer );
+            buffer_size = reserve;
         }
+        /* Unwritten gaps must not retain bytes from an earlier pass. */
+        if ( ModuleInfo.g.pCodeBuff )
+            memset( ModuleInfo.g.pCodeBuff, 0, buffer_size );
     }
     /* Reset length of all segments to zero.
      * set start of segment buffers.
      */
-    for( curr = SymTables[TAB_SEG].head, p = ModuleInfo.pCodeBuff; curr; curr = curr->next ) {
+    for( curr = SymTables[TAB_SEG].head, p = ModuleInfo.g.pCodeBuff; curr; curr = curr->next ) {
         curr->e.seginfo->current_loc = 0;
         curr->sym.org_index = 0;
         if ( curr->e.seginfo->internal )

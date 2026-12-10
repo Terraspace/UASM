@@ -165,6 +165,7 @@ struct asym {
     enum memtype    mem_type;
     unsigned char elf_visibility_set; /* reject conflicting visibility declarations */
     unsigned char elf_visibility; /* ELF STV_DEFAULT=0, HIDDEN=2, PROTECTED=3 */
+    bool is_signed; /* numeric equates and assembly-time variables */
     bool sysv_home; /* register parameter with an opt-in callee-owned spill */
     unsigned char   used:1,       /* symbol has been referenced */
                     isdefined:1,  /* symbol is "defined" in this pass */

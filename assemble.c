@@ -1736,8 +1736,8 @@ int EXPQUAL AssembleModule( const char *source )
 	if (Options.dumpSymbols)
 		WriteSymbols();
 
-    if ( ModuleInfo.pCodeBuff ) {
-        LclFree( ModuleInfo.pCodeBuff );
+    if ( ModuleInfo.g.pCodeBuff ) {
+        LclFree( ModuleInfo.g.pCodeBuff );
     }
     DebugMsg(("AssembleModule: finished, cleanup\n"));
 

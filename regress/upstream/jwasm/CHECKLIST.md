@@ -637,82 +637,82 @@ Review: already working; three active regression cases. See [evidence](reviews/J
 
 ### JW-221-01
 
-- [ ] bin format, absolute segments: if segment wasn't referenced directly, but by the SEG operator, invalid code was generated; see absseg4.asm.
+- [x] bin format, absolute segments: if segment wasn't referenced directly, but by the SEG operator, invalid code was generated; see absseg4.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L26).
 - [bin/ABSSEG4.ASM](snapshot/bin/ABSSEG4.ASM) Â· [EXP](snapshot/bin/ABSSEG4.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-221-02
 
-- [ ] macro arguments: curly braces now handled Masm-compatible; see macro25.asm.
+- [x] macro arguments: curly braces now handled Masm-compatible; see macro25.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L28).
 - [bin/MACRO25.ASM](snapshot/bin/MACRO25.ASM) Â· [EXP](snapshot/bin/MACRO25.EXP) Â· **assembly_error** Â· no same-name UASM source.
 - [error/MACRO25.ASM](snapshot/error/MACRO25.ASM) Â· [EXP](snapshot/error/MACRO25.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-221-03
 
-- [ ] operator MOD returned wrong results for negative operands; see mod1.asm, mod2.asm.
+- [x] operator MOD returned wrong results for negative operands; see mod1.asm, mod2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L30).
 - [bin/MOD1.ASM](snapshot/bin/MOD1.ASM) Â· [EXP](snapshot/bin/MOD1.EXP) Â· **output_differs** Â· no same-name UASM source.
 - [bin/MOD2.ASM](snapshot/bin/MOD2.ASM) Â· [EXP](snapshot/bin/MOD2.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-221-04
 
-- [ ] operator '/': 64-bit division generally assumed signed operands, hence results were wrong if dividend was unsigned with bit 63 set.
+- [x] operator '/': 64-bit division generally assumed signed operands, hence results were wrong if dividend was unsigned with bit 63 set.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L32).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-221-05
 
-- [ ] elf format: in symbol table, size wasn't set for data publics.
+- [x] elf format: in symbol table, size wasn't set for data publics.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L34).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-221-06
 
-- [ ] error "initializer magnitude too large" occured if the negative offset of a struct member was referenced as 8-bit value; see struct44.asm & struct45.asm.
+- [x] error "initializer magnitude too large" occured if the negative offset of a struct member was referenced as 8-bit value; see struct44.asm & struct45.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L35).
 - [bin/STRUCT44.ASM](snapshot/bin/STRUCT44.ASM) Â· [EXP](snapshot/bin/STRUCT44.EXP) Â· **assembly_error** Â· no same-name UASM source.
 - [error/STRUCT45.ASM](snapshot/error/STRUCT45.ASM) Â· [EXP](snapshot/error/STRUCT45.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-221-07
 
-- [ ] option -elf64: addends calculation wrong if explicitely defined; see elf2.asm.
+- [x] option -elf64: addends calculation wrong if explicitely defined; see elf2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L38).
 - [elf/ELF2.ASM](snapshot/elf/ELF2.ASM) Â· [EXP](snapshot/elf/ELF2.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-221-08
 
-- [ ] model TINY, predefined symbol @code: changed from _TEXT to DGROUP; see tinycode.asm.
+- [x] model TINY, predefined symbol @code: changed from _TEXT to DGROUP; see tinycode.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L40).
 - [listing/TINYCODE.ASM](snapshot/listing/TINYCODE.ASM) Â· [EXP](snapshot/listing/TINYCODE.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-221-09
 
-- [ ] TYPE operator: returned values != 0 for certain constants defined with EQU; see types18.asm.
+- [x] TYPE operator: returned values != 0 for certain constants defined with EQU; see types18.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L42).
 - [bin/TYPES18.ASM](snapshot/bin/TYPES18.ASM) Â· [EXP](snapshot/bin/TYPES18.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-221-10
 
-- [ ] ALIAS directive: alias name wasn't decorated reliably; see alias3.asm.
+- [x] ALIAS directive: alias name wasn't decorated reliably; see alias3.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L44).
 - [omf/ALIAS3.ASM](snapshot/omf/ALIAS3.ASM) Â· [EXP](snapshot/omf/ALIAS3.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-221-11
 
-- [ ] non-OMF formats: code buffer was allocated in each pass, causing memory leaks.
+- [x] non-OMF formats: code buffer was allocated in each pass, causing memory leaks.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L45).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-221-12
 
-- [ ] fixed GPF in jwasm: assembling MOV instruction with destination of type prototype, but without pointer type definition; see pproc.asm.
+- [x] fixed GPF in jwasm: assembling MOV instruction with destination of type prototype, but without pointer type definition; see pproc.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L47).
 - [bin/PPROC.ASM](snapshot/bin/PPROC.ASM) Â· [EXP](snapshot/bin/PPROC.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-221-13
 
-- [ ] fixed buffer overflow in listing if EQU defined an alias in 32/64-bit.
+- [x] fixed buffer overflow in listing if EQU defined an alias in 32/64-bit.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L49).
 - No test named upstream: locate or create a reproducer before deciding.
 

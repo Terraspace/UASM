@@ -294,7 +294,6 @@ int RunMacro( struct dsym *macro, int idx, struct asm_tok tokenarray[], char *ou
             }
 
         } else {
-            int  inside_literal = 0;
             int  inside_angle_brackets = 0;
             int  old_tokencount = Token_Count;
 
@@ -302,17 +301,12 @@ int RunMacro( struct dsym *macro, int idx, struct asm_tok tokenarray[], char *ou
 
             DebugMsg1(( "RunMacro(%s.%u), >%s<\n", macro->sym.name, parmidx, tokenarray[idx].tokpos ));
 
-            for( ptr = currparm; ( tokenarray[idx].token != T_FINAL && tokenarray[idx].token != T_COMMA ) || inside_literal; idx++ ) {
+            for( ptr = currparm; ( tokenarray[idx].token != T_FINAL && tokenarray[idx].token != T_COMMA ) || inside_angle_brackets; idx++ ) {
 
-                /* if were're inside a literal, go up one level and continue scanning the argument */
+                /* End of a rescanned angle-bracket argument. */
                 if ( tokenarray[idx].token == T_FINAL ) {
-                    idx = tokenarray[idx].lastidx; /* restore token index */
-                    inside_literal--;
-                    if ( tokenarray[idx].string_delim == '<' )
-                        inside_angle_brackets = 0;
-                    else {
-                        *ptr++ = '}';
-                    }
+                    idx = tokenarray[idx].lastidx;
+                    inside_angle_brackets = 0;
                     continue;
                 }
 
@@ -420,15 +414,18 @@ int RunMacro( struct dsym *macro, int idx, struct asm_tok tokenarray[], char *ou
                     continue;
                 }
 
+                /* Braces are preserved, but unlike <> they do not quote commas.
+                 * Rescan through the closing brace so it stays in the last argument. */
                 if ( tokenarray[idx].token == T_STRING && tokenarray[idx].string_delim == '{' ) {
-                    char *p = tokenarray[idx].string_ptr;
                     int tmp = idx;
-                    /* copy the '{' */
+                    char *p = tokenarray[idx].tokpos + 1;
+                    char *end = p + tokenarray[idx].stringlen + 1;
+                    char saved = *end;
+                    *end = NULLC;
                     *ptr++ = '{';
-                    /* the string must be tokenized */
-                    inside_literal++;
                     idx = Token_Count;
                     Token_Count = Tokenize( p, idx + 1, tokenarray, TOK_RESCAN | TOK_NOCURLBRACES );
+                    *end = saved;
                     tokenarray[Token_Count].lastidx = tmp;
                     continue;
                 }
@@ -469,7 +466,6 @@ int RunMacro( struct dsym *macro, int idx, struct asm_tok tokenarray[], char *ou
                         StringBufferEnd = GetAlignedPointer( p, size );
                         //strcpy( tmpline, tokenarray[idx].string_ptr );
                         /* the string must be tokenized */
-                        inside_literal++;
                         inside_angle_brackets = 1;
                         idx = Token_Count;
                         Token_Count = Tokenize( p, idx + 1, tokenarray, TOK_RESCAN );
@@ -523,7 +519,7 @@ int RunMacro( struct dsym *macro, int idx, struct asm_tok tokenarray[], char *ou
                 }
                 /* get length of item */
                 i = tokenarray[idx+1].tokpos - tokenarray[idx].tokpos;
-                if ( !inside_literal && ( tokenarray[idx+1].token == T_COMMA ||
+                if ( !inside_angle_brackets && ( tokenarray[idx+1].token == T_COMMA ||
                     tokenarray[idx+1].token == parm_end_delim ) ) {
                     while ( isspace( *(tokenarray[idx].tokpos+i-1 ) ) ) i--;
                 }
@@ -548,6 +544,9 @@ int RunMacro( struct dsym *macro, int idx, struct asm_tok tokenarray[], char *ou
 
             } /* end for */
 
+            /* Return from a brace rescan to the original argument stream. */
+            if ( tokenarray[idx].token == T_FINAL && tokenarray[idx].lastidx )
+                idx = tokenarray[idx].lastidx + 1;
             *ptr = NULLC;
 
             /* restore input status values */

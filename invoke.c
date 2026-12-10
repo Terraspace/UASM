@@ -4466,6 +4466,13 @@ ret_code InvokeDirective(int i, struct asm_tok tokenarray[])
 		if (sym == NULL)
 			return(EmitErr(INVOKE_REQUIRES_PROTOTYPE));
 	}
+	else if (sym->mem_type == MT_PROC)
+	{
+		/* LOCAL declared directly with a PROTO typedef. */
+		sym = sym->target_type;
+		if (sym == NULL || !sym->isproc)
+			return(EmitErr(INVOKE_REQUIRES_PROTOTYPE));
+	}
 	else 
 	{
 		return(EmitErr(INVOKE_REQUIRES_PROTOTYPE));

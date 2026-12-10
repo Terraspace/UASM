@@ -598,6 +598,8 @@ static uint_32 coff_write_symbols( struct module_info *modinfo, struct coffmod *
     for( curr = SymTables[TAB_ALIAS].head ; curr != NULL ;curr = curr->next ) {
         struct asym * sym;
 
+        /* Forward alias targets acquire their language after ALIAS was parsed. */
+        curr->sym.langtype = curr->sym.substitute->langtype;
         len = Mangle( &curr->sym, buffer );
         p = buffer;
         if (len > IMAGE_SIZEOF_SHORT_NAME) {

@@ -150,6 +150,7 @@ void SaveVariableState( struct asym *sym )
     p->next = NULL;
     p->sym = sym;
     p->lvalue    = sym->value;
+    p->is_signed = sym->is_signed;
     p->hvalue    = sym->value3264; /* v2.05: added */
     p->mem_type  = sym->mem_type;  /* v2.07: added */
     p->isdefined = sym->isdefined;
@@ -175,6 +176,7 @@ struct line_item *RestoreState( void )
             //if ( curr->sym->mem_type == MT_ABS ) {
                 curr->sym->value     = curr->lvalue;
                 curr->sym->value3264 = curr->hvalue;
+                curr->sym->is_signed = curr->is_signed;
                 curr->sym->mem_type  = curr->mem_type; /* v2.07: added */
                 curr->sym->isdefined = curr->isdefined;
             //}

@@ -1653,7 +1653,9 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
         if ( opndx->Ofssize == USE_EMPTY && sym )
             opndx->Ofssize = GetSymOfssize( sym );
 
-		size = SizeFromMemtype( opndx->mem_type, opndx->Ofssize, opndx->type );
+		/* Prototype-typed variables may have no explicit expression type. */
+		size = SizeFromMemtype( opndx->mem_type, opndx->Ofssize,
+            opndx->type ? opndx->type : sym );
         MemtypeFromSize( size, &opndx->mem_type );
     }
 

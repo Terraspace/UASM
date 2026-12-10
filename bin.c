@@ -689,6 +689,12 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
                 *codeptr.dw = ((struct dsym *)fixup->sym)->e.seginfo->abs_frame;
                 break;
             }
+            /* SEG of a symbol in an absolute segment is a WORD frame,
+             * not a far pointer. Never fall through and overwrite the next word. */
+            if ( seg && seg->e.seginfo->segtype == SEGTYPE_ABS ) {
+                *codeptr.dw = seg->e.seginfo->abs_frame;
+                break;
+            }
 #if MZ_SUPPORT
             if ( ModuleInfo.sub_format == SFORMAT_MZ ) {
                 DebugMsg(("DoFixup(%s, %04" I32_SPEC "X): FIX_SEG frame=%u, ", curr->sym.name, fixup->locofs, fixup->frame_type ));

@@ -183,7 +183,7 @@ void SetModel( void )
     }
 
     sym_CodeSize = AddPredefinedConstant( "@CodeSize", value );
-    AddPredefinedText( "@code", SimGetSegName( SIM_CODE ) );
+    AddPredefinedText( "@code", ModuleInfo.model == MODEL_TINY ? szDgroup : SimGetSegName( SIM_CODE ) );
 
     /* Set @DataSize */
     switch( ModuleInfo.model ) {
@@ -259,15 +259,9 @@ ret_code ModelDirective( int i, struct asm_tok tokenarray[] )
      * this may have caused errors because contents of the ModuleInfo
      * structure was saved before the .MODEL directive.
      */
-    if( Parse_Pass != PASS_1 && ModuleInfo.model != MODEL_NONE ) {
-        /* just set the model with SetModel() if pass is != 1.
-         * This won't set the language ( which can be modified by
-         * OPTION LANGUAGE directive ), but the language in ModuleInfo
-         * isn't needed anymore once pass one is done.
-         */
-        SetModel();
-        return( NOT_ERROR );
-    }
+    /* Full passes reset language/ABI defaults. Reparse the declaration so
+     * SetModel selects the same ABI as pass one; FASTPASS restores this state.
+     */
 
     i++;
     if ( tokenarray[i].token == T_FINAL ) {
@@ -276,7 +270,7 @@ ret_code ModelDirective( int i, struct asm_tok tokenarray[] )
     /* get the model argument */
     index = FindToken( tokenarray[i].string_ptr, ModelToken, sizeof( ModelToken )/sizeof( ModelToken[0] ) );
     if( index >= 0 ) {
-        if( ModuleInfo.model != MODEL_NONE ) {
+        if( Parse_Pass == PASS_1 && ModuleInfo.model != MODEL_NONE ) {
             EmitWarn( 2, MODEL_DECLARED_ALREADY );
         }
         model = index + 1; /* model is one-base ( 0 is MODEL_NONE ) */

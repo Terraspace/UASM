@@ -1,0 +1,24 @@
+JW-221-07 / ELF2: already fixed
+
+The original test exercises LEA with DS0003-3, DS0003, DS0003+6.
+DS0003 is at .data offset 3. Current UASM emits R_X86_64_PC32 against
+that symbol at .text offsets 7,14,21, with addends -7,-4,+2. Each encoded
+displacement is zero, as required by the existing RELA implementation.
+These produce addresses .data+0, .data+3 and .data+9 after linking.
+
+Covered by the earlier ELF64 addend work (issue #212): store_fixup records
+the complete elf_addend; write_relocs64 subtracts addbytes. No assembler
+source changes required. Existing forms.asm additionally covers indexed
+absolute addresses, wide addends and instructions with trailing immediates.
+
+Promoted original ELF2 without changes. Added check_elf2_addends.py, which
+independently checks symbol value/name, relocation types/addends/offsets,
+and zeroed displacement fields. On Linux it also assembles DISP=1, links
+with ld and checks exit 0 plus stdout exactly ---++++++##### followed by
+newline. This runtime and relocation validation passed with release and
+FASTPASS-off debug builds. readelf/objdump independently inspected too.
+
+Windows MSVC and Linux GCC release rebuilt. No existing EXP changed.
+Go tests passed on both. Full suites: 1183 passed, 0 failed,
+0 incomplete on each host.
+No commit performed.

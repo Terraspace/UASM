@@ -1,0 +1,15 @@
+JW-221-13: EQU alias listing buffer overflow already fixed by PR240
+
+Upstream removed PREFFMTSTR padding in LSTTYPE_EQUATE. UASM's PR240 fix
+already emits only hex digits into the space-filled 32-byte listing field.
+Alias value begins at index 12; maximum 16 hex digits plus NUL fits within
+that field. The earlier fix also corrected the adjacent off-by-one scan.
+No production source change is needed.
+
+Promote upstream listing/LST5.ASM unchanged and add USE32/USE64 cases for
+same-segment EQU aliases at/after/before current location and a wide EQU.
+Golden binaries and full listings retained. Independently check known
+alias values, current offsets, source column and byte-identical output
+with check_equ_alias_listing.py. Windows/Linux debug -nfp checks pass.
+Existing PR240 listing tests remain active. No existing EXP changes.
+Final Windows/Linux full suites: 1199 passed, 0 failed, 0 incomplete on each. Go tests passed on both. Used the current MSVC/GCC builds from the preceding ABI fix; no production source changed. All 2.21 items reviewed; no commit performed.

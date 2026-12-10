@@ -1,0 +1,23 @@
+JW-221-10 / ALIAS3: reproduced in COFF and fixed
+
+Upstream fixture is 16-bit OMF, not maintained in this audit. Adapted only
+.286/.model small,c to .386/.model flat,c for COFF. Alias before its target
+captured LANG_NONE and emitted y rather than _y, although target was _x.
+Refresh alias langtype from substitute immediately before COFF Mangle,
+matching upstream's COFF fix. ELFALIAS is disabled in UASM; no ELF/OMF
+writer or general symbol/mangling changes made.
+
+Added adapted original plus C/PASCAL/SYSCALL aliases before/after target
+with short and long names. Standalone check_alias_decoration.py decodes
+COFF names, weak symbol records, alias-search value and target indices.
+Both fixtures verified with Windows release and Linux debug -nfp.
+A separate Microsoft ML caller referencing _y links against the corrected
+object; linking against the old object fails LNK2001 (_y; suggests y).
+
+Initial new fixtures used absolute assembly input paths, which changed
+COFF .file auxiliary record count. Regenerated them using the runner's
+relative source paths and rechecked alias records. No existing EXP changed.
+
+Windows MSVC and Linux GCC release/debug rebuilt. Go tests passed.
+Full Windows/Linux suites: 1191 passed, 0 failed, 0 incomplete each.
+No commit performed.
