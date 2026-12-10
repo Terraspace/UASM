@@ -1,0 +1,3 @@
+MACRO27.ASM(15) : Error A2227: Missing right parenthesis in expression
+MACRO27.ASM(15) : Error A2102: Symbol not defined : CStr
+MACRO27.ASM(15) : Error A2209: Syntax error: )

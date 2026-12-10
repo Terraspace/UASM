@@ -1,0 +1,5 @@
+# Preserve upstream fixtures even where global rules ignore bin/, *.obj, etc.
+!/snapshot/
+!/snapshot/**
+/results/
+/triage-local.json

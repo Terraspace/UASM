@@ -1,0 +1,27 @@
+JW-213-18 / GROUP4.ASM: forward segment bypasses group size validation
+
+Original GROUP4 silently assembled before the fix: DGROUP contains USE16
+segments, then forward-referenced _TEXT32 is defined USE32. Checking only
+the GROUP directive misses the later size change.
+
+SegmentDir now checks a new definition against an already defined member
+of its real group. Placeholder sizes are not authoritative: the first
+actual definition establishes the group size. Definition is identified by
+the durable sym.segment marker used elsewhere for segments, rather than
+pass-dependent isdefined. Report existing A2078 SEGDEF_CHANGED / segment
+word size, matching upstream GROUP4 at line 19.
+
+Preserve UASM's magic FLAT group and explicit OPTION FLAT mixed-mode
+behavior. Existing reopened-segment checks remain unchanged. No changes
+to GROUP parsing or placeholder allocation; later upstream GROUP issues
+remain separate audit items.
+
+Ten active BIN regressions (no OMF coverage reintroduced): original source
+retained byte-for-byte; four negative 16/32 and 32/64 cases in both orders;
+three valid all-forward groups at USE16/32/64; OPTION FLAT:1 and magic
+FLAT group mixed-mode controls. Positive expected bytes independently
+specified as 11 22. Negative diagnostics checked for exact A2078 reason.
+
+Windows MSVC and Linux GCC rebuilt successfully. Go tests pass on both.
+Full suites: 967 passed, 0 failed, 0 incomplete on each platform.
+No existing expected files changed.

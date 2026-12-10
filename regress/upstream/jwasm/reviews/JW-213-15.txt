@@ -1,0 +1,23 @@
+JW-213-15 / EQUATE29.ASM: SIZESTR and INSTR replace full variable value
+
+Original source already passes: negative prior value replaced by SIZESTR
+produces QWORD 3, identical to upstream EXP. Retained source byte-for-byte.
+Existing UASM CreateVariable clears value3264, but for existing variables
+it does so BEFORE SaveVariableState. This saves a corrupted previous value.
+Reproducer: define seed=1234567887654321h before first data emission,
+DQ seed, then seed SIZESTR <abc>, then DQ seed. Before fix the first QWORD
+is 0000000087654321h, rather than 1234567887654321h, under FASTPASS.
+
+Moved the upper-half assignment after state preservation, next to the
+lower-half assignment. Removed the earlier redundant clears. The new
+assignment sign-extends the int argument (same as upstream); SIZESTR and
+INSTR results are nonnegative and therefore clear the upper half.
+
+Four additional fixtures cover SIZESTR nonempty/empty and INSTR found/
+not-found. Each preserves a positive 64-bit value and negative -97 before
+replacing both variables. Expected binaries independently packed from
+1234567887654321h, -97 and expected results 3,2,0,0 respectively.
+All five fixtures match with FASTPASS on and DEBUG_OUT -nfp (full passes).
+
+Windows MSVC and Linux GCC rebuilt successfully. Go tests pass on both.
+Full suites: 943 passed, 0 failed, 0 incomplete on each platform.

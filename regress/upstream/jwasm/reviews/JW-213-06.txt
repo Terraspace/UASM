@@ -1,0 +1,33 @@
+JW-213-06 - Custom DOS stub classified as an ordinary PE section
+
+Original pe/PE4.ASM uses INCBIN ../mz/mzstub.exe. Reproduced unchanged
+in a scratch directory with pinned mz/MZSTUB.EXP supplied as mzstub.exe.
+Existing UASM pe/pe4.asm is an unrelated PE64 import/INVOKE test.
+
+Before: 1536 bytes, starts with PE rather than MZ. The custom stub is
+misplaced in an ordinary section; e_lfanew points at code rather than
+PE headers. This is malformed, not a harmless header difference.
+
+Cause: pe_create_MZ_header marked .hdr$1 SEGTYPE_HDR only inside the
+automatically generated stub branch. Move classification outside that
+branch so a user-defined .hdr$1 receives the same classification.
+This is the same narrow change as upstream; generation and contents
+of the standard stub remain unchanged.
+
+Fixed original: 1024 bytes, exactly the upstream PE4.EXP except bytes
+68h..6Bh (COFF TimeDateStamp). Original custom MZSTUB is 96 bytes.
+Independently verified:
+- MZ at file offset zero; e_lfanew=60h; PE signature at 60h.
+- Entire supplied stub preserved except e_lfanew at 3Ch..3Fh.
+- One .text section; header/raw bounds valid; entry maps to RET.
+- PE32 I386 optional header 010Bh and PE32+ AMD64 header 020Bh.
+
+Active regressions pe/jw213_06_stub32.asm and stub64.asm inline the
+pinned 96-byte MZSTUB.EXP as DB values: no generated include dependency
+or local paths. 32-bit fixture follows the original PE4 source; 64-bit
+variant exercises the same custom-header classification under PE32+.
+Generated images were structurally inspected, not executed (RET-only
+entry is intentionally an encoding fixture, not a runnable application).
+
+Validation: Windows MSVC and Linux GCC rebuilds succeeded; Go tests pass.
+Full suites: 915 passed, 0 failed, 0 incomplete on each platform.

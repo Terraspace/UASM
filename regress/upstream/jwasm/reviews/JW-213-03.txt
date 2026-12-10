@@ -1,0 +1,32 @@
+JW-213-03 - Segment-register override loses group association
+
+Original bin/FIXUP5.ASM reproduces in current UASM. BIN offsets 08h and
+15h contain 000Ah instead of 001Ah. These are JMP CS:[dwVar] and
+MOV AX,OFFSET CS:dwVar. DGROUP-based references already contain 001Ah.
+
+Cause: simplified .CODE emits ASSUME CS:_TEXT even though _TEXT is in
+DGROUP. The resulting segment-framed fixups discard the full group offset.
+Correction in simsegm.c: when the selected code segment belongs to a group,
+generate ASSUME CS:<group>. Existing tiny/flat branches are unchanged.
+Do not globally convert explicit segment fixups to group fixups: the
+OFFSET _BSS:dwVar control must remain 000Ah, not 001Ah.
+
+Verified BIN is exactly the 26-byte pinned upstream FIXUP5.EXP:
+B8 00 4C CD 21 2E FF 2E 1A 00 FF 2E 1A 00 B8 1A 00
+B8 0A 00 B8 1A 00 B8 1A 00
+Code is 1Ah bytes; dwVar follows at group offset 1Ah. The explicit _BSS
+segment reference retains the paragraph-relative displacement 0Ah.
+MZ: 58 bytes, 32-byte header, zero load-time relocations and the same
+26-byte payload. Header-declared file size independently checked.
+Explicit ASSUME CS:_TEXT after .CODE produces identical old/new output.
+
+Original source promoted, with provenance comment, to both plain_bin and
+mz groups as jw213_03_fixup5.asm. OMF coverage remains outside the active
+suite, consistent with project policy; no DOS execution was performed.
+
+This correction overlaps the simplified-segment part of JW-213-04.
+FIXUP5A.ASM must still be reviewed separately: it also tests a target
+segment outside DGROUP and may require an additional fixup correction.
+
+Validation: Windows MSVC and Linux GCC rebuilds succeeded. Go tests pass.
+Full regression suites: 902 passed, 0 failed, 0 incomplete on each platform.

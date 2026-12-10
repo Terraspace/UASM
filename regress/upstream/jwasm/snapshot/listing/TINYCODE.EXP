@@ -1,0 +1,11 @@
+JWasm v2.21, Apr  3 2026
+TINYCODE.ASM
+
+                                ;--- in model tiny, symbol @code must be "DGROUP"
+                                ;--- fixed in v2.21
+
+                                	.286
+                                	.model tiny
+0000                            	.code
+0000 B8 0000s                   	mov ax,DGROUP
+                                	END

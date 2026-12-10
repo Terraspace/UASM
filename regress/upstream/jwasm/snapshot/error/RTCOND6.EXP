@@ -1,0 +1,9 @@
+RTCOND6.ASM(7) : Error A2235: Constant value too large: 100000000h
+RTCOND6.ASM(11) : Error A2199: Syntax error in control-flow directive
+RTCOND6.ASM(14) : Error A2199: Syntax error in control-flow directive
+RTCOND6.ASM(17) : Error A2199: Syntax error in control-flow directive
+RTCOND6.ASM(22) : Error A2199: Syntax error in control-flow directive
+RTCOND6.ASM(24) : Error A2199: Syntax error in control-flow directive
+RTCOND6.ASM(29) : Error A2209: Syntax error: eax
+RTCOND6.ASM(33) : Error A2209: Syntax error: eax
+RTCOND6.ASM(35) : Error A2209: Syntax error: 1+2

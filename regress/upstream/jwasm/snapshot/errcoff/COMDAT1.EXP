@@ -1,0 +1,5 @@
+COMDAT1.ASM(7) : Error A2024: Value not within allowed range 1-6
+COMDAT1.ASM(11) : Error A2024: Value not within allowed range 1-6
+COMDAT1.ASM(15) : Error A2039: Expecting comma: ) alias(".text")
+COMDAT1.ASM(19) : Error A2083: Segment not defined: abc
+COMDAT1.ASM(30) : Error A2025: Invalid associated segment: _TEXT4

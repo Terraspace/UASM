@@ -1,0 +1,6 @@
+INDIR1.ASM(9) : Error A2029: Multiple base registers not allowed
+INDIR1.ASM(10) : Error A2037: Cannot be used as index register: esp
+INDIR1.ASM(11) : Error A2033: Must be index or base register
+INDIR1.ASM(12) : Error A2038: Base and index register differ in size
+INDIR1.ASM(13) : Error A2029: Multiple base registers not allowed
+INDIR1.ASM(14) : Error A2034: Multiple index registers not allowed

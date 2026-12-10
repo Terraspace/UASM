@@ -1,0 +1,3 @@
+JMPCALL9.ASM(22) : Error A2249: Jump destination must specify a label
+JMPCALL9.ASM(23) : Error A2049: Invalid instruction operands
+JMPCALL9.ASM(24) : Error A2043: Cannot use SHORT with CALL

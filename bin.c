@@ -283,7 +283,10 @@ static void CalcOffset( struct dsym *curr, struct calc_param *cp )
         //fileoffset += curr->sym.max_offset;
 #if PE_SUPPORT
         cp->rva += curr->sym.max_offset - curr->e.seginfo->start_loc;
-        if ( curr->e.seginfo->segtype == SEGTYPE_BSS )
+        /* Only PE omits BSS from the file layout. MZ needs the gap
+         * when initialized data follows an uninitialized segment. */
+        if ( ( ModuleInfo.sub_format == SFORMAT_PE || ModuleInfo.sub_format == SFORMAT_64BIT ) &&
+             curr->e.seginfo->segtype == SEGTYPE_BSS )
             ;
         else
 #endif
@@ -437,11 +440,19 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
     uint_64 value64;
 #endif
     uint_32 offset;  /* v2.07 */
+    uint_32 source_base = curr->e.seginfo->start_offset;
     struct fixup *fixup;
     char *tmp;
 
     if ( curr->e.seginfo->segtype == SEGTYPE_ABS )
         return( NOT_ERROR );
+
+    /* BIN/MZ segment offsets may be relative to different groups.
+     * Relative displacements need both ends in image coordinates. */
+    if ( ModuleInfo.sub_format == SFORMAT_MZ )
+        source_base = curr->e.seginfo->fileoffset - cp->sizehdr - curr->e.seginfo->start_loc;
+    else if ( ModuleInfo.sub_format == SFORMAT_NONE && curr->e.seginfo->group )
+        source_base += curr->e.seginfo->group->offset;
 
     DebugMsg(("DoFixup(%s) enter, segment start ofs=%" I32_SPEC "Xh\n", curr->sym.name, curr->e.seginfo->start_offset ));
     for ( fixup = curr->e.seginfo->FixupList.head; fixup; fixup = fixup->nextrlc ) {
@@ -497,7 +508,12 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
             case FIX_RELOFF16:
             case FIX_RELOFF32:
                 /* v1.96: special handling for "relative" fixups */
-                value = seg->e.seginfo->start_offset + fixup->offset + offset;
+                /* The addend is already encoded at the fixup location. */
+                value = seg->e.seginfo->start_offset + offset;
+                if ( ModuleInfo.sub_format == SFORMAT_MZ )
+                    value = seg->e.seginfo->fileoffset - cp->sizehdr - seg->e.seginfo->start_loc + offset;
+                else if ( ModuleInfo.sub_format == SFORMAT_NONE && seg->e.seginfo->group )
+                    value += seg->e.seginfo->group->offset;
                 DebugMsg(("DoFixup(%s): RELOFFx, loc=%" I32_SPEC "X, sym=%s, [start_offset=%" I32_SPEC "Xh, fixup->offset=%" I32_SPEC "Xh, fixup->sym->offset=%" I32_SPEC "Xh\n",
                         curr->sym.name, fixup->locofs, fixup->sym->name, seg->e.seginfo->start_offset, fixup->offset, offset ));
                 break;
@@ -522,6 +538,10 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
                     value = offset + cp->imagebase;
                     value64 = offset + cp->imagebase64;
                 }
+                else if ( fixup->frame_type == FRAME_GRP )
+                    /* A target outside the group still needs its full image
+                     * offset for a group-framed reference (FIXUP5A). */
+                    value = seg->e.seginfo->start_offset + fixup->offset + offset;
                 else
                     value = (seg->e.seginfo->start_offset & 0xF) + fixup->offset + offset;
 
@@ -543,13 +563,13 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
         case FIX_RELOFF8:
             //*codeptr.db += (value - fixup->locofs + 1) & 0xff;
             /* changed in v1.95 */
-            *codeptr.db += (value - (fixup->locofs + curr->e.seginfo->start_offset) - 1) & 0xff;
+            *codeptr.db += (value - (fixup->locofs + source_base) - 1) & 0xff;
             DebugMsg(("DoFixup(%s, %04" I32_SPEC "X): FIX_RELOFF8, value=%" I32_SPEC "Xh, *target=%Xh\n", curr->sym.name, fixup->locofs, value, *codeptr.db ));
             break;
         case FIX_RELOFF16:
             //*codeptr.dw += (value - fixup->locofs + 2) & 0xffff;
             /* changed in v1.95 */
-            *codeptr.dw += (value - (fixup->locofs + curr->e.seginfo->start_offset) - 2) & 0xffff;
+            *codeptr.dw += (value - (fixup->locofs + source_base) - 2) & 0xffff;
             DebugMsg(("DoFixup(%s, %04" I32_SPEC "X): FIX_RELOFF16, value=%" I32_SPEC "Xh, *target=%Xh\n", curr->sym.name, fixup->locofs, value, *codeptr.dw ));
             break;
         case FIX_RELOFF32:
@@ -562,16 +582,8 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
             //*codeptr.dd += (value - fixup->locofs + 4);
             /* changed in v1.95 */
 
-            /* UASM 2.58 -> when generating a 64bit option flat BIN, there are no relocations!
-            * a structure.field refernces encodes the field offset into codeptr.dd, then the below calculation
-            * is invalid without a relocation - in this case flush codeptr.dd to 0!
-            */
-            if (ModuleInfo.sub_format == SFORMAT_NONE && ModuleInfo.flat == TRUE && Options.output_format == OFORMAT_BIN) {
-                if (fixup->sym->mem_type == MT_TYPE && *codeptr.dd != 0) {
-                    *codeptr.dd = 0;
-                }
-            }
-            *codeptr.dd += (value - (fixup->locofs + curr->e.seginfo->start_offset) - 4);
+            /* Keep the encoded addend, including structure-field offsets. */
+            *codeptr.dd += (value - (fixup->locofs + source_base) - 4);
             DebugMsg(("DoFixup(%s, %04" I32_SPEC "X): FIX_RELOFF32, value=%" I32_SPEC "Xh, *target=%Xh\n", curr->sym.name, fixup->locofs, value, *codeptr.dd ));
             break;
         case FIX_OFF8:
@@ -726,9 +738,10 @@ static void pe_create_MZ_header( struct module_info *modinfo )
             AddLineQueue( p );
         AddLineQueueX("%s1 %r", hdrname, T_ENDS );
         RunLineQueue();
-        if ( ( sym = SymSearch( hdrname "1" ) ) && sym->state == SYM_SEG )
-           (( struct dsym *)sym)->e.seginfo->segtype = SEGTYPE_HDR;
     }
+    /* User-supplied DOS stubs belong to the headers too, not a PE section. */
+    if ( ( sym = SymSearch( hdrname "1" ) ) && sym->state == SYM_SEG )
+        (( struct dsym *)sym)->e.seginfo->segtype = SEGTYPE_HDR;
 }
 
 /* get/set value of @pe_file_flags variable */

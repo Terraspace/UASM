@@ -1,0 +1,9 @@
+TYPES4.ASM(14) : Error A2136: Symbol type conflict: TD2
+TYPES4.ASM(30) : Error A2136: Symbol type conflict: TD3
+TYPES4.ASM(34) : Error A2136: Symbol type conflict: TD4
+TYPES4.ASM(37) : Error A2136: Symbol type conflict: TD5
+TYPES4.ASM(43) : Error A2136: Symbol type conflict: TD7
+TYPES4.ASM(49) : Error A2136: Symbol type conflict: TD9
+TYPES4.ASM(52) : Error A2136: Symbol type conflict: TD10
+TYPES4.ASM(55) : Error A2137: Conflicting parameter definition: 
+TYPES4.ASM(58) : Error A2136: Symbol type conflict: TD12

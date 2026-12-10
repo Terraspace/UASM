@@ -1,0 +1,12 @@
+JW-213-08 - PE5 relative fixups
+Original PE5.ASM contains ten RIP-relative immediate stores to aliases of
+one data location: byte indexes0/1/2/3, word0/2/4/6, dword0/4.
+Before the JW-213-05 relative fixup correction the effective offsets were
+0/2/4/6,0/4/8/12,0/8 in BOTH PE and BIN. Current output resolves all ten
+correctly. Checked instruction opcodes, widths, displacement fields and
+end-of-instruction addresses including trailing immediates.
+Current PE code matches upstream PE5.EXP exactly (.text RVA1000h,
+.data RVA2000h). No further C change. Original source with provenance
+comment promoted to pe and plain_bin as jw213_08_pe5.asm.
+Windows and Linux full suites: 921 passed, 0 failed, 0 incomplete.
+Go tests pass on both. Images inspected, not executed.

@@ -1,0 +1,4 @@
+../src/plain_bin/jw213_09_undef1.inc(7) : Error A2102: Symbol not defined : z
+ macro2(2)[jw213_09_undef1.inc]: Macro called from
+  ../src/plain_bin/jw213_09_undef1.inc(7): Included by
+   ../src/plain_bin/jw213_09_undef1.asm(4): Main line code

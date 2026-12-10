@@ -286,8 +286,15 @@ ret_code SimplifiedSegDir( int i, struct asm_tok tokenarray[] )
         } else if( ModuleInfo.model == MODEL_FLAT ) {
             name = "FLAT";
         } else {
+            struct asym *codeseg;
             if( name == NULL )
                 name = SegmNames[SIM_CODE];
+            /* A grouped code segment is addressed through its group.
+             * Keep explicit segment overrides distinct from this ASSUME. */
+            codeseg = SymSearch( name );
+            if ( codeseg && codeseg->state == SYM_SEG &&
+                 ((struct dsym *)codeseg)->e.seginfo->group )
+                name = ((struct dsym *)codeseg)->e.seginfo->group->name;
         }
         AddLineQueueX( "%r %r:%s", T_ASSUME, T_CS, name );
         break;

@@ -1,0 +1,2 @@
+../src/invoke64err/jw213_05_rax.asm(8) : Error A2166: Register value overwritten by INVOKE
+../src/invoke64err/jw213_05_rax.asm(9) : Error A2166: Register value overwritten by INVOKE

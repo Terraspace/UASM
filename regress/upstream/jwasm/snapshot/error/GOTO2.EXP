@@ -1,0 +1,3 @@
+GOTO2.ASM(23) : Error A2080: Block nesting error: endif
+ AU(6)[GOTO2.ASM]: Macro called from
+  GOTO2.ASM(23): Main line code

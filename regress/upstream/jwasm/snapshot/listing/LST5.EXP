@@ -1,0 +1,17 @@
+JWasm v2.19, Sep 22 2024
+LST5.ASM
+
+                                ;--- equate defines a (relocatable) label.
+                                ;--- then JWasm displays the current offset in the listing.
+
+                                	.286
+                                	.model tiny
+
+0000                            	.code
+
+0000 BE7B00                     	mov si, 123
+0003 = 3                        E0  equ ($ - 0)
+0003 = 2                        E1  equ ($ - 1)
+0003 = 1                        E2  equ ($ - 2)
+
+                                	END

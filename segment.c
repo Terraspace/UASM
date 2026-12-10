@@ -1104,6 +1104,24 @@ ret_code SegmentDir( int i, struct asm_tok tokenarray[] )
         }
 
     } else {
+        /* GROUP may have created this segment before its word size was known.
+         * Only actual definitions constrain a group, not placeholder defaults.
+         * Keep the magic FLAT group and OPTION FLAT mixed-mode behavior intact.
+         */
+        if (dir->e.seginfo->group &&
+            dir->e.seginfo->group != &ModuleInfo.flat_grp->sym && !ModuleInfo.flat) {
+            struct dsym *grp = (struct dsym *)dir->e.seginfo->group;
+            struct seg_item *member;
+            for (member = grp->e.grpinfo->seglist; member; member = member->next) {
+                if (member->seg != dir && member->seg->sym.segment != NULL) {
+                    if (member->seg->e.seginfo->Ofssize != dir->e.seginfo->Ofssize)
+                        EmitErr(SEGDEF_CHANGED, sym->name, MsgGetEx(TXT_SEG_WORD_SIZE));
+                    break;
+                }
+            }
+            if (member == NULL)
+                grp->sym.Ofssize = dir->e.seginfo->Ofssize;
+        }
         /* A new definition */
         sym->isdefined = TRUE;
         sym->segment = sym;
@@ -1145,6 +1163,11 @@ void SortSegments( int type )
     bool changed = TRUE;
     bool swap;
     struct dsym *curr;
+#if PE_SUPPORT
+    char *name1, *name2;
+    char namebuf[2 * (MAX_ID_LEN + 1)];
+#endif
+
 
     while ( changed == TRUE ) {
         struct dsym *prev = NULL;
@@ -1160,12 +1183,19 @@ void SortSegments( int type )
                 if ( strcmp( curr->sym.name, curr->next->sym.name ) > 0 )
                     swap = TRUE;
                 break;
+#if PE_SUPPORT
             case 2:
-                if ( curr->e.seginfo->lname_idx > curr->next->e.seginfo->lname_idx ||
-                    ( curr->e.seginfo->lname_idx == curr->next->e.seginfo->lname_idx &&
-                    ( _stricmp( curr->sym.name, curr->next->sym.name ) > 0 ) ) )
+                if ( curr->e.seginfo->lname_idx > curr->next->e.seginfo->lname_idx )
                     swap = TRUE;
+                else if ( curr->e.seginfo->lname_idx == curr->next->e.seginfo->lname_idx ) {
+                    /* Order PE contributions by their translated section names. */
+                    name1 = ConvertSectionName( &curr->sym, NULL, namebuf );
+                    name2 = ConvertSectionName( &curr->next->sym, NULL, namebuf + MAX_ID_LEN + 1 );
+                    if ( _stricmp( name1, name2 ) > 0 )
+                        swap = TRUE;
+                }
                 break;
+#endif
             }
             if ( swap ) {
                 struct dsym *tmp = curr->next;

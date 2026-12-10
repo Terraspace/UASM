@@ -336,6 +336,11 @@ ret_code ModelDirective( int i, struct asm_tok tokenarray[] )
 #endif
     }
 
+#if AMD64_SUPPORT
+    else if ( ( ModuleInfo.curr_cpu & P_CPU_MASK ) >= P_64 )
+        return( EmitError( MODEL_MUST_BE_FLAT ) );
+#endif
+
     ModuleInfo.model = model;
     if ( init & INIT_LANG )
         ModuleInfo.langtype = language;

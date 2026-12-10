@@ -1,0 +1,7 @@
+FLOAT8.ASM(12) : Error A2076: Initializer magnitude too large for specified size
+FLOAT8.ASM(13) : Error A2076: Initializer magnitude too large for specified size
+FLOAT8.ASM(14) : Error A2076: Initializer magnitude too large for specified size
+FLOAT8.ASM(15) : Error A2076: Initializer magnitude too large for specified size
+FLOAT8.ASM(20) : Error A2231: Invalid data initializer: 3ff0000000000000r
+FLOAT8.ASM(21) : Error A2231: Invalid data initializer: 3fff8000000000000000r
+FLOAT8.ASM(22) : Error A2231: Invalid data initializer: 3fff8000000000000000000000000000r

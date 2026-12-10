@@ -1,0 +1,4 @@
+CALL3.ASM(15) : Error A2049: Invalid instruction operands
+CALL3.ASM(16) : Error A2249: Jump destination must specify a label
+CALL3.ASM(17) : Error A2209: Syntax error: 1.0
+CALL3.ASM(19) : Error A2049: Invalid instruction operands

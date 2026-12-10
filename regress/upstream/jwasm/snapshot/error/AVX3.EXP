@@ -1,0 +1,50 @@
+AVX3.ASM(19) : Error A2049: Invalid instruction operands
+AVX3.ASM(20) : Error A2049: Invalid instruction operands
+AVX3.ASM(21) : Error A2049: Invalid instruction operands
+AVX3.ASM(22) : Error A2049: Invalid instruction operands
+AVX3.ASM(23) : Error A2209: Syntax error: , ymm1
+AVX3.ASM(24) : Error A2049: Invalid instruction operands
+AVX3.ASM(25) : Error A2049: Invalid instruction operands
+AVX3.ASM(26) : Error A2049: Invalid instruction operands
+AVX3.ASM(27) : Error A2049: Invalid instruction operands
+AVX3.ASM(28) : Error A2049: Invalid instruction operands
+AVX3.ASM(29) : Error A2049: Invalid instruction operands
+AVX3.ASM(30) : Error A2049: Invalid instruction operands
+AVX3.ASM(31) : Error A2209: Syntax error: , xmm1
+AVX3.ASM(32) : Error A2049: Invalid instruction operands
+AVX3.ASM(34) : Error A2049: Invalid instruction operands
+AVX3.ASM(35) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(36) : Error A2209: Syntax error: , m128
+AVX3.ASM(37) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(38) : Error A2209: Syntax error: , m64
+AVX3.ASM(39) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(40) : Error A2049: Invalid instruction operands
+AVX3.ASM(41) : Error A2049: Invalid instruction operands
+AVX3.ASM(42) : Error A2049: Invalid instruction operands
+AVX3.ASM(43) : Error A2049: Invalid instruction operands
+AVX3.ASM(44) : Error A2209: Syntax error: , xmm1
+AVX3.ASM(45) : Error A2209: Syntax error: , m128
+AVX3.ASM(46) : Error A2049: Invalid instruction operands
+AVX3.ASM(47) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(48) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(49) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(50) : Error A2049: Invalid instruction operands
+AVX3.ASM(51) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(52) : Error A2049: Invalid instruction operands
+AVX3.ASM(53) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(54) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(55) : Error A2209: Syntax error: , ymm2
+AVX3.ASM(56) : Error A2209: Syntax error: , ymm2
+AVX3.ASM(63) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(64) : Error A2209: Syntax error: , m256
+AVX3.ASM(73) : Error A2209: Syntax error: , xmm1
+AVX3.ASM(74) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(75) : Error A2049: Invalid instruction operands
+AVX3.ASM(77) : Error A2049: Invalid instruction operands
+AVX3.ASM(78) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(79) : Error A2209: Syntax error: , xmm2
+AVX3.ASM(80) : Error A2049: Invalid instruction operands
+AVX3.ASM(81) : Error A2049: Invalid instruction operands
+AVX3.ASM(82) : Error A2049: Invalid instruction operands
+AVX3.ASM(83) : Error A2049: Invalid instruction operands
+AVX3.ASM(84) : Error A2049: Invalid instruction operands

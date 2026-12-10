@@ -125,6 +125,7 @@ enum hll_flags {
 struct hll_item {
     struct hll_item* next;
     uint_32             labels[10];    /* labels for LTEST, LEXIT, LSTART, LSKIP, LCONT, LDEF LDATA1, LDATA2, LTOP, LJUMP */
+    uint_32 truelabel, falselabel; /* Pending short-circuit destinations. */
     char* condlines;    /* .WHILE-blocks only: lines to add after 'test' label */
     char* counterlines; /* pointer to allocated memory for counters */
     uint_32             cmcnt;         /* comma counter  */
@@ -151,10 +152,11 @@ struct hll_item {
 #endif
 };
 
-/* v2.08: struct added */
+enum hll_op { HLLO_NONE, HLLO_OR, HLLO_AND };
+
 struct hll_opnd {
+    enum hll_op op;
     char* lastjmp;
-    uint_32 lasttruelabel; /* v2.08: new member */
 };
 static ret_code GetExpression(struct hll_item* hll, int* i, struct asm_tok[], int ilabel, bool is_true, char* buffer, struct hll_opnd*);
 
@@ -593,12 +595,14 @@ static ret_code GetSimpleExpression(struct hll_item* hll, int* i, struct asm_tok
     struct expr op1;
     struct expr op2;
     uint_32 label;
+    bool negated = FALSE;
 
     DebugMsg1(("%u GetSimpleExpression(>%.32s< buf=>%s<) enter\n", evallvl, tokenarray[*i].tokpos, buffer));
 
     while (tokenarray[*i].string_ptr[0] == '!' && tokenarray[*i].string_ptr[1] == '\0') {
         (*i)++; //GetCOp( i );
         is_true = 1 - is_true;
+        negated = !negated;
     }
 
     /* the problem with '()' is that is might enclose just a standard Masm
@@ -632,6 +636,14 @@ static ret_code GetSimpleExpression(struct hll_item* hll, int* i, struct asm_tok
                 return(EmitError(SYNTAX_ERROR_IN_CONTROL_FLOW_DIRECTIVE));
             }
             (*i)++;
+            /* Negating a group exchanges its pending short-circuit roles. */
+            if (negated) {
+                uint_32 pending = hll->truelabel;
+                hll->truelabel = hll->falselabel;
+                hll->falselabel = pending;
+                if (hllop->op == HLLO_AND) hllop->op = HLLO_OR;
+                else if (hllop->op == HLLO_OR) hllop->op = HLLO_AND;
+            }
             return(NOT_ERROR);
         }
     }
@@ -900,180 +912,192 @@ static void InvertJump(char* p)
 * then the simple memcpy() below won't work!
 */
 
-static void ReplaceLabel(char* p, uint_32 olabel, uint_32 nlabel)
+static bool ReplaceLabel( char *p, uint_32 olabel, uint_32 nlabel )
 /*****************************************************************/
 {
     char oldlbl[16];
     char newlbl[16];
     int i;
+    bool ret = FALSE;
 
-    GetLabelStr(olabel, oldlbl);
-    GetLabelStr(nlabel, newlbl);
+    GetLabelStr( olabel, oldlbl );
+    GetLabelStr( nlabel, newlbl );
 
-    i = (int)strlen(newlbl);
+    i = strlen( newlbl );
 
-    DebugMsg1(("%u ReplaceLabel(%s->%s, >%s<)\n", evallvl, oldlbl, newlbl, p));
-    while (p = strstr(p, oldlbl)) {
-        memcpy(p, newlbl, i);
+    DebugMsg1(("%u ReplaceLabel(%s->%s, >%s<)\n", evallvl, oldlbl, newlbl, p ));
+    while ( p = strstr( p, oldlbl ) ) {
+        memcpy( p, newlbl, i );
         p += i;
+        ret = TRUE;
     }
+    return( ret );
 }
 
 /* operator &&, which has the second lowest precedence, is handled here */
 
-static ret_code GetAndExpression(struct hll_item* hll, int* i, struct asm_tok tokenarray[], int ilabel, bool is_true, char* buffer, struct hll_opnd* hllop)
-/***********************************************************************************************************************************************************/
+static ret_code GetAndExpression( struct hll_item *hll, int *i, struct asm_tok tokenarray[], int ilabel, bool is_true, char *buffer, struct hll_opnd *hllop )
+/***********************************************************************************************************************************************/
 {
-    char* ptr = buffer;
-    uint_32 truelabel = 0;
-    char buff[16];
-    int nlabel;
-    int olabel;
+    char *ptr = buffer;
+    char opfound = FALSE;
 
-    DebugMsg1(("%u GetAndExpression(>%.32s< buf=>%s<) enter\n", evallvl, tokenarray[*i].tokpos, buffer));
+    DebugMsg1(("%u GetAndExpression(>%.32s< buf=>%s<) enter, truelabel=%u\n", evallvl, tokenarray[*i].tokpos, buffer, hll->truelabel ));
 
-    if (ERROR == GetSimpleExpression(hll, i, tokenarray, ilabel, is_true, ptr, hllop))
-        return(ERROR);
-    while (COP_AND == GetCOp(&tokenarray[*i])) {
+    if ( ERROR == GetSimpleExpression( hll, i, tokenarray, ilabel, is_true, ptr, hllop ) )
+        return( ERROR );
+    while ( COP_AND == GetCOp( &tokenarray[*i] ) ) {
+
+        struct hll_opnd hllop2 = {HLLO_NONE,NULL};
+        char buff[16];
 
         (*i)++;
-        DebugMsg1(("%u GetAndExpression: &&-operator found, is_true=%u, lastjmp=%s\n", evallvl, is_true, hllop->lastjmp ? hllop->lastjmp : "NULL"));
+        DebugMsg1(("%u GetAndExpression: &&-operator found, is_true=%u, lastjmp=%s, truelabel=%u\n",
+            evallvl, is_true, hllop->lastjmp ? hllop->lastjmp : "NULL", hll->truelabel ));
 
-        if (is_true) {
-            /* todo: please describe what's done here and why! */
-            if (hllop->lastjmp) {
-                char* p = hllop->lastjmp;
-                InvertJump(p);          /* step 1 */
-                if (truelabel == 0)     /* step 2 */
-                    truelabel = GetHllLabel();
-
-                if (*p) {/* v2.11: there might be a 0 at lastjmp */
-                    p += 4;               /* skip 'jcc ' or 'jmp ' */
-                    GetLabelStr(truelabel, p);
-                    strcat(p, EOLSTR);
+        if ( hllop->op == HLLO_OR ) {
+            ptr = buffer+strlen( buffer );
+            if (!hll->truelabel) hll->truelabel = GetHllLabel();
+            GetLabelStr( hll->truelabel, ptr );
+            strcat( ptr, LABELQUAL EOLSTR );
+            DebugMsg1(("%u GetAndExpression: label appended >%s<, truelabel=%u\n", evallvl, ptr, hll->truelabel ));
+            if (is_true) /* todo: explain why this is needed for &&, but not for || */
+                ReplaceLabel( buffer, GetLabel( hll, ilabel ), hll->truelabel );
+            hllop->op = HLLO_NONE;
+            hll->truelabel = 0;
+        }
+        if ( is_true ) {
+            if ( hllop->lastjmp ) {
+                /* the last jmp has to be inverted and the label modified */
+                char *p = hllop->lastjmp;
+                InvertJump( p );           /* step 1 */
+                if ( hll->falselabel == 0 ) {/* step 2 */
+                    hll->falselabel = GetHllLabel();
+                    opfound = TRUE;
                 }
-                /* Uasm 2.18  fixed WHILE with &&  */
-                if (hllop->lasttruelabel)
-                    ReplaceLabel(buffer, hllop->lasttruelabel, truelabel);
-                nlabel = GetHllLabel();
-                olabel = GetLabel(hll, ilabel);
-                GetLabelStr(olabel, buff);
-                strcat(ptr, buff);
-                strcat(ptr, LABELQUAL EOLSTR);
-                DebugMsg1(("%u GetAndExpression: label added >%s<\n", evallvl, ptr));
-                ReplaceLabel(buffer, olabel, nlabel);
+                if ( *p ) {               /* v2.11: there might be a 0 at lastjmp */
+                    p += 4;               /* skip 'jcc ' or 'jmp ' */
+                    /* v2.13: don't skip a label that might be behind lastjmp */
+                    //GetLabelStr( hllop->truelabel, p );
+                    //strcat( p, EOLSTR );
+                    GetLabelStr( hll->falselabel, buff );
+                    DebugMsg1(("%u GetAndExpression: lastjmp to be changed: >%s< ->%s\n", evallvl, hllop->lastjmp, buff ));
+                    strcat( buff, EOLSTR );
+                    if (*p)
+                        memcpy( p, buff, strlen(buff) );
+                    else
+                        strcpy( p, buff );
+                }
+                /* v2.13 removed */
+                //ReplaceLabel( buffer, GetLabel( hll, ilabel ), hll->truelabel );
+                DebugMsg1(("%u GetAndExpression: falselabel=%u, buffer >%s<\n", evallvl, hll->falselabel, buffer ));
                 hllop->lastjmp = NULL;
+                //opfound = TRUE;
             }
         }
-        ptr += strlen(ptr);
-        hllop->lasttruelabel = 0; /* v2.08 */
-        if (ERROR == GetSimpleExpression(hll, i, tokenarray, ilabel, is_true, ptr, hllop))
-            return(ERROR);
-    };
 
-    if (truelabel > 0) {
-        ptr += strlen(ptr);
-        GetLabelStr(truelabel, ptr);
-        strcat(ptr, LABELQUAL EOLSTR);
-        DebugMsg1(("%u GetAndExpression: label added >%s<\n", evallvl, ptr));
-        hllop->lastjmp = NULL;
-    }
-    return(NOT_ERROR);
+        ptr += strlen( ptr );
+        if ( ERROR == GetSimpleExpression( hll, i, tokenarray, ilabel, is_true, ptr, &hllop2 ) )
+            return( ERROR );
+        memcpy( hllop, &hllop2, sizeof(hllop2) );
+    };
+    if (opfound)
+        hllop->op = HLLO_AND;
+    DebugMsg1(("%u GetAndExpression: exit, truelabel=%u, opfound=%u\n", evallvl, hll->truelabel, opfound ));
+    return( NOT_ERROR );
 }
 
 /* operator ||, which has the lowest precedence, is handled here */
 
-static ret_code GetExpression(struct hll_item* hll, int* i, struct asm_tok tokenarray[], int ilabel, bool is_true, char* buffer, struct hll_opnd* hllop)
-/********************************************************************************************************************************************************/
+static ret_code GetExpression( struct hll_item *hll, int *i, struct asm_tok tokenarray[], int ilabel, bool is_true, char *buffer, struct hll_opnd *hllop )
+/********************************************************************************************************************************************/
 {
-    char* ptr = buffer;
+    char *ptr = buffer;
     uint_32 truelabel = 0;
+    char opfound = FALSE;
 
-    DebugMsg1(("%u GetExpression(>%.32s< buf=>%s<) enter\n", ++evallvl, tokenarray[*i].tokpos, buffer));
+    DebugMsg1(("%u GetExpression(>%.32s< is_true=%u buf=>%s<) enter\n", ++evallvl, tokenarray[*i].tokpos, is_true, buffer ));
 
     /* v2.08: structure changed from for(;;) to while() to increase
-    * readability and - optionally - handle the second operand differently
-    * than the first.
-    */
+     * readability and - optionally - handle the second operand differently
+     * than the first.
+     */
 
-    if (ERROR == GetAndExpression(hll, i, tokenarray, ilabel, is_true, ptr, hllop)) {
-        DebugMsg1(("%u GetExpression exit, error\n", evallvl--));
-        return(ERROR);
+    if ( ERROR == GetAndExpression( hll, i, tokenarray, ilabel, is_true, ptr, hllop ) ) {
+        DebugMsg1(("%u GetExpression exit, error\n", evallvl-- ));
+        return( ERROR );
     }
-    // __debugbreak();
-    while (COP_OR == GetCOp(&tokenarray[*i])) {
+    while ( COP_OR == GetCOp( &tokenarray[*i] ) ) {
 
         uint_32 nlabel;
         uint_32 olabel;
+        struct hll_opnd hllop2 = {HLLO_NONE,NULL};
         char buff[16];
 
-        /* the generated code of last simple expression has to be modified
-        1. the last jump must be inverted
-        2. a "is_true" label must be created (it's used to jump "behind" the expr)
-        3. create a new label
-        4. the current "false" label must be generated
-
-        if it is a .REPEAT, step 4 is slightly more difficult, since the "false"
-        label is already "gone":
-        4a. create a new label
-        4b. replace the "false" label in the generated code by the new label
-        */
+        /* what's done inside the loop:
+         1. check if the preceding expression needs a "terminating" label ( hllop->op != HLLO_NONE )
+            if so, create the label (truelabel)
+         2. create a (new) truelabel
+         3. if is_true == FALSE, the last Jcc target must be inverted and the label replaced
+         4. get the next expression
+         */
 
         (*i)++;
-        DebugMsg1(("%u GetExpression: ||-operator found, is_true=%u, lastjmp=%s\n", evallvl, is_true, hllop->lastjmp ? hllop->lastjmp : "NULL"));
+        DebugMsg1(("%u GetExpression: ||-operator found, is_true=%u, lastjmp=%s, truelabel=%u\n", evallvl, is_true, hllop->lastjmp ? hllop->lastjmp : "NULL", hll->truelabel ));
 
-        if (is_true == FALSE) {
-            if (hllop->lastjmp) {
-                char* p = hllop->lastjmp;
-                InvertJump(p);           /* step 1 */
-                if (truelabel == 0)      /* step 2 */
-                    truelabel = GetHllLabel();
-                if (*p) { /* v2.11: there might be a 0 at lastjmp */
+        if ( hllop->op == HLLO_AND ) {
+            ptr = buffer+strlen( buffer );
+            GetLabelStr( hll->falselabel, ptr );
+            strcat( ptr, LABELQUAL EOLSTR );
+            DebugMsg1(("%u GetExpression: label appended >%s<, falselabel=%u\n", evallvl, ptr, hll->falselabel ));
+            //ReplaceLabel( buffer, GetLabel( hll, ilabel ), hll->truelabel );
+            hllop->op = HLLO_NONE;
+            hll->falselabel = 0;
+        }
+        opfound = TRUE;
+        if ( truelabel == 0 ) {
+            truelabel = GetHllLabel();
+            DebugMsg1(("%u GetExpression: new truelabel=%u\n", evallvl, truelabel ));
+        }
+        if ( is_true == FALSE ) {
+            if ( hllop->lastjmp ) {
+                char *p = hllop->lastjmp;
+                InvertJump( p );
+                if ( *p ) { /* v2.11: there might be a 0 at lastjmp */
                     p += 4;                /* skip 'jcc ' or 'jmp ' */
-                    GetLabelStr(truelabel, p);
-                    strcat(p, EOLSTR);
+                    GetLabelStr( truelabel, p );
+                    strcat( p, EOLSTR );
                 }
-                /* v2.08: if-block added */
-                if (hllop->lasttruelabel)
-                    ReplaceLabel(ptr, hllop->lasttruelabel, truelabel);
-                DebugMsg1(("%u GetExpression: jmp inverted, dest changed >%s<\n", evallvl, ptr));
-                hllop->lastjmp = NULL;
+                DebugMsg1(("%u GetExpression: jmp inverted(%s), truelabel=%u\n", evallvl, hllop->lastjmp, truelabel ));
 
-                nlabel = GetHllLabel();  /* step 3 */
-                olabel = GetLabel(hll, ilabel);
-                if (hll->cmd == HLL_REPEAT) {
-                    ReplaceLabel(buffer, olabel, nlabel);
-                    sprintf(ptr + strlen(ptr), "%s" LABELQUAL EOLSTR, GetLabelStr(nlabel, buff));
+                nlabel = GetHllLabel();
+                olabel = GetLabel( hll, ilabel );
+                if ( ReplaceLabel( buffer, olabel, nlabel )) {
+                    sprintf( ptr + strlen( ptr ), "%s" LABELQUAL EOLSTR, GetLabelStr( nlabel, buff ) );
+                    DebugMsg1(("%u GetExpression: dest changed, label added >%s<\n", evallvl, ptr ));
                 }
-                else {
-                    sprintf(ptr + strlen(ptr), "%s" LABELQUAL EOLSTR, GetLabelStr(olabel, buff));
-                    ReplaceLabel(buffer, olabel, nlabel);
-                }
-                DebugMsg1(("%u GetExpression: dest changed, label added >%s<\n", evallvl, ptr));
+
+                hllop->lastjmp = NULL;
             }
         }
-        ptr += strlen(ptr);
-        hllop->lasttruelabel = 0; /* v2.08 */
-        if (ERROR == GetAndExpression(hll, i, tokenarray, ilabel, is_true, ptr, hllop)) {
-            DebugMsg1(("%u GetExpression exit, error\n", evallvl--));
-            return(ERROR);
+        ptr += strlen( ptr );
+        if ( ERROR == GetAndExpression( hll, i, tokenarray, ilabel, is_true, ptr, &hllop2 ) ) {
+            DebugMsg1(("%u GetExpression exit, error\n", evallvl-- ));
+            return( ERROR );
         }
+        memcpy( hllop, &hllop2, sizeof(hllop2) );
     }
-    if (truelabel > 0) {
-        /* v2.08: this is needed, but ober-hackish. to be improved... */
-        if (hllop->lastjmp && hllop->lasttruelabel) {
-            DebugMsg1(("%u GetExpression: suppressed ReplaceLabel %u -> %u, lastjmp=%s\n", evallvl, hllop->lasttruelabel, truelabel, hllop->lastjmp));
-            ReplaceLabel(ptr, hllop->lasttruelabel, truelabel);
-            *(strchr(hllop->lastjmp, EOLCHAR) + 1) = NULLC;
-        }
-        ptr += strlen(ptr);
-        GetLabelStr(truelabel, ptr);
-        strcat(ptr, LABELQUAL EOLSTR);
-        DebugMsg1(("%u GetExpression: label added >%s<\n", evallvl, ptr));
-        hllop->lasttruelabel = truelabel; /* v2.08 */
+    if (opfound) {
+        hllop->op = HLLO_OR;
+        DebugMsg1(("%u GetExpression, HLLO_OR set, truelabels=%u/%u\n", evallvl, truelabel, hll->truelabel ));
+        if ( truelabel )
+            if ( hll->truelabel )
+                ReplaceLabel( buffer, truelabel, hll->truelabel );
+            else
+                hll->truelabel = truelabel;
     }
-    DebugMsg1(("%u GetExpression exit\n", evallvl--));
-    return(NOT_ERROR);
+    DebugMsg1(("%u GetExpression exit, truelabel=%u, opfound=%u >%.32s<\n", evallvl--, hll->truelabel, opfound, tokenarray[*i].tokpos ));
+    return( NOT_ERROR );
 }
 
 /*
@@ -1121,7 +1145,11 @@ static ret_code QueueTestLines(char* src)
 static ret_code EvaluateHllExpression(struct hll_item* hll, int* i, struct asm_tok tokenarray[], int ilabel, bool is_true, char* buffer)
 /****************************************************************************************************************************************/
 {
-    struct hll_opnd hllop = { NULL, 0 };
+    struct hll_opnd hllop = { HLLO_NONE, NULL };
+    char* ptr;
+
+    hll->truelabel = 0;
+    hll->falselabel = 0;
 
     DebugMsg1(("EvaluateHllExpression enter\n"));
 
@@ -1134,6 +1162,19 @@ static ret_code EvaluateHllExpression(struct hll_item* hll, int* i, struct asm_t
     if (tokenarray[*i].token != T_FINAL) {
         DebugMsg(("EvaluateHllExpression: unexpected tokens >%s<\n", tokenarray[*i].tokpos));
         return(EmitError(SYNTAX_ERROR_IN_CONTROL_FLOW_DIRECTIVE));
+    }
+    /* Nested negated groups can leave both fall-through labels pending. */
+    if (hll->falselabel || hll->truelabel) {
+        ptr = buffer + strlen(buffer);
+        if (hll->falselabel) {
+            GetLabelStr(hll->falselabel, ptr);
+            strcat(ptr, LABELQUAL EOLSTR);
+            ptr += strlen(ptr);
+        }
+        if (hll->truelabel) {
+            GetLabelStr(hll->truelabel, ptr);
+            strcat(ptr, LABELQUAL EOLSTR);
+        }
     }
     return(NOT_ERROR);
 }

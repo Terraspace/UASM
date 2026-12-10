@@ -1,0 +1,25 @@
+JW-213-10 - QWORD INVOKE parameter in a non-64-bit procedure with .x64p
+
+Original bin/INVOKE40.ASM reproduced. .MODEL SMALL precedes .X64P, so
+tproc is USE16. Arguments DWORD,QWORD,DWORD require 16 stack bytes.
+Old output pushed DWORD2, WORD1, DWORD0: only 10 bytes, while RET16
+removed 16 bytes. This was silent incorrect code, not a diagnostic.
+
+Fix in invoke.c constant-argument size8 branch: replace CPU >= P_64 check
+with target procedure Ofssize == USE64, matching the surrounding argument
+width logic and upstream correction. Only actual USE64 bypasses splitting.
+
+Original now exactly matches pinned INVOKE40.EXP (27 bytes): DWORD2,
+DWORD HIGH32(1)=0, DWORD LOW32(1)=1, DWORD0, CALL. USE16 DWORD pushes
+carry 66h operand-size prefixes. No upstream test changes beyond provenance.
+
+Additional tests select .x64p while retaining 16- and 32-bit procedure
+modes. QWORD1122334455667788h pushes high11223344h before low55667788h;
+QWORD -2 pushes highFFFFFFFFh then lowFFFFFFFEh. All four DWORD pushes
+per call are checked, as are call displacements and caller cleanup (C16)
+or callee RET16 cleanup (STDCALL32). Actual64 C control keeps one PUSH1
+and caller ADD RSP,8. Expected bytes independently constructed, not merely
+copied from assembler output. No generated programs executed.
+
+Validation: Windows MSVC and Linux GCC rebuilt successfully. Go tests
+pass on both. Full suites: 926 passed, 0 failed, 0 incomplete per platform.

@@ -1,5 +1,8 @@
 {
-  "macro_diagnostics": ["-q", "-win64"],
+  "macro_diagnostics": [
+    "-q",
+    "-win64"
+  ],
   "new_instructions": [
     "-q",
     "-bin"
@@ -315,5 +318,17 @@
   "nested_call_errorself": [
     "-q",
     "-elf64"
+  ],
+  "stackdisp": [
+    "-q",
+    "-bin",
+    "-W3",
+    "-WX"
+  ],
+  "equate_listing": [
+    "-q",
+    "-bin",
+    "-Fl",
+    "-Sa"
   ]
 }

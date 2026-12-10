@@ -266,7 +266,7 @@ void LstWrite(enum lsttype type, uint_32 oldofs, void* value)
         }
         ll.buffer[idx] = '=';
         if ( sym->value3264 != 0 && ( sym->value3264 != -1 || sym->value >= 0 ) )
-            sprintf( &ll.buffer[idx+2], "%" I64_SPEC "X", (uint_64)sym->value + ( (uint_64)sym->value3264 << 32 ) );
+            sprintf( &ll.buffer[idx+2], "%" I64_SPEC "X", (uint_64)sym->uvalue | ( (uint_64)(uint_32)sym->value3264 << 32 ) );
         else
             sprintf( &ll.buffer[idx+2], "%" I32_SPEC "X", sym->value );
         /* The field is already space-filled; at most 16 hex digits plus NUL. */
@@ -986,7 +986,7 @@ static void log_symbol( const struct asym *sym )
             LstPrintf( " %8" I32_SPEC "Xh ", sym->total_size / sym->total_length );
         else if ( sym->mem_type == MT_EMPTY ) { /* also check segment? might be != NULL for equates (var = offset x) */
             if ( sym->value3264 != 0 && sym->value3264 != -1 )
-                LstPrintf( " %" I64_SPEC "Xh ", sym->uvalue, sym->value3264 );
+                LstPrintf( " %" I64_SPEC "Xh ", (uint_64)sym->uvalue | ( (uint_64)(uint_32)sym->value3264 << 32 ) );
             else if ( sym->value3264 < 0 )
                 LstPrintf( "-%08" I32_SPEC "Xh ", 0 - sym->uvalue );
             else

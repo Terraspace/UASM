@@ -1,0 +1,3 @@
+ASSUME5.ASM(30) : Error A2063: Symbol not defined : S2.S1
+ASSUME5.ASM(40) : Error A2063: Symbol not defined : S3.left
+ASSUME5.ASM(41) : Error A2063: Symbol not defined : S3.left

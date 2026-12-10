@@ -1,0 +1,9 @@
+JWasm v2.14pre, Jun 12 2020
+LST2.ASM
+
+                                Flash macro color 	;comment in MACRO line
+ >                              	nop
+ >                              	nop
+ >                              endm
+
+                                	end

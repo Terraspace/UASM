@@ -1829,6 +1829,11 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
 		else 
 		{
             CodeInfo->prefix.adrsiz = TRUE;
+#if AMD64_SUPPORT
+            /* Like base registers, 16-bit indices cannot address memory in long mode. */
+            if ( ( GetValueSp( index ) & OP_R16 ) && CodeInfo->Ofssize == USE64 )
+                return( EmitError( INVALID_ADDRESSING_MODE_WITH_CURRENT_CPU_SETTING ) );
+#endif
         }
 
         /* v2.10: register swapping has been moved to expreval.c, index_connect().
@@ -1903,7 +1908,8 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
         if( base == EMPTY && index == EMPTY ) 
 		{
             CodeInfo->prefix.adrsiz = ADDRSIZE( CodeInfo->Ofssize, Ofssize );
-            if ( Ofssize == USE64 )
+            /* RIP displacement width follows the instruction, not its target segment. */
+            if ( Ofssize == USE64 || CodeInfo->Ofssize == USE64 )
                 /* v2.03: override with a segment assumed != FLAT? */
                 if ( opndx->override != NULL && SegOverride != &ModuleInfo.flat_grp->sym )
                     fixup_type = FIX_OFF32;
@@ -1911,6 +1917,9 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
                     fixup_type = FIX_RELOFF32;
             else
                 fixup_type = ( Ofssize ) ? FIX_OFF32 : FIX_OFF16;
+            /* A RIP-relative symbol reference uses the current 64-bit address size. */
+            if (CodeInfo->Ofssize == USE64 && fixup_type == FIX_RELOFF32)
+                CodeInfo->prefix.adrsiz = FALSE;
         } 
 		else 
 		{

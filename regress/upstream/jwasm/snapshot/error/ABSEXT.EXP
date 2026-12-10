@@ -1,0 +1,4 @@
+ABSEXT.ASM(11) : Error A2188: Operand must be relocatable
+ABSEXT.ASM(16) : Error A2228: Invalid operand for HIGHWORD: E1
+ABSEXT.ASM(23) : Error A2232: Expected data label
+ABSEXT.ASM(24) : Error A2232: Expected data label

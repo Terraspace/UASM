@@ -1,0 +1,69 @@
+JW-213-05 - Legacy 64-bit C/STDCALL address arguments
+
+Confirmed original mz/INVOK64C.ASM emits PUSH OFFSET text and fails A2049.
+Win64 FASTCALL and SYSTEMV controls already use RCX/RDI respectively.
+Existing UASM invok64C.ASM is an unrelated zero-equate test.
+
+Narrow invoke.c change: in the legacy address-push path, actual current
+USE64 mode emits LEA RAX,address then PUSH RAX and marks R0_USED. This
+uses current mode, not merely .x64 CPU selection. Other modes retain
+PUSH OFFSET. Modern ABI-specific paths are unchanged.
+
+Active tests:
+win64/jw213_05_addr64.asm: C/STDCALL, variable addresses, +3/+5/+7
+expressions, varargs and safe ordering where RAX is pushed before clobber.
+Verified all five LEA opcodes, COFF REL32 target symbols and exact addends.
+plain_bin/jw213_05_addr32.asm: matching 32-bit control; every PUSH immediate
+verified and entire binary matches pre-fix assembler byte-for-byte.
+invoke64err/jw213_05_rax.asm: C and STDCALL unsafe argument order each
+produce A2166 Register value overwritten by INVOKE.
+
+FOLLOW-UPS FOUND DURING INITIAL REVIEW (resolved below) - initially did not bless the original mixed-mode MZ as a correct EXP:
+1. Original now assembles, but LEA at image offset 1 ends at 8 with disp
+15h, pointing to image 1Dh. String actually lies at image 30h (file50h,
+header20h). Expected displacement is 28h. Mixed-mode BIN/MZ image vs
+group-relative fixup arithmetic is separate from INVOKE expansion.
+2. Assembling the addr64 fixture as raw BIN (add .model flat after .x64)
+doubles RIP-relative expression addends: LEA text+7 resolves to text+14.
+COFF has one correct +7 addend and REL32 relocation. Raw BIN DoFixup
+adds its fixup offset and the encoded displacement again. This also
+needs independent review and coverage, not an incorrect EXP baseline.
+Neither issue was repaired in this deliberately narrow INVOKE patch.
+
+No DOS execution performed. The original upstream source remains in the
+pinned snapshot. No original upstream EXP copied for this item because
+UASM prologues/layout differ and the binary follow-ups are unresolved.
+
+Validation: Windows MSVC and Linux GCC builds succeeded; Go tests pass.
+Final full suites: 907 passed, 0 failed, 0 incomplete on each platform.
+COFF EXP uses the runner's relative source path; code and relocations independently checked.
+
+Follow-up resolution:
+- Relative fixup->offset is already encoded in the displacement field.
+  DoFixup now adds the target base/symbol only, counting the addend once.
+  Upstream also carries this correction; it overlaps the later relative
+  fixup audit item, which still needs its own reproducer review.
+- For MZ, use segment fileoffset minus header size and start_loc for both
+  source and target bases. Group-relative offsets do not describe the
+  actual mixed-mode image layout. For raw BIN, include each group base.
+  PE image-coordinate handling is unchanged except for addend correction.
+- Removed the old OPTION FLAT structure-offset zeroing workaround; the
+  encoded field offset must now remain intact and be counted once.
+
+Original MZ LEA now has displacement 28h and resolves from file28h to
+file50h, exactly the string. Header and DOS entry bytes also checked.
+Raw INVOKE addresses +3/+5/+7 now resolve correctly.
+New tests verify positive/negative addends, an immediate following the
+RIP displacement, forward/backward references across distinct groups
+(nonzero source base), and flat-mode structure field offsets.
+All new EXPs verified against independently calculated target addresses.
+
+Two prior EXPs contained this old bug and were updated, with all other
+bytes asserted unchanged:
+CodeGenV2/MOV64.bin: seven +/-20 displacements corrected to apply 20 once.
+plain_bin/VARARG64.bin: four LEA RCX,$ displacements corrected to -7,
+pointing at the instruction start rather than adding its address twice.
+
+Final follow-up validation: Windows MSVC and Linux GCC builds succeeded.
+Go tests passed on both. Full suites: 913 passed, 0 failed, 0 incomplete
+on each platform. Both identified binary-output follow-ups are resolved.

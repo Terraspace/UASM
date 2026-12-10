@@ -1,0 +1,43 @@
+AVX2.ASM(19) : Error A2049: Invalid instruction operands
+AVX2.ASM(20) : Error A2049: Invalid instruction operands
+AVX2.ASM(21) : Error A2049: Invalid instruction operands
+AVX2.ASM(22) : Error A2049: Invalid instruction operands
+AVX2.ASM(23) : Error A2049: Invalid instruction operands
+AVX2.ASM(24) : Error A2049: Invalid instruction operands
+AVX2.ASM(25) : Error A2049: Invalid instruction operands
+AVX2.ASM(26) : Error A2049: Invalid instruction operands
+AVX2.ASM(27) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(29) : Error A2209: Syntax error: , xmm0
+AVX2.ASM(30) : Error A2209: Syntax error: , ymm0
+AVX2.ASM(31) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(33) : Error A2209: Syntax error: , xmm0
+AVX2.ASM(34) : Error A2209: Syntax error: , ymm0
+AVX2.ASM(59) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(63) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(64) : Error A2049: Invalid instruction operands
+AVX2.ASM(65) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(66) : Error A2049: Invalid instruction operands
+AVX2.ASM(67) : Error A2209: Syntax error: , ymm1
+AVX2.ASM(68) : Error A2049: Invalid instruction operands
+AVX2.ASM(69) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(70) : Error A2049: Invalid instruction operands
+AVX2.ASM(71) : Error A2209: Syntax error: , ymm1
+AVX2.ASM(72) : Error A2049: Invalid instruction operands
+AVX2.ASM(73) : Error A2049: Invalid instruction operands
+AVX2.ASM(74) : Error A2049: Invalid instruction operands
+AVX2.ASM(75) : Error A2049: Invalid instruction operands
+AVX2.ASM(76) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(77) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(78) : Error A2209: Syntax error: , ymm1
+AVX2.ASM(79) : Error A2209: Syntax error: , ymm1
+AVX2.ASM(80) : Error A2049: Invalid instruction operands
+AVX2.ASM(81) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(82) : Error A2049: Invalid instruction operands
+AVX2.ASM(83) : Error A2209: Syntax error: , xmm1
+AVX2.ASM(84) : Error A2049: Invalid instruction operands
+AVX2.ASM(85) : Error A2049: Invalid instruction operands
+AVX2.ASM(86) : Error A2209: Syntax error: , ymm1
+AVX2.ASM(87) : Error A2049: Invalid instruction operands
+AVX2.ASM(89) : Error A2182: Instruction operand must have size
+AVX2.ASM(90) : Error A2182: Instruction operand must have size
+AVX2.ASM(91) : Error A2182: Instruction operand must have size

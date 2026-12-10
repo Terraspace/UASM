@@ -1,0 +1,50 @@
+JWasm v2.19, Jun 24 2024
+GRPALIGN.ASM
+
+                                    .286
+                                    .MODEL small
+                                    option casemap:none
+                                    .dosseg
+                                    .stack 2048
+                                    .386
+
+0000                                .data
+
+0000 00000000                   var1 dd 0
+
+                                ;--- alignment "para" places this segment at offset 10h within DGROUP
+                                ;--- in the binary map up to 2.15 the RVA is displayed as 8, though.
+                                ;--- this is because the group itself "contains" an offset ( because
+                                ;--- segment _TEXT is just 8 bytes, hence DGROUP "starts" at offset
+                                ;--- 8 ). It's confusing...
+
+0000                            _BSS segment para public 'BSS'
+
+                                DGROUP group _BSS
+
+0000 0000000000000000000000     buffer  db 200h dup (?)
+
+0200                            _BSS ends
+
+0000                                .code
+
+0000                            start proc c public
+0000 BA 0000o                       mov dx, offset buffer
+0003 B8004C                         mov ax, 4C00h
+0006 CD21                           int 21h
+0008                            start endp
+
+                                    END start
+
+
+Binary Map:
+
+Segment                  Pos(file)     RVA  Size(fil) Size(mem)
+---------------------------------------------------------------
+<header>                        0        0        20         0
+_TEXT                          20        0         8         8
+_DATA                          28        8         4         4
+_BSS                            0       10         0       200
+STACK                           0      210         0       800
+---------------------------------------------------------------
+                                                  2C       A10

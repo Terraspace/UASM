@@ -1,0 +1,2 @@
+LABEL1.ASM(13) : Error A2143: Symbol redefinition: bar
+LABEL1.ASM(18) : Error A2143: Symbol redefinition: foo

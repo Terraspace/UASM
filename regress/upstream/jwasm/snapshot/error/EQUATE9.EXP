@@ -1,0 +1,5 @@
+EQUATE9.ASM(22) : Error A2143: Symbol redefinition: E2
+EQUATE9.ASM(25) : Error A2143: Symbol redefinition: E3
+EQUATE9.ASM(31) : Error A2143: Symbol redefinition: E5
+EQUATE9.ASM(46) : Error A2143: Symbol redefinition: E10
+EQUATE9.ASM(49) : Error A2143: Symbol redefinition: E11

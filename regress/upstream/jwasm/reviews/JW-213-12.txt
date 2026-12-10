@@ -1,0 +1,19 @@
+JW-213-12: 64-bit CPU restricts subsequent MODEL to FLAT
+
+No upstream reproducer was named. Before the fix, .x64 / .model small /
+.code / ret assembled successfully into a one-byte BIN.
+UASM lacked the non-FLAT rejection present in pinned upstream cpumodel.c.
+Added the check at MODEL selection, before committing ModuleInfo.model,
+using existing diagnostic A2212 (Model must be FLAT), guarded by AMD64_SUPPORT.
+It does not change SetCPU or reject model-before-x64 mixed-mode sources.
+
+New coverage:
+- models: TINY, SMALL, COMPACT, MEDIUM, LARGE, HUGE each rejected after .x64.
+- flat: .x64 followed by .model flat emits 48 B8 <imm64> C3.
+- mixed: .model small followed by .x64 emits B8 34 12 C3 in USE16,
+  twelve alignment bytes, then 48 B8 <imm64> C3 in an explicit USE64 segment.
+Positive EXP binaries constructed independently from those encodings.
+The previous JW-213-10 mixed-mode argument regressions also remain passing.
+
+Validation: Windows MSVC and Linux GCC rebuilt successfully. Go tests pass
+on both. Full suites: 931 passed, 0 failed, 0 incomplete on each platform.

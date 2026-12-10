@@ -1,0 +1,27 @@
+@echo off
+rem delete temp files in Regression directory 
+del bin\*.bin
+del coff\*.obj
+del coff\*.err
+del coff\*.exe
+del div\*.err
+del div\*.obj
+del div\*.bin
+del div\*.exe
+del elf\*.obj
+del errcoff\*.err
+del errcoff\*.obj
+del error\*.err
+del error\*.obj
+del listing\*.lst
+del listing\*.obj
+del listmz\*.lst
+del listmz\*.exe
+del mz\*.exe
+del omf\*.obj
+del omflnk\*.obj
+del omflnk\*.exe
+del pe\*.exe
+del peerr\*.err
+del peerr\*.lst
+del rm16\*.obj

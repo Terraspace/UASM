@@ -1,0 +1,46 @@
+JWasm v2.19, Jun 24 2024
+STRUCT42.ASM
+
+                                ;--- v2.17: offset of embedded structs/unions was wrong ( actually,
+                                ;--- was the embedding struct's size ) in the listing if the struct
+                                ;--- definition was not before any data or code lines.
+
+                                	.model small
+0000                            	.data
+0000 0000                       v1	dw ?		; just define something that generates data
+
+00000000                        S1 struct
+00000000                        m1	db ?	;+0
+00000001                        m2	db ?	;+1
+00000002                        union
+00000000                        u1	db ?	;+2
+00000000                        u2	db ?	;+2
+00000001                        ends
+00000003                        m3	db ?	;+3
+00000004                        S1 ends
+
+00000000                        S2 struct
+00000000                        m1	db ?	;+0
+00000001                        m2	db ?	;+1
+00000002                        struct
+00000000                        as1	db ?	;+2
+00000001                        as2	db ?	;+3
+00000002                        ends
+00000004                        m3	db ?	;+4
+00000005                        m4	db ?	;+5
+00000006                        S2 ends
+
+00000000                        S3 struct
+00000000                        m1	db ?	;+0
+00000001                        m2	db ?	;+1
+00000002                        union
+00000000                        u1	db ?	;+2
+00000000                        struct
+00000000                        as1	db ?	;+2
+00000001                        as2	db ?	;+3
+00000002                        ends
+00000002                        ends
+00000004                        m3	db ?	;+4
+00000005                        m4	db ?	;+5
+00000006                        S3 ends
+                                	end

@@ -1,0 +1,23 @@
+JWasm v2.19, Jun 24 2024
+LST4.ASM
+
+                                ;--- 2.19: macro invokation with preceding code label
+                                ;--- internally the line will be split, but in the listing
+                                ;--- the line should appear as it is.
+
+                                xxx macro
+ >                              	nop
+ >                              endm
+
+0000                            _TEXT segment word public 'CODE'
+
+0000                            l1:          ; comment
+                                	xxx
+0000 90                      1  	nop
+
+0001                            l2: xxx      ; comment
+0001 90                      1  	nop
+
+0002                            _TEXT ends
+
+                                	END

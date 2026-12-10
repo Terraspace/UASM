@@ -1,0 +1,21 @@
+JW-213-01 - Initial non-zero ORG in grouped BIN output
+
+Original upstream BINTEST2.ASM assembled unchanged with UASM -q -bin.
+Output matches upstream EXP and an independently constructed 48-byte image:
+  file 00: B8 10 01   MOV AX,0110h
+  file 03: B8 20 01   MOV AX,0120h
+  file 06: C3         RET
+  file 07..0F: nine alignment zero bytes
+  file 10..1F: sixteen 01 bytes (v1, logical 0110h)
+  file 20..2F: sixteen 02 bytes (v2, logical 0120h)
+The initial ORG 100h sets logical addressing without a 100h-byte file prefix.
+Paragraph alignment of the grouped segments is correct. No assembler change.
+The listing instruction rows show unresolved operands before BIN fixup;
+verification therefore uses actual emitted bytes and the binary map.
+
+Promoted source preserves upstream contents with a provenance comment.
+Outcome: report not reproduced in current UASM, regression coverage retained.
+
+Verification: Windows and Linux full suites each 898 passed, 0 failed,
+0 incomplete. Focused case also passed with FASTPASS disabled on both.
+

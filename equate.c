@@ -298,7 +298,6 @@ struct asym *CreateVariable(const char *name, int value)
 #endif
 	}
 	else if (sym->state == SYM_UNDEFINED) {
-		sym->value3264 = 0;   //fixed by HSE on qWord indication
 		sym_remove_table(&SymTables[TAB_UNDEF], (struct dsym *)sym);
 		sym->fwdref = TRUE;
 #if FASTPASS
@@ -312,7 +311,6 @@ struct asym *CreateVariable(const char *name, int value)
 			EmitErr(SYMBOL_REDEFINITION, name);
 			return(NULL);
 		}
-		sym->value3264 = 0;  //fixed by HSE on qWord indication
 #if FASTPASS
 		/*
 		* v2.09: don't save variable when it is defined the first time
@@ -329,6 +327,8 @@ struct asym *CreateVariable(const char *name, int value)
 	sym->state = SYM_INTERNAL;
 	sym->variable = TRUE;
 	sym->value = value;
+	/* Replace the full value only after FASTPASS saved its previous state. */
+	sym->value3264 = (value >= 0 ? 0 : -1);
 	sym->isequate = TRUE;
 	return(sym);
 }

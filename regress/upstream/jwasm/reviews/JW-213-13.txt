@@ -1,0 +1,21 @@
+JW-213-13: TYPE register inside square-bracket address expressions
+
+Original TYPES16.ASM: LEA EDX,[ESP + TYPE EDX], TYPE(EDX), and
+(TYPE EDX) variants must each add 4, not 0.
+Original TYPES17.ASM: adjacent brackets add TYPE EDX = 4 and
+TYPE ECX + TYPE AX = 6.
+Both original sources retained byte-for-byte in active plain_bin tests.
+Their output matches pinned upstream EXP files byte-for-byte and the
+independently derived encodings 8D 54 24 04 (three times) and
+8D 54 24 04 / 8D 54 24 06 respectively.
+
+No assembler fix needed. expreval.c get_operand T_REG already excludes
+TYPE reg and TYPE(reg) from indirect-register treatment inside brackets;
+the existing comment marks this fix v2.26.
+Additional 64-bit test verifies widths 1/2/4/8, parenthesized forms,
+adjacent brackets, TYPE [rax] = 0, TYPE QWORD PTR [rax] = 8,
+and direct register TYPE controls. Expected bytes independently constructed.
+
+Validation uses the latest Windows MSVC and Linux GCC builds from
+JW-213-12 (no C code changed, so no rebuild required). Go tests pass on
+both; full suites: 934 passed, 0 failed, 0 incomplete on each platform.

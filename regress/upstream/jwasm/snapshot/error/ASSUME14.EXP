@@ -1,0 +1,2 @@
+ASSUME14.ASM(10) : Error A2286: Cannot use 16-bit register with a 32-bit address
+ASSUME14.ASM(15) : Error A2286: Cannot use 16-bit register with a 32-bit address

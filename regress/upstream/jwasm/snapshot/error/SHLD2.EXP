@@ -1,0 +1,8 @@
+SHLD2.ASM(14) : Error A2048: Operands must be the same size: 1 - 4
+SHLD2.ASM(15) : Error A2048: Operands must be the same size: 2 - 4
+SHLD2.ASM(17) : Error A2048: Operands must be the same size: 1 - 4
+SHLD2.ASM(18) : Error A2048: Operands must be the same size: 2 - 4
+SHLD2.ASM(20) : Error A2049: Invalid instruction operands
+SHLD2.ASM(22) : Error A2049: Invalid instruction operands
+SHLD2.ASM(23) : Error A2049: Invalid instruction operands
+SHLD2.ASM(24) : Error A2049: Invalid instruction operands

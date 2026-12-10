@@ -1,0 +1,4 @@
+PUBLIC1.ASM(7) : Error A2102: Symbol not defined : E4
+PUBLIC1.ASM(9) : Error A2174: Cannot define as public or external: E6
+PUBLIC1.ASM(10) : Error A2143: Symbol redefinition: E7
+PUBLIC1.ASM(11) : Error A2174: Cannot define as public or external: E8

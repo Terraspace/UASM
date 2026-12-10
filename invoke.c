@@ -3613,7 +3613,16 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 					AddLineQueueX(" pushw %r %s", T_OFFSET, fullparam);
 				}
 				else {
-					AddLineQueueX(" push %r %s", T_OFFSET, fullparam);
+#if AMD64_SUPPORT
+                    /* PUSH has no imm64 form. Materialize legacy 64-bit
+                     * stack-passed addresses and track the scratch register. */
+                    if ( ModuleInfo.Ofssize == USE64 ) {
+                        AddLineQueueX(" lea %r, %s", T_RAX, fullparam);
+                        AddLineQueueX(" push %r", T_RAX);
+                        *r0flags |= R0_USED;
+                    } else
+#endif
+                        AddLineQueueX(" push %r %s", T_OFFSET, fullparam);
 					/* v2.04: a 32bit offset pushed in 16-bit code */
 					if (curr->sym.is_vararg && CurrWordSize == 2 && opnd.Ofssize > USE16) {
 						size_vararg += CurrWordSize;
@@ -4268,7 +4277,8 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 							break;
 						case 8:
 #if AMD64_SUPPORT
-							if ((ModuleInfo.curr_cpu & P_CPU_MASK) >= P_64)
+							/* CPU capability does not select the procedure's argument width. */
+                            if (Ofssize == USE64)
 								break;
 #endif
 							/* v2.06: added support for double constants */

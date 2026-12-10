@@ -1,0 +1,8 @@
+PROC4.ASM(25) : Error A2137: Conflicting parameter definition: 
+PROC4.ASM(28) : Error A2137: Conflicting parameter definition: 
+PROC4.ASM(31) : Error A2137: Conflicting parameter definition: 
+PROC4.ASM(42) : Error A2137: Conflicting parameter definition: 
+PROC4.ASM(45) : Error A2137: Conflicting parameter definition: 
+PROC4.ASM(51) : Error A2137: Conflicting parameter definition: 
+PROC4.ASM(53) : Error A2102: Symbol not defined : XXX
+PROC4.ASM(54) : Error A2085: Invalid qualified type: E1

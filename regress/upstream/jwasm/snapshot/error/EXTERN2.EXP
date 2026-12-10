@@ -1,0 +1,2 @@
+EXTERN2.ASM(19) : Error A2143: Symbol redefinition: p3
+EXTERN2.ASM(21) : Error A2142: Unmatched block nesting: p3

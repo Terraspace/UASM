@@ -1,0 +1,29 @@
+JW-213-07 - Signed stack-local displacement crossing zero
+
+Original bin/STKDISP1.ASM assembles with -bin -W3 -WX and no diagnostics.
+LOCAL buffer[8]:byte has offset -8. buffer[8] and buffer[9] resolve to
+[RBP+0] and [RBP+1]; no unsigned 32-bit wrap into a spurious 64-bit value.
+
+Current expreval.c uses Win64StackOffset(), declared to return signed int,
+then assigns that result to opnd->llvalue. This differs from historical
+unsigned symbol-offset arithmetic. No assembler change required.
+
+Original binary differs from upstream because UASM emits no automatic
+prologue for this unspecified-convention 64-bit PROC: it contains only
+48 8D 45 00 / 48 8D 45 01 / C3. Preserve it as an expression/encoding test,
+not as a runnable framed procedure. Do not copy upstream's prologue EXP.
+
+Added stackdisp group (-q -bin -W3 -WX), so warnings fail the regression:
+- Original source, with a provenance comment.
+- Genuine USE16 (.286 small C) and USE32 (.386 flat C) local addresses
+  crossing from -1 through 0 to +1, with generated BP/EBP frames.
+- Explicit Win64 FASTCALL mode15, both RBP and RSP stack bases. For RBP,
+  the 16-byte local produces -1/0/+1 at indexes15/16/17. For RSP, those
+  addresses are RSP+15/+16/+17. Prologues/epilogues checked as well.
+All four EXPs were compared with independently specified full instruction
+byte sequences. LEA addresses beyond the array are deliberate arithmetic
+checks; there is no out-of-bounds memory access and no runtime execution.
+
+Validation: existing latest Windows/Linux binaries used (no C changes).
+Go tests pass on both. Full suites: 919 passed, 0 failed, 0 incomplete
+on each platform.

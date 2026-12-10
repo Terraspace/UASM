@@ -1,0 +1,16 @@
+JWasm v2.13pre, Feb 21 2020
+LST1.ASM
+ = FFFFFFFF                     	row = -1
+                                	REPT 9
+ >                              		row = row SHR 4
+ >                              	ENDM
+ = FFFFFFFFFFFFFFF           1  		row = row SHR 4
+ = FFFFFFFFFFFFFF            1  		row = row SHR 4
+ = FFFFFFFFFFFFF             1  		row = row SHR 4
+ = FFFFFFFFFFFF              1  		row = row SHR 4
+ = FFFFFFFFFFF               1  		row = row SHR 4
+ = FFFFFFFFFF                1  		row = row SHR 4
+ = FFFFFFFFF                 1  		row = row SHR 4
+ = FFFFFFFF                  1  		row = row SHR 4
+ = FFFFFFF                   1  		row = row SHR 4
+                                	end

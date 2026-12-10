@@ -1,0 +1,29 @@
+JW-213-02 - Uninitialized segments before initialized data
+
+Original upstream mz/MZ2.ASM reproduces the bug in current UASM.
+Before: 231-byte MZ, CONST at file D0h instead of E0h.
+The generated MOV DX,00A0h and MOV CX,00B3h assume DS = load segment + 1.
+With the 30h-byte MZ header, those resolve to file E0h and F3h respectively.
+The actual string and v2 were 10h bytes too early: _BSS space was omitted.
+
+Cause: bin.c CalcOffset skipped BSS file space for all non-raw-BIN output
+when PE_SUPPORT was compiled in, including MZ. Group-relative addressing
+still counted the BSS size. Restricted the omission to PE/PE64 formats.
+No upstream wholesale code transplant; UASM's existing writer seeks to each
+segment offset, so it already handles holes before initialized data.
+
+Fixed output: 247 bytes, exactly matching pinned upstream MZ2.EXP.
+Independently checked header size 30h, code at 30h, v1 at 46h, zeros from
+4Ah through DFh, string at E0h, and v2 at F3h. MZ relocation is retained.
+Promoted original source with provenance comment to mz/jw213_02_mz2.asm.
+
+Raw BIN cannot assemble the original unchanged: MOV AX,@data needs a
+segment relocation unsupported by raw BIN. Added a self-contained control
+plain_bin/jw213_02_bss_stack.asm using group offsets instead. Expected
+16-byte image was constructed independently: B8 0C 00 C3, eight zeros,
+11 22 33 44. Covers BSS+STACK before initialized data and omitted trailing
+BSS. Raw BIN was already correct; no raw-BIN behaviour change required.
+
+Validation: Windows MSVC and Linux GCC rebuilds succeeded. Go tests pass
+on both. Full suites: 900 passed, 0 failed, 0 incomplete on each platform.
+Generated DOS images were inspected, not executed in a DOS emulator.

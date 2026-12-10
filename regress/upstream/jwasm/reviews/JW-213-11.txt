@@ -1,0 +1,26 @@
+JW-213-11 - Wide equate listing values
+
+Original listing/LST1.ASM starts row=-1 and shifts right four bits nine
+times. UASM default macro listing displays code offsets for expansion
+lines; -Sa reveals the original bug: first shift prints FFFFFFEFFFFFFFF
+instead of FFFFFFFFFFFFFFF. Subsequent wide values likewise lose one
+from their high half. Evaluated numeric values themselves are correct.
+
+Cause in listing.c LSTTYPE_EQUATE: signed sym->value is converted directly
+to uint64, sign-extending low32 values with bit31 set, then added to high32.
+Fix: compose sym->uvalue OR ((uint64)(uint32)value3264 <<32).
+Adjacent symbol-table format path passed two separate 32-bit arguments
+to a single 64-bit format. It now receives the same composed uint64.
+No numeric-expression or code-generation behavior change.
+
+New equate_listing group uses -q -bin -Fl -Sa. Original source retained
+byte-for-byte; comments after END are retained. Original displayed values
+checked independently against (2^64-1) >> (4*n), n=1..9.
+Boundary fixture checks 180000000h,1FFFFFFFFh,123456789ABCDEF0h,
+100000000h,7FFFFFFFFFFFFFFFh in both source and symbol-table listings.
+Five emitted QWORDs match independently packed values and the pre-fix
+assembler byte-for-byte. Existing listing comparator ignores only normal
+banner/timing/path presentation differences, not numeric contents.
+
+Validation: Windows MSVC and Linux GCC rebuilt successfully. Go tests
+pass on both. Full suites: 928 passed, 0 failed, 0 incomplete per platform.

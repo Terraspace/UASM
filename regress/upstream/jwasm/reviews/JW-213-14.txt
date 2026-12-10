@@ -1,0 +1,18 @@
+JW-213-14 / EXPR6.ASM: 16-bit index accepted in long mode
+
+Reproduced original upstream EXPR6.ASM with pre-fix Windows build:
+.x64 / .model flat / lea rdx,[bx*4] silently produced a COFF object.
+Existing parser.c memory_operand rejected 16-bit base registers in USE64,
+but omitted the corresponding index check. Added the analogous guarded
+check, matching upstream, with existing A2031 diagnostic.
+
+Original source retained byte-for-byte; active BIN error fixture checks
+the same diagnostic as upstream COFF case. Added SI/DI scaled indices,
+displacement, mixed 64-bit base / 16-bit index, and invalid base control.
+Positive fixtures verify valid 32-/64-bit SIB addressing in long mode
+(including 67 address-size prefixes), plus USE16 BX+SI and BX+DI forms.
+Expected positive encodings constructed independently and checked against
+output, rather than accepting newly generated binaries as the oracle.
+
+Windows MSVC and Linux GCC rebuilt successfully. Go tests pass on both.
+Full suites: 938 passed, 0 failed, 0 incomplete on each platform.

@@ -1,0 +1,4 @@
+XCREF2.ASM(7) : Error A2209: Syntax error: 1
+XCREF2.ASM(8) : Error A2209: Syntax error: add
+XCREF2.ASM(9) : Error A2039: Expecting comma: +1
+XCREF2.ASM(11) : Error A2209: Syntax error: ,

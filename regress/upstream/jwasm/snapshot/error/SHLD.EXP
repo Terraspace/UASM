@@ -1,0 +1,7 @@
+SHLD.ASM(11) : Error A2049: Invalid instruction operands
+SHLD.ASM(13) : Error A2209: Syntax error: ,2
+SHLD.ASM(15) : Error A2049: Invalid instruction operands
+SHLD.ASM(17) : Error A2048: Operands must be the same size: 4 - 2
+SHLD.ASM(18) : Error A2048: Operands must be the same size: 1 - 2
+SHLD.ASM(19) : Error A2048: Operands must be the same size: 2 - 4
+SHLD.ASM(21) : Error A2049: Invalid instruction operands

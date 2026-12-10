@@ -1,0 +1,23 @@
+JWasm v2.17, Dec 12 2022
+LST3.ASM
+
+                                ;--- v2.17: RET inside PROCs now displayed if -Sg is NOT set
+
+0000                            _TEXT segment word public 'CODE'
+
+0000                            p1 proc
+0000 90                         	nop
+0001 C3                         	ret
+0002                            p1 endp
+
+0002                            p2 proc far
+0002 CB                         	ret
+0003                            p2 endp
+
+0003                            p3 proc
+0003 C20200                     	ret 2
+0006                            p3 endp
+
+0006                            _TEXT ends
+
+                                    end

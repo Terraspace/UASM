@@ -1,0 +1,4 @@
+COMM06.ASM(6) : Error A2175: Positive value expected
+COMM06.ASM(7) : Error A2235: Constant value too large: 100000000h
+COMM06.ASM(11) : Error A2175: Positive value expected
+COMM06.ASM(12) : Error A2235: Constant value too large: 100000000h

@@ -1,0 +1,633 @@
+{
+  "uasm_executable_sha256": "65a37fb2ec26f60fd12642f27d094da5027bc72eee3b4367103dcc6f1ec12ed7",
+  "cases": {
+    "bin/ABSSEG4.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\ABSSEG4.bin",
+        "ABSSEG4.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "1a5aa8a969c262c31053693af8f5ba4980b68c8dee6e7a5ebdd19333635f1d9e"
+    },
+    "bin/BINTEST2.ASM": {
+      "status": "exact_match",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\BINTEST2.bin",
+        "BINTEST2.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "0934b092278dde189ff83d5fa384cb43c5beaccf53c7bab0a3f5a038f711b1d3"
+    },
+    "bin/DATA1.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\DATA1.bin",
+        "DATA1.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "84f071d4dbe9738a4dd5da52eeba53d5ef066453c56e376114eb2bfebc1e50ba"
+    },
+    "bin/EQUATE29.ASM": {
+      "status": "exact_match",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\EQUATE29.bin",
+        "EQUATE29.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "35be322d094f9d154a8aba4733b8497f180353bd7ae7b0a15f90b586b549f28b"
+    },
+    "bin/EXPANS43.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\EXPANS43.bin",
+        "EXPANS43.ASM"
+      ],
+      "diagnostics": "EXPANS43.ASM(17) : Error A2151: Missing operator in expression\n"
+    },
+    "bin/FIXUP5.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\FIXUP5.bin",
+        "FIXUP5.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "d422c1ba4fbb0cf719c727a2c92d20f9e48f3f8acc9947f21896d40b147f51b3"
+    },
+    "bin/FIXUP5A.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\FIXUP5A.bin",
+        "FIXUP5A.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "2994ef6ab02b4d480c3494289351ad44a4b4dac39448057b7384ed3e06638adc"
+    },
+    "bin/FLATGRP2.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\FLATGRP2.bin",
+        "FLATGRP2.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "9467fd77c88019d080f4032a20780072e2d2d6d47cd8a420ded2d2d53606c638"
+    },
+    "bin/FLATGRP3.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\FLATGRP3.bin",
+        "FLATGRP3.ASM"
+      ],
+      "diagnostics": "FLATGRP3.ASM(13) : Error A2089: Cannot access label through segment registers: FLAT\n"
+    },
+    "bin/GROUP5.ASM": {
+      "status": "exact_match",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\GROUP5.bin",
+        "GROUP5.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+    },
+    "bin/INVLPG2.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVLPG2.bin",
+        "INVLPG2.ASM"
+      ],
+      "diagnostics": "INVLPG2.ASM(12) : Error A2058: Magnitude of offset exceeds 16 bit\n"
+    },
+    "bin/INVOKE40.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE40.bin",
+        "INVOKE40.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "e85ed7cbf7ce50e3ec61afca0ee3c6eb1852e021860df24d1f58bbb6c80c8bcc"
+    },
+    "bin/INVOKE47.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE47.bin",
+        "INVOKE47.ASM"
+      ],
+      "diagnostics": "INVOKE47.ASM(11) : Error A2145: INVOKE argument type mismatch: argument 1\n"
+    },
+    "bin/INVOKE49.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE49.bin",
+        "INVOKE49.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "acada31d8658d0a459d771385d38c7bcb3f2c1415d687b8ad3fd82d32aea627d"
+    },
+    "bin/INVOKE51.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE51.bin",
+        "INVOKE51.ASM"
+      ],
+      "diagnostics": "INVOKE51.ASM(33) : Error A2145: INVOKE argument type mismatch: argument 1\nINVOKE51.ASM(34) : Error A2145: INVOKE argument type mismatch: argument 1\n"
+    },
+    "bin/INVOKE54.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE54.bin",
+        "INVOKE54.ASM"
+      ],
+      "diagnostics": "INVOKE54.ASM(27) : Error A2049: Invalid instruction operands\n"
+    },
+    "bin/INVOKE55.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE55.bin",
+        "INVOKE55.ASM"
+      ],
+      "diagnostics": "INVOKE55.ASM(20) : Error A2145: INVOKE argument type mismatch: argument 2\nINVOKE55.ASM(20) : Error A2049: Invalid instruction operands\nINVOKE55.ASM(20) : Error A2049: Invalid instruction operands\n"
+    },
+    "bin/INVOKE56.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE56.bin",
+        "INVOKE56.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "71cc8b95b403998363113f08bcf9b3bddd868ad14dc2319ed7433e2e60aa7f4c"
+    },
+    "bin/MACRO25.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\MACRO25.bin",
+        "MACRO25.ASM"
+      ],
+      "diagnostics": "MACRO25.ASM(23) : Error A2231: Structure improperly initialized: S1\nMACRO25.ASM(27) : Error A2080: Block nesting error: _DATA\n"
+    },
+    "bin/MINUS1.ASM": {
+      "status": "exact_match",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\MINUS1.bin",
+        "MINUS1.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "e7377bde5ba15b6876975379111c6ae4d5f831455b84e28cb559c64d596b7259"
+    },
+    "bin/MOD1.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\MOD1.bin",
+        "MOD1.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "51dfae4e0036f0e97f14bb3dec1d1e6ba6d4a2b0c87c159398d65ba9c66759d6"
+    },
+    "bin/MOD2.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\MOD2.bin",
+        "MOD2.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "51dfae4e0036f0e97f14bb3dec1d1e6ba6d4a2b0c87c159398d65ba9c66759d6"
+    },
+    "bin/OFFSET14.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\OFFSET14.bin",
+        "OFFSET14.ASM"
+      ],
+      "diagnostics": "OFFSET14.ASM(22) : Error A2058: Magnitude of offset exceeds 16 bit\n"
+    },
+    "bin/PPROC.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\PPROC.bin",
+        "PPROC.ASM"
+      ],
+      "diagnostics": "PPROC.ASM(38) : Error A2169: General Failure\n"
+    },
+    "bin/PREF67A.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\PREF67A.bin",
+        "PREF67A.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "0f07c41f7d58253faec328c262526824b008df90eaa5b0e84542193cbcaaabd1"
+    },
+    "bin/PUSHWD.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\PUSHWD.bin",
+        "PUSHWD.ASM"
+      ],
+      "diagnostics": "PUSHWD.ASM(11) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(12) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(13) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(14) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(25) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(26) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(27) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(28) : Error A2049: Invalid instruction operands\n"
+    },
+    "bin/RECORD6.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RECORD6.bin",
+        "RECORD6.ASM"
+      ],
+      "diagnostics": "RECORD6.ASM(12) : Error A2065: Constant expected\nRECORD6.ASM(12) : Error A2065: Constant expected\nRECORD6.ASM(13) : Error A2065: Constant expected\nRECORD6.ASM(13) : Error A2065: Constant expected\nRECORD6.ASM(14) : Error A2065: Constant expected\nRECORD6.ASM(14) : Error A2065: Constant expected\nRECORD6.ASM(15) : Error A2065: Constant expected\nRECORD6.ASM(15) : Error A2065: Constant expected\n"
+    },
+    "bin/RENKEYW.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RENKEYW.bin",
+        "RENKEYW.ASM"
+      ],
+      "diagnostics": "RENKEYW.ASM(19) : Error A2210: Syntax error: @@push\n push(1)[RENKEYW.ASM]: Macro called from\n  RENKEYW.ASM(19): Main line code\nRENKEYW.ASM(20) : Error A2210: Syntax error: @@push\n push(1)[RENKEYW.ASM]: Macro called from\n  RENKEYW.ASM(20): Main line code\nRENKEYW.ASM(22) : Error A2210: Syntax error: @@push\n push(1)[RENKEYW.ASM]: Macro called from\n  RENKEYW.ASM(22): Main line code\nRENKEYW.ASM(23) : Error A2210: Syntax error: @@push\n push(1)[RENKEYW.ASM]: Macro called from\n  RENKEYW.ASM(23): Main line code\nRENKEYW.ASM(25) : Error A2210: Syntax error: push\n"
+    },
+    "bin/RENKEYW2.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RENKEYW2.bin",
+        "RENKEYW2.ASM"
+      ],
+      "diagnostics": "RENKEYW2.ASM(34) : Error A2210: Syntax error: add\n"
+    },
+    "bin/RTCOND10.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND10.bin",
+        "RTCOND10.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "b1298e3d1310bc7f0c7b5494e91b172f564fa60a619eaedc0301f57a9d1cbf21"
+    },
+    "bin/RTCOND11.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND11.bin",
+        "RTCOND11.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "85b19d6ca8b7fe794c8192c08ccbd751d1e2470578a6d0708baa7a33d149bee4"
+    },
+    "bin/RTCOND12.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND12.bin",
+        "RTCOND12.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "272fca161c8d3ad50b514d24a25199ce034da8fb824464bb3ceecbe0c17ad3da"
+    },
+    "bin/RTCOND13.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND13.bin",
+        "RTCOND13.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "911ccb7a5d1e39a08d6fc58ad0acc5111c65aaee4aeeb77c1251f68369018eec"
+    },
+    "bin/RTCOND14.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND14.bin",
+        "RTCOND14.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "070a9d59222f513317c36280adfae59adb3e591aef08fe2f65850c6b32b4821d"
+    },
+    "bin/RTCOND15.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND15.bin",
+        "RTCOND15.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "c1ffaa7cb39bd81a7bb503d0a9fbeeb0eb3e241073d784b106d262af85ed6c91"
+    },
+    "bin/RTCOND16.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND16.bin",
+        "RTCOND16.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "50296b22a0c0c2c5f5855f662affa526e775e7433c256f09a333314cac326bcd"
+    },
+    "bin/STKDISP1.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\STKDISP1.bin",
+        "STKDISP1.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "1962f27e31cc5134b51a89a8c7da068a71f23e6eae3c6188531b5cfd00d4fe93"
+    },
+    "bin/STRING4.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\STRING4.bin",
+        "STRING4.ASM"
+      ],
+      "diagnostics": "STRING4.ASM(8) : Error A2049: Invalid instruction operands\nSTRING4.ASM(9) : Error A2049: Invalid instruction operands\n"
+    },
+    "bin/STRING8.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\STRING8.bin",
+        "STRING8.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "a8db5b1b068787673f43ae12d78760ec90dd028f24e193489e8b5bb76ac71ba3"
+    },
+    "bin/STRUCT44.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\STRUCT44.bin",
+        "STRUCT44.ASM"
+      ],
+      "diagnostics": "STRUCT44.ASM(29) : Error A2173: Initializer magnitude too large: \nSTRUCT44.ASM(30) : Error A2173: Initializer magnitude too large: \n"
+    },
+    "bin/TYPES16.ASM": {
+      "status": "exact_match",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\TYPES16.bin",
+        "TYPES16.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "f4a2a56d4e501dc043ad1f42614e0be4d411ad7391a1ad042b9d5bfec4359699"
+    },
+    "bin/TYPES17.ASM": {
+      "status": "exact_match",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\TYPES17.bin",
+        "TYPES17.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "ff7fffde23f9458c4c0f8c08f066cd9d70530bdc4cdd4536517780af364a72ab"
+    },
+    "bin/TYPES18.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-bin",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\TYPES18.bin",
+        "TYPES18.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "d6c4d36a8f31a51178f658a0b0e0cc8368f1d343615350302efeeed81acaeb36"
+    },
+    "mz/DSIZE.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\DSIZE.exe",
+        "DSIZE.ASM"
+      ],
+      "diagnostics": "DSIZE.ASM(28) : Error A2071: Invalid operand size for instruction\n"
+    },
+    "mz/GROUP7.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\GROUP7.exe",
+        "GROUP7.ASM"
+      ],
+      "diagnostics": "GROUP7.ASM(24) : Error A2170: Cannot have implicit far jump or call to near label\n"
+    },
+    "mz/INVOK64C.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\INVOK64C.exe",
+        "INVOK64C.ASM"
+      ],
+      "diagnostics": "INVOK64C.ASM(21) : Error A2049: Invalid instruction operands\n"
+    },
+    "mz/INVOKE41.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\INVOKE41.exe",
+        "INVOKE41.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "969600f7c188d79d1001160c8dbe344ba2dcfe2db50bdbd7559f8fc8587cc801"
+    },
+    "mz/INVOKE45.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\INVOKE45.exe",
+        "INVOKE45.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "8488f196b83f0548e6d7e9d66656606cab8a32d5c92922dfdcb6d692794c5a3a"
+    },
+    "mz/INVOKE46.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\INVOKE46.exe",
+        "INVOKE46.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "b55dd679d1c21e9b60e372803bcbf2bd7e62e7b8cd2d6cbbd3ea30dfc3138fac"
+    },
+    "mz/LOADDS.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\LOADDS.exe",
+        "LOADDS.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "ecb1941ddeec7ee2b55d475466fa3f619a98ce358f3c893bdaa936252743723e"
+    },
+    "mz/MZ2.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\MZ2.exe",
+        "MZ2.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "8dba2012dcdec69f8d17c60d55936e189cec2ce5ebbb6398426293f697942ee6"
+    },
+    "mz/ORG1.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\ORG1.exe",
+        "ORG1.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "99e548035e811496cdc3c6dc9012b5451a431c38cc4cfef4a95a80718a59a391"
+    },
+    "mz/STACK1.ASM": {
+      "status": "output_differs",
+      "exit_code": 0,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\STACK1.exe",
+        "STACK1.ASM"
+      ],
+      "diagnostics": "",
+      "actual_sha256": "a9aaa7f7c5e002f81972d96108172546b472871c7c653022eb2b4928a91a4b60"
+    },
+    "mz/STARTUP5.ASM": {
+      "status": "assembly_error",
+      "exit_code": 1,
+      "command": [
+        "-q",
+        "-mz",
+        "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\STARTUP5.exe",
+        "STARTUP5.ASM"
+      ],
+      "diagnostics": "STARTUP5.ASM(11) : Error A2102: Symbol not defined : DOSEXIT\n"
+    }
+  }
+}

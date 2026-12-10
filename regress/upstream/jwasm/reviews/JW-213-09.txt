@@ -1,0 +1,22 @@
+JW-213-09 - First generated line and undefined-symbol filename
+
+Original error/UNDEF1.ASM includes UNDEF1.INC, whose macro function emits
+MOV AX,1 and MOV BX,z before returning 2 for the first source instruction.
+Current UASM correctly reports undef1.inc(7), not the main source, for
+undefined z. It also supplies macro2(2)[undef1.inc], the include call
+site at line7, and the main-file INCLUDE at line4. Upstream EXP contains
+only the first diagnostic line; UASM's richer chain is intentional.
+
+Promoted to plain_bin/jw213_09_undef1.asm and matching .inc, renaming only
+the include filename. No added comment lines, preserving original source
+line numbers. Expected .err checks the entire diagnostic/include chain.
+No OMF output dependence: reproduced under -bin as well as the original
+source shape. No assembler change required.
+
+Windows current-source DEBUG_OUT build with -nfp produced an identical
+.err file to FASTPASS-on release output. This specifically checks the
+first code-line trigger; prior nested include/macro diagnostics remain
+covered by the rest of the suite.
+
+Validation: full Windows/Linux suites each 922 passed, 0 failed,
+0 incomplete. Go tests pass on both. No assembler source change.

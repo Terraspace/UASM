@@ -1,0 +1,38 @@
+JW-213-17 / RTCOND10-16: grouped HLL short-circuit destinations
+
+All seven original sources assembled before the fix. RTCOND12,15,16
+nevertheless emitted incorrect branches in nested WHILE conditions.
+For example, in RTCOND12's (eax && ebx) && ecx, an early false branch
+could reach the ecx check rather than exit, while an inner true branch
+could enter the body without checking ecx.
+RTCOND10,11,13,14 already matched upstream control flow.
+
+Adapted pinned upstream GetAndExpression/GetExpression pending-label
+handling into UASM while retaining UASM's simple-operand emitter, internal
+label allocator, target-index API, SWITCH/FOR extensions and TEST choice.
+Track the preceding logical operation explicitly; preserve pending true/
+false destinations across nested expressions; don't truncate trailing
+labels while replacing a conditional jump target. Each expression resets
+its pending labels. Negated groups exchange pending roles and operation
+kind; both pending fall-through labels are emitted when needed. This is
+required to preserve UASM's existing negated-group behavior; an initial
+unadapted upstream approach failed the added negation checks.
+
+All seven upstream ASM files retained byte-for-byte. Decoded final
+instructions have identical register operands, jump polarity and target
+offsets to upstream EXP. Only TEST reg,reg replaces upstream AND reg,reg;
+these zero tests have equivalent branch semantics and preserve values.
+
+Five additional fixtures cover IF, WHILE, UNTIL, BREAK .IF and CONTINUE .IF
+for 20 expressions including negated/nested groups. A small independent
+instruction interpreter checks every zero/nonzero input combination for
+five registers: 3,200 decisions. UNTIL false conditions are expected to
+loop; other forms must return with the expected Boolean result.
+Run: python regress/upstream/jwasm/reviews/JW-213-17-truth.py
+The verifier reads EXP binaries and expressions from the ASM fixture.
+
+Existing plain_bin/RTCOND10 (different from upstream RTCOND10) remains
+byte-identical, including negated WHILE. No existing EXPs changed.
+All 12 new fixtures also match with DEBUG_OUT -nfp (FASTPASS disabled).
+Windows MSVC and Linux GCC rebuilt successfully. Go tests pass on both.
+Full suites: 957 passed, 0 failed, 0 incomplete on each platform.

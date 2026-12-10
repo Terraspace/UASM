@@ -1,0 +1,25 @@
+JW-213-16 / PE6.ASM: sort PE contributions by translated names
+
+Reproduced: original PE6 yielded section .text$1, entry RVA 1008h,
+and payload 01 00 00 00 02 00 00 00 C3. The default _TEXT contribution
+sorted after .text$1/.text$2 by its original name, although _TEXT becomes
+.text in PE output.
+
+Fix: SortSegments type 2 compares ConvertSectionName results for segments
+with equal PE ordering class. Separate buffers preserve translated suffixes
+for both operands. Type 0 (DOS offsets) and type 1 (.ALPHA names) unchanged.
+Uses existing case-insensitive comparison; guarded by PE_SUPPORT.
+
+Original source retained byte-for-byte. Correct result: one .text section,
+entry RVA 1000h, virtual size 9, raw offset/size 512, payload
+C3 00 00 00 01 00 00 00 02. Matches upstream except COFF timestamp and
+the pre-existing DOS stub e_cblp value (UASM 128, upstream 104).
+Additional PE32+ fixture declares _TEXT$2, .text$1, then default _TEXT,
+verifying translated/literal suffix sorting and reverse declaration order.
+Expected code bytes at offsets 0,16,32 are C3,11,22 (USE64 alignment).
+Checked PE signatures, optional-header magic, section name/count,
+entry RVA, virtual/raw sizes and payload before accepting EXP files.
+
+Windows MSVC and Linux GCC rebuilt successfully. Go tests pass on both.
+Full suites: 945 passed, 0 failed, 0 incomplete per platform.
+No existing expected files changed.

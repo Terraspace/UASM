@@ -1,0 +1,29 @@
+JW-213-04 - Group-framed references to a target outside the group
+
+Original bin/FIXUP5A.ASM still failed after JW-213-03. The simplified .CODE
+CS assumption was already corrected to DGROUP by that change, but BIN/MZ
+DoFixup discarded high bits of the ungrouped target's start_offset.
+XXX starts at image offset 20h. The fallback calculated 20h & 0Fh = 0,
+even for FRAME_GRP. Thus all five operands were zero.
+
+Correction: for FRAME_GRP use the full segment start_offset, plus the
+existing symbol offset and fixup addend. Keep explicit segment-framed
+references on their existing paragraph-relative calculation. Preserve the
+UASM-specific PE64 inter-segment branch and grouped-target path.
+This is the applicable full-offset correction from upstream, not a
+wholesale replacement of its substantially diverged fixup implementation.
+
+Verified BIN is exactly the 22-byte pinned upstream FIXUP5A.EXP:
+B8 00 4C CD 21 2E FF 2E 20 00 B8 00 00 B8 00 00 B8 20 00 B8 20 00
+JMP CS:[dwVar], OFFSET CS:dwVar, OFFSET DGROUP:dwVar resolve to 20h.
+OFFSET dwVar and OFFSET XXX:dwVar remain zero. XXX is paragraph-aligned
+outside DGROUP; DGROUP begins at zero in this original reproducer.
+MZ is 54 bytes: 32-byte header plus the same 22-byte payload. Checked
+header-declared file size and zero load-time segment relocations.
+
+Original source retained with provenance comment in plain_bin and mz
+as jw213_04_fixup5a.asm. OMF remains outside the active suite; generated
+DOS images were inspected rather than executed in a DOS emulator.
+
+Validation: Windows MSVC and Linux GCC rebuilds succeeded; Go tests pass.
+Full suites: 904 passed, 0 failed, 0 incomplete on each platform.

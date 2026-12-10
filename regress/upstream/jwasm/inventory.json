@@ -1,0 +1,3072 @@
+[
+  {
+    "version": "2.13",
+    "line": 378,
+    "description": "regression in v2.12: option -bin didn't work if binary started with ORG != 0 ( i.e. DOS COM file format ); see bintest2.asm.",
+    "test_names": [
+      "bintest2.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/BINTEST2.ASM",
+        "expected": "bin/BINTEST2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "exact_match",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\BINTEST2.bin",
+            "BINTEST2.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "0934b092278dde189ff83d5fa384cb43c5beaccf53c7bab0a3f5a038f711b1d3"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-01",
+    "review_status": "verified_not_reproduced",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L378",
+    "review": {
+      "outcome": "Original reproducer already correct in current UASM; no assembler change needed.",
+      "active_test": "plain_bin/jw213_01_bintest2.asm",
+      "evidence": "reviews/JW-213-01.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 380,
+    "description": "option -mz,-bin: invalid binary was written if a .bss or .stack segment was followed by a segment with initialized data; see mz2.asm.",
+    "test_names": [
+      "mz2.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/MZ2.ASM",
+        "expected": "mz/MZ2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\MZ2.exe",
+            "MZ2.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "8dba2012dcdec69f8d17c60d55936e189cec2ce5ebbb6398426293f697942ee6"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-02",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L380",
+    "review": {
+      "outcome": "Confirmed in MZ: PE-only BSS file-space omission also applied to MZ. Restricted omission to PE formats. Raw BIN control already correct.",
+      "active_tests": [
+        "mz/jw213_02_mz2.asm",
+        "plain_bin/jw213_02_bss_stack.asm"
+      ],
+      "evidence": "reviews/JW-213-02.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 382,
+    "description": "options -mz,-bin,-omf: a segment override may have caused a group  association to be ignored; see fixup5.asm.",
+    "test_names": [
+      "fixup5.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/FIXUP5.ASM",
+        "expected": "bin/FIXUP5.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\FIXUP5.bin",
+            "FIXUP5.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "d422c1ba4fbb0cf719c727a2c92d20f9e48f3f8acc9947f21896d40b147f51b3"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-03",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L382",
+    "review": {
+      "outcome": "Original reproducer confirmed. Generated .CODE ASSUME now uses the code segment group, preserving explicit segment overrides. Overlaps JW-213-04, which still needs its own reproducer review.",
+      "active_tests": [
+        "plain_bin/jw213_03_fixup5.asm",
+        "mz/jw213_03_fixup5.asm"
+      ],
+      "evidence": "reviews/JW-213-03.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 384,
+    "description": "options -mz,-bin: simplified segment directives now generate an assume for CS that refers to the group (if the segment is in a group). This solves some fixup problems; see fixup5a.asm.",
+    "test_names": [
+      "fixup5a.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/FIXUP5A.ASM",
+        "expected": "bin/FIXUP5A.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\FIXUP5A.bin",
+            "FIXUP5A.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "2994ef6ab02b4d480c3494289351ad44a4b4dac39448057b7384ed3e06638adc"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-04",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L384",
+    "review": {
+      "outcome": "After JW-213-03 generated CS assumption fix, group-framed references to the ungrouped target still lost high offset bits in BIN/MZ. Preserve full target offset for FRAME_GRP.",
+      "active_tests": [
+        "plain_bin/jw213_04_fixup5a.asm",
+        "mz/jw213_04_fixup5a.asm"
+      ],
+      "evidence": "reviews/JW-213-04.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 387,
+    "description": "INVOKE directive, 64-bit: if the calling convention wasn't win64  (=fastcall), an address argument was translated to a \"push offset <arg>\", which didn't work in 64-bit code; see invok64c.asm.",
+    "test_names": [
+      "invok64c.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/INVOK64C.ASM",
+        "expected": "mz/INVOK64C.EXP",
+        "uasm_same_name": [
+          {
+            "path": "plain_bin/invok64C.ASM",
+            "same_source_ignoring_eol": false
+          }
+        ],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\INVOK64C.exe",
+            "INVOK64C.ASM"
+          ],
+          "diagnostics": "INVOK64C.ASM(21) : Error A2049: Invalid instruction operands\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-05",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L387",
+    "review": {
+      "outcome": "INVOKE and subsequent BIN/MZ relative-fixup follow-ups fixed and independently byte-verified.",
+      "active_tests": [
+        "win64/jw213_05_addr64.asm",
+        "plain_bin/jw213_05_addr32.asm",
+        "invoke64err/jw213_05_rax.asm",
+        "plain_bin/jw213_05_reladd.asm",
+        "plain_bin/jw213_05_addr64.asm",
+        "mz/jw213_05_invok64c.asm",
+        "plain_bin/jw213_05_groups.asm",
+        "mz/jw213_05_groups.asm",
+        "plain_bin/jw213_05_flatfield.asm"
+      ],
+      "evidence": "reviews/JW-213-05.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 390,
+    "description": "option -pe: if a DOS stub was added in the source (section .hdr$1), it got the wrong segtype, resulting in an invalid binary; see pe4.asm.",
+    "test_names": [
+      "pe4.asm"
+    ],
+    "tests": [
+      {
+        "path": "pe/PE4.ASM",
+        "expected": "pe/PE4.EXP",
+        "uasm_same_name": [
+          {
+            "path": "pe/pe4.asm",
+            "same_source_ignoring_eol": false
+          }
+        ],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-06",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L390",
+    "review": {
+      "outcome": "Custom .hdr$1 was not classified SEGTYPE_HDR, placing PE before MZ. Classify supplied and generated DOS stubs alike. Original matches upstream except timestamp.",
+      "active_tests": [
+        "pe/jw213_06_stub32.asm",
+        "pe/jw213_06_stub64.asm"
+      ],
+      "evidence": "reviews/JW-213-06.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 392,
+    "description": "stack offsets may have caused an error in 64-bit mode or a warning in the other modes if an overflow occured; see stkdisp1.asm.",
+    "test_names": [
+      "stkdisp1.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/STKDISP1.ASM",
+        "expected": "bin/STKDISP1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\STKDISP1.bin",
+            "STKDISP1.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "1962f27e31cc5134b51a89a8c7da068a71f23e6eae3c6188531b5cfd00d4fe93"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-07",
+    "review_status": "verified_not_reproduced",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L392",
+    "review": {
+      "outcome": "No overflow diagnostic; signed stack offset helper avoids original unsigned arithmetic problem. Original and 16/32/current Win64 RBP/RSP cases verified with -W3 -WX. No assembler change.",
+      "active_tests": [
+        "stackdisp/jw213_07_original.asm",
+        "stackdisp/jw213_07_16.asm",
+        "stackdisp/jw213_07_32.asm",
+        "stackdisp/jw213_07_win64.asm"
+      ],
+      "evidence": "reviews/JW-213-07.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 394,
+    "description": "option -pe,-bin: relative fixups weren't handled correctly in all cases; was relevant for 64-bit only; see pe5.asm.",
+    "test_names": [
+      "pe5.asm"
+    ],
+    "tests": [
+      {
+        "path": "pe/PE5.ASM",
+        "expected": "pe/PE5.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-08",
+    "review_status": "covered_by_prior_fix",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L394",
+    "review": {
+      "outcome": "Confirmed on pre-relative-fixup build; current correction resolves all ten PE/BIN stores. No additional C change.",
+      "active_tests": [
+        "pe/jw213_08_pe5.asm",
+        "plain_bin/jw213_08_pe5.asm"
+      ],
+      "evidence": "reviews/JW-213-08.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 396,
+    "description": "if an 'undefined symbol' error was displayed, a wrong source file was given if the error occured in a macro and the line was the first 'real' code line; see undef1.asm.",
+    "test_names": [
+      "undef1.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/UNDEF1.ASM",
+        "expected": "error/UNDEF1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-09",
+    "review_status": "verified_not_reproduced",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L396",
+    "review": {
+      "outcome": "Correct included filename and full macro/include chain at first code line, with FASTPASS and Windows -nfp. No C change needed.",
+      "active_test": "plain_bin/jw213_09_undef1.asm",
+      "evidence": "reviews/JW-213-09.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 399,
+    "description": "a qword-sized parameter in an invoke wasn't pushed correctly if a .x64 directive was in the source, although the current mode was not 64-bit; see invoke40.asm.",
+    "test_names": [
+      "invoke40.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/INVOKE40.ASM",
+        "expected": "bin/INVOKE40.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE40.bin",
+            "INVOKE40.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "e85ed7cbf7ce50e3ec61afca0ee3c6eb1852e021860df24d1f58bbb6c80c8bcc"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-10",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L399",
+    "review": {
+      "outcome": "QWORD argument splitting tested CPU capability instead of target procedure offset size. Replaced P_64 test with Ofssize==USE64. Original matches upstream; 16/32 signed/unsigned controls and actual64 control verified.",
+      "active_tests": [
+        "plain_bin/jw213_10_invoke40.asm",
+        "plain_bin/jw213_10_16.asm",
+        "plain_bin/jw213_10_32.asm",
+        "plain_bin/jw213_10_64.asm"
+      ],
+      "evidence": "reviews/JW-213-10.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 402,
+    "description": "equates in listing weren't always displayed correctly if value exceeded 32-bit; see lst1.asm.",
+    "test_names": [
+      "lst1.asm"
+    ],
+    "tests": [
+      {
+        "path": "listing/LST1.ASM",
+        "expected": "listing/LST1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-11",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L402",
+    "review": {
+      "outcome": "Listing sign-extended the low32 half before adding high32, showing E instead of F. Compose unsigned halves. Also correct 64-bit printf argument in symbol-table formatter. Binary data unchanged.",
+      "active_tests": [
+        "equate_listing/jw213_11_lst1.asm",
+        "equate_listing/jw213_11_wide.asm"
+      ],
+      "evidence": "reviews/JW-213-11.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 404,
+    "description": "ensured that if cpu is 64-bit, .model is restricted to flat.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-213-12",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L404",
+    "review": {
+      "outcome": "Reject non-FLAT MODEL when CPU is already 64-bit; preserve model-before-x64 mixed-mode sources.",
+      "active_tests": [
+        "plain_bin/jw213_12_models.asm",
+        "plain_bin/jw213_12_flat.asm",
+        "plain_bin/jw213_12_mixed.asm"
+      ],
+      "evidence": "reviews/JW-213-12.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 405,
+    "description": "TYPE operator didn't work with register operands inside square brackets; see types16.asm & types17.asm.",
+    "test_names": [
+      "types16.asm",
+      "types17.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/TYPES16.ASM",
+        "expected": "bin/TYPES16.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "exact_match",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\TYPES16.bin",
+            "TYPES16.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "f4a2a56d4e501dc043ad1f42614e0be4d411ad7391a1ad042b9d5bfec4359699"
+        }
+      },
+      {
+        "path": "bin/TYPES17.ASM",
+        "expected": "bin/TYPES17.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "exact_match",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\TYPES17.bin",
+            "TYPES17.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "ff7fffde23f9458c4c0f8c08f066cd9d70530bdc4cdd4536517780af364a72ab"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-13",
+    "review_status": "verified_not_reproduced",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L405",
+    "review": {
+      "outcome": "Already handled by existing get_operand TYPE register exception marked v2.26. Original tests match upstream EXP byte-for-byte.",
+      "active_tests": [
+        "plain_bin/jw213_13_types16.asm",
+        "plain_bin/jw213_13_types17.asm",
+        "plain_bin/jw213_13_type64.asm"
+      ],
+      "evidence": "reviews/JW-213-13.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 407,
+    "description": "in 64-bit mode, 16-bit index register wasn't rejected; see expr6.asm.",
+    "test_names": [
+      "expr6.asm"
+    ],
+    "tests": [
+      {
+        "path": "errcoff/EXPR6.ASM",
+        "expected": "errcoff/EXPR6.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-14",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L407",
+    "review": {
+      "outcome": "Reject 16-bit index registers in USE64, matching existing base-register validation.",
+      "active_tests": [
+        "plain_bin/jw213_14_expr6.asm",
+        "plain_bin/jw213_14_invalid.asm",
+        "plain_bin/jw213_14_valid64.asm",
+        "plain_bin/jw213_14_valid16.asm"
+      ],
+      "evidence": "reviews/JW-213-14.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 408,
+    "description": "assembly-time variables modified by directives SIZESTR/INSTR did set the lower 32-bits of the value only; see equate29.asm.",
+    "test_names": [
+      "equate29.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/EQUATE29.ASM",
+        "expected": "bin/EQUATE29.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "exact_match",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\EQUATE29.bin",
+            "EQUATE29.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "35be322d094f9d154a8aba4733b8497f180353bd7ae7b0a15f90b586b549f28b"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-15",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L408",
+    "review": {
+      "outcome": "Original test already passed; fixed related premature upper-half clearing before FASTPASS SaveVariableState in CreateVariable.",
+      "active_tests": [
+        "plain_bin/jw213_15_equate29.asm",
+        "plain_bin/jw213_15_sizestr.asm",
+        "plain_bin/jw213_15_instr.asm",
+        "plain_bin/jw213_15_empty.asm",
+        "plain_bin/jw213_15_missing.asm"
+      ],
+      "evidence": "reviews/JW-213-15.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 410,
+    "description": "option -pe: when arranging segments to sections, the segment names defined in the source were used; this may have given unexpected results if segment names were translated to section names (\"_TEXT\" to \".text\" ); see pe6.asm.",
+    "test_names": [
+      "pe6.asm"
+    ],
+    "tests": [
+      {
+        "path": "pe/PE6.ASM",
+        "expected": "pe/PE6.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-16",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L410",
+    "review": {
+      "outcome": "PE-only segment sort now compares translated section names, preserving non-PE ordering.",
+      "active_tests": [
+        "pe/jw213_16_pe6.asm",
+        "pe/jw213_16_pe64.asm"
+      ],
+      "evidence": "reviews/JW-213-16.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 414,
+    "description": "hll directives: an internally created label was \"swallowed\" in some cases if operators && and || were used in combination with brackets; see rtcond10.asm - rtcond16.asm.",
+    "test_names": [
+      "rtcond10.asm",
+      "rtcond11.asm",
+      "rtcond12.asm",
+      "rtcond13.asm",
+      "rtcond14.asm",
+      "rtcond15.asm",
+      "rtcond16.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/RTCOND10.ASM",
+        "expected": "bin/RTCOND10.EXP",
+        "uasm_same_name": [
+          {
+            "path": "plain_bin/RTCOND10.ASM",
+            "same_source_ignoring_eol": false
+          }
+        ],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND10.bin",
+            "RTCOND10.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "b1298e3d1310bc7f0c7b5494e91b172f564fa60a619eaedc0301f57a9d1cbf21"
+        }
+      },
+      {
+        "path": "bin/RTCOND11.ASM",
+        "expected": "bin/RTCOND11.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND11.bin",
+            "RTCOND11.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "85b19d6ca8b7fe794c8192c08ccbd751d1e2470578a6d0708baa7a33d149bee4"
+        }
+      },
+      {
+        "path": "bin/RTCOND12.ASM",
+        "expected": "bin/RTCOND12.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND12.bin",
+            "RTCOND12.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "272fca161c8d3ad50b514d24a25199ce034da8fb824464bb3ceecbe0c17ad3da"
+        }
+      },
+      {
+        "path": "bin/RTCOND13.ASM",
+        "expected": "bin/RTCOND13.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND13.bin",
+            "RTCOND13.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "911ccb7a5d1e39a08d6fc58ad0acc5111c65aaee4aeeb77c1251f68369018eec"
+        }
+      },
+      {
+        "path": "bin/RTCOND14.ASM",
+        "expected": "bin/RTCOND14.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND14.bin",
+            "RTCOND14.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "070a9d59222f513317c36280adfae59adb3e591aef08fe2f65850c6b32b4821d"
+        }
+      },
+      {
+        "path": "bin/RTCOND15.ASM",
+        "expected": "bin/RTCOND15.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND15.bin",
+            "RTCOND15.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "c1ffaa7cb39bd81a7bb503d0a9fbeeb0eb3e241073d784b106d262af85ed6c91"
+        }
+      },
+      {
+        "path": "bin/RTCOND16.ASM",
+        "expected": "bin/RTCOND16.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RTCOND16.bin",
+            "RTCOND16.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "50296b22a0c0c2c5f5855f662affa526e775e7433c256f09a333314cac326bcd"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-17",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L414",
+    "review": {
+      "outcome": "RTCOND12/15/16 had wrong nested WHILE branches. Adapted upstream pending-label handling, preserving UASM negated-group semantics.",
+      "active_tests": [
+        "plain_bin/jw213_17_rtcond10.asm",
+        "plain_bin/jw213_17_rtcond11.asm",
+        "plain_bin/jw213_17_rtcond12.asm",
+        "plain_bin/jw213_17_rtcond13.asm",
+        "plain_bin/jw213_17_rtcond14.asm",
+        "plain_bin/jw213_17_rtcond15.asm",
+        "plain_bin/jw213_17_rtcond16.asm",
+        "plain_bin/jw213_17_truth_if.asm",
+        "plain_bin/jw213_17_truth_while.asm",
+        "plain_bin/jw213_17_truth_until.asm",
+        "plain_bin/jw213_17_truth_break.asm",
+        "plain_bin/jw213_17_truth_continue.asm"
+      ],
+      "evidence": "reviews/JW-213-17.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 417,
+    "description": "check for segment word size change wasn't as strict as Masm's. If a not yet defined segment was added to a group, no consistency check was done later when the segment was actually defined; see group4.asm.",
+    "test_names": [
+      "group4.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/GROUP4.ASM",
+        "expected": "error/GROUP4.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-18",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L417",
+    "review": {
+      "outcome": "Validate forward segment definitions against actual defined group members; preserve placeholders and intentional FLAT mixed-mode behavior.",
+      "active_tests": [
+        "plain_bin/jw213_18_group4.asm",
+        "plain_bin/jw213_18_conflict16_32.asm",
+        "plain_bin/jw213_18_conflict32_16.asm",
+        "plain_bin/jw213_18_conflict32_64.asm",
+        "plain_bin/jw213_18_conflict64_32.asm",
+        "plain_bin/jw213_18_forward16.asm",
+        "plain_bin/jw213_18_forward32.asm",
+        "plain_bin/jw213_18_forward64.asm",
+        "plain_bin/jw213_18_optionflat.asm",
+        "plain_bin/jw213_18_magicflat.asm"
+      ],
+      "evidence": "reviews/JW-213-18.txt"
+    }
+  },
+  {
+    "version": "2.13",
+    "line": 420,
+    "description": "32-bit relative fixups were created only when the target was 64-bit. Now they were created generally when the current segment is 64-bit. This makes a difference for mixed-mode binaries ( -mz and -bin format ), because it simplifies access of variables in 16-/32-bit segments from 64-bit; see relfix64.asm.",
+    "test_names": [
+      "relfix64.asm"
+    ],
+    "tests": [
+      {
+        "path": "omf/RELFIX64.ASM",
+        "expected": "omf/RELFIX64.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-213-19",
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L420",
+    "review": {
+      "outcome": "Select RELOFF32 and 64-bit RIP addressing for direct symbol references from USE64 code regardless of target segment width.",
+      "active_tests": [
+        "plain_bin/jw213_19_relfix64.asm",
+        "plain_bin/jw213_19_addends.asm",
+        "mz/jw213_19_relfix64.asm",
+        "mz/jw213_19_addends.asm"
+      ],
+      "evidence": "reviews/JW-213-19.txt"
+    }
+  },
+  {
+    "version": "2.14",
+    "line": 336,
+    "description": "regression in v2.13: if a not yet defined segment was added to a group, it got the current offset size, which caused an error if this wasn't the offset size when the segment was created; see group5.asm.",
+    "test_names": [
+      "group5.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/GROUP5.ASM",
+        "expected": "bin/GROUP5.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "exact_match",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\GROUP5.bin",
+            "GROUP5.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L336"
+  },
+  {
+    "version": "2.14",
+    "line": 339,
+    "description": "there was still the possibility that segments with different offset  sizes were added to the same group; see group6.asm.",
+    "test_names": [
+      "group6.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/GROUP6.ASM",
+        "expected": "error/GROUP6.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L339"
+  },
+  {
+    "version": "2.14",
+    "line": 341,
+    "description": "string operation MOVSx with operands: if destination got an override  (ES:), a source without override was rejected; see string4.asm.",
+    "test_names": [
+      "string4.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/STRING4.ASM",
+        "expected": "bin/STRING4.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\STRING4.bin",
+            "STRING4.ASM"
+          ],
+          "diagnostics": "STRING4.ASM(8) : Error A2049: Invalid instruction operands\nSTRING4.ASM(9) : Error A2049: Invalid instruction operands\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L341"
+  },
+  {
+    "version": "2.14",
+    "line": 343,
+    "description": "string operation MOVSx with operands: destination with override  != ES wasn't rejected; see string5.asm.",
+    "test_names": [
+      "string5.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/STRING5.ASM",
+        "expected": "error/STRING5.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L343"
+  },
+  {
+    "version": "2.14",
+    "line": 345,
+    "description": "string operations with symbolic memory operands did ignore assumes, thus no segment prefix was created; see string8.asm.",
+    "test_names": [
+      "string8.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/STRING8.ASM",
+        "expected": "bin/STRING8.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\STRING8.bin",
+            "STRING8.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "a8db5b1b068787673f43ae12d78760ec90dd028f24e193489e8b5bb76ac71ba3"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-05",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L345"
+  },
+  {
+    "version": "2.14",
+    "line": 347,
+    "description": "comment behind MACRO directive was appended to all lines inside the macro; see lst2.asm.",
+    "test_names": [
+      "lst2.asm"
+    ],
+    "tests": [
+      {
+        "path": "listing/LST2.ASM",
+        "expected": "listing/LST2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-06",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L347"
+  },
+  {
+    "version": "2.14",
+    "line": 349,
+    "description": "jwasmr.exe: memory corruption may have caused a system crash if pass one ended with an error.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-214-07",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L349"
+  },
+  {
+    "version": "2.14",
+    "line": 351,
+    "description": "some errors occured in LP64 systems (linux, unix) because LONG_MAX and LONG_MIN were used inadequately.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-214-08",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L351"
+  },
+  {
+    "version": "2.14",
+    "line": 353,
+    "description": "INVLPG with direct address >= 0x10000 in 16-bit code was rejected, even if preceded by 'assume ds:flat'; see invlpg2.asm.",
+    "test_names": [
+      "invlpg2.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/INVLPG2.ASM",
+        "expected": "bin/INVLPG2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVLPG2.bin",
+            "INVLPG2.ASM"
+          ],
+          "diagnostics": "INVLPG2.ASM(12) : Error A2058: Magnitude of offset exceeds 16 bit\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-09",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L353"
+  },
+  {
+    "version": "2.14",
+    "line": 355,
+    "description": "using direct addresses without symbol ( i.e. flat:[1234h] ) may have  caused a GPF if used in math opcodes ( CMP, OR, ...); see flatgrp2.asm.",
+    "test_names": [
+      "flatgrp2.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/FLATGRP2.ASM",
+        "expected": "bin/FLATGRP2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\FLATGRP2.bin",
+            "FLATGRP2.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "9467fd77c88019d080f4032a20780072e2d2d6d47cd8a420ded2d2d53606c638"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-10",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L355"
+  },
+  {
+    "version": "2.14",
+    "line": 357,
+    "description": "option -bin: using direct addressing without symbol ( _DATA:1234h ) didn't store the offset in the binary; see data1.asm.",
+    "test_names": [
+      "data1.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/DATA1.ASM",
+        "expected": "bin/DATA1.EXP",
+        "uasm_same_name": [
+          {
+            "path": "plain_bin/DATA1.ASM",
+            "same_source_ignoring_eol": false
+          }
+        ],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\DATA1.bin",
+            "DATA1.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "84f071d4dbe9738a4dd5da52eeba53d5ef066453c56e376114eb2bfebc1e50ba"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-214-11",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L357"
+  },
+  {
+    "version": "2.15",
+    "line": 284,
+    "description": "format bin, mz, omf, pe: fixup created by direct addressing without symbol ( _DATA:1234h ) was still not always correct if segment was in a group; see lea2.asm.",
+    "test_names": [
+      "lea2.asm"
+    ],
+    "tests": [
+      {
+        "path": "omf/LEA2.ASM",
+        "expected": "omf/LEA2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L284"
+  },
+  {
+    "version": "2.15",
+    "line": 287,
+    "description": "invoke directive: a missing left square bracket for indirect addressing may have been accepted if the size of the register matched the expected size; see invoke4.asm.",
+    "test_names": [
+      "invoke4.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/INVOKE4.ASM",
+        "expected": "error/INVOKE4.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L287"
+  },
+  {
+    "version": "2.15",
+    "line": 290,
+    "description": "using long instead of intptr_t to hold result of _findfirst() caused a GPF in Win64 version; see main.c.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-215-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L290"
+  },
+  {
+    "version": "2.15",
+    "line": 292,
+    "description": "erroneously emitted error 'Magnitude of offset exceeds 16-bit' in direct addressing mode without symbol if segment register had no assume, segment was 32-bit and default word size was 16-bit only; see offset14.asm.",
+    "test_names": [
+      "offset14.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/OFFSET14.ASM",
+        "expected": "bin/OFFSET14.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\OFFSET14.bin",
+            "OFFSET14.ASM"
+          ],
+          "diagnostics": "OFFSET14.ASM(22) : Error A2058: Magnitude of offset exceeds 16 bit\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L292"
+  },
+  {
+    "version": "2.15",
+    "line": 295,
+    "description": "<loadds> prologue argument was ignored if procedure had no parameters and locals; see loadds.asm.",
+    "test_names": [
+      "loadds.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/LOADDS.ASM",
+        "expected": "mz/LOADDS.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\LOADDS.exe",
+            "LOADDS.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "ecb1941ddeec7ee2b55d475466fa3f619a98ce358f3c893bdaa936252743723e"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-05",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L295"
+  },
+  {
+    "version": "2.15",
+    "line": 297,
+    "description": "text macro and macro function expansion might have caused a buffer overflow if expanded line got too long; see expans42.asm & expans44.asm.",
+    "test_names": [
+      "expans42.asm",
+      "expans44.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/EXPANS42.ASM",
+        "expected": "error/EXPANS42.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      },
+      {
+        "path": "error/EXPANS44.ASM",
+        "expected": "error/EXPANS44.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-06",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L297"
+  },
+  {
+    "version": "2.15",
+    "line": 299,
+    "description": "macro function expansion inside text macros had swallowed trailing white spaces behind the macro invokation, sometimes resulting in errors; see expans43.asm.",
+    "test_names": [
+      "expans43.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/EXPANS43.ASM",
+        "expected": "bin/EXPANS43.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\EXPANS43.bin",
+            "EXPANS43.ASM"
+          ],
+          "diagnostics": "EXPANS43.ASM(17) : Error A2151: Missing operator in expression\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-07",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L299"
+  },
+  {
+    "version": "2.15",
+    "line": 302,
+    "description": "a constant defined via EQU could have been changed to an assembly-time variable if the value didn't change; see equate30.asm.",
+    "test_names": [
+      "equate30.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/EQUATE30.ASM",
+        "expected": "error/EQUATE30.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-08",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L302"
+  },
+  {
+    "version": "2.15",
+    "line": 304,
+    "description": "if two relocatable items belonging to different segments were  subtracted in an expression on the right side of EQU, strange error \"symbol redefinition\" was emitted when that symbol was used later; see equate31.asm.",
+    "test_names": [
+      "equate31.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/EQUATE31.ASM",
+        "expected": "error/EQUATE31.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-09",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L304"
+  },
+  {
+    "version": "2.15",
+    "line": 308,
+    "description": "assembly-time variables: if the expression on the right side of the equal sign contained an undefined symbol, it might have been ignored; see expr7.asm.",
+    "test_names": [
+      "expr7.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/EXPR7.ASM",
+        "expected": "error/EXPR7.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-215-10",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L308"
+  },
+  {
+    "version": "2.15",
+    "line": 311,
+    "description": "-pe option: the name in the export directory may have started with a slash/backslash.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-215-11",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L311"
+  },
+  {
+    "version": "2.16",
+    "line": 231,
+    "description": "format mz: in the binary map of listings, the RVA of segments belonging to a group may have been incorrect, since the group's align adjustment was ignored; see grpalign.asm.",
+    "test_names": [
+      "grpalign.asm"
+    ],
+    "tests": [
+      {
+        "path": "listmz/GRPALIGN.ASM",
+        "expected": "listmz/GRPALIGN.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L231"
+  },
+  {
+    "version": "2.16",
+    "line": 234,
+    "description": "symbol $ is internally marked as assembly-time variable - this caused fixup problems in OMF format; see fixup6.asm.",
+    "test_names": [
+      "fixup6.asm"
+    ],
+    "tests": [
+      {
+        "path": "omf/FIXUP6.ASM",
+        "expected": "omf/FIXUP6.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L234"
+  },
+  {
+    "version": "2.16",
+    "line": 236,
+    "description": "invoke directive, 32-bit code, \"ADDR\": if the address of a symbol in a 16-bit segment was to be pushed, just a WORD was pushed ( Masm is buggy, pushes a DWORD, then a WORD ); see invoke41.asm. In the \"reverse\" case, that is, if the address of a symbol in a 32-bit segment was to be pushed as a WORD in a 16-bit code segment, a DWORD was pushed instead; see invoke43.asm.",
+    "test_names": [
+      "invoke41.asm",
+      "invoke43.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/INVOKE41.ASM",
+        "expected": "mz/INVOKE41.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\INVOKE41.exe",
+            "INVOKE41.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "969600f7c188d79d1001160c8dbe344ba2dcfe2db50bdbd7559f8fc8587cc801"
+        }
+      },
+      {
+        "path": "error/INVOKE43.ASM",
+        "expected": "error/INVOKE43.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L236"
+  },
+  {
+    "version": "2.16",
+    "line": 242,
+    "description": "invoke directive, 32-bit code, \"OFFSET\": if the address of a symbol in a 16-bit segment was to be pushed, just a WORD was pushed ( Masm emits an error in this case - this is now done as well ); see invoke42.asm. The \"reverse\" case ( 16-bit code, address of a symbol in a 32-bit segment to be pushed ) must also be rejected; see invoke44.asm.",
+    "test_names": [
+      "invoke42.asm",
+      "invoke44.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/INVOKE42.ASM",
+        "expected": "error/INVOKE42.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      },
+      {
+        "path": "error/INVOKE44.ASM",
+        "expected": "error/INVOKE44.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L242"
+  },
+  {
+    "version": "2.16",
+    "line": 247,
+    "description": "invoke directive, \"ADDR\", \"far ptr\" modifier for vararg arguments: the modifier was ignored, so that no segment part was pushed; see invoke45.asm & invoke46.asm.",
+    "test_names": [
+      "invoke45.asm",
+      "invoke46.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/INVOKE45.ASM",
+        "expected": "mz/INVOKE45.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\INVOKE45.exe",
+            "INVOKE45.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "8488f196b83f0548e6d7e9d66656606cab8a32d5c92922dfdcb6d692794c5a3a"
+        }
+      },
+      {
+        "path": "mz/INVOKE46.ASM",
+        "expected": "mz/INVOKE46.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\INVOKE46.exe",
+            "INVOKE46.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "b55dd679d1c21e9b60e372803bcbf2bd7e62e7b8cd2d6cbbd3ea30dfc3138fac"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-05",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L247"
+  },
+  {
+    "version": "2.16",
+    "line": 250,
+    "description": "invoke directive, ptr types: invoke might have emitted error \"argument type mismatch\" for arguments of type MT_PTR if their distance didn't match the one from the memory model; see invoke47.asm - invoke52.asm.",
+    "test_names": [
+      "invoke47.asm",
+      "invoke48.asm",
+      "invoke49.asm",
+      "invoke50.asm",
+      "invoke51.asm",
+      "invoke52.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/INVOKE47.ASM",
+        "expected": "bin/INVOKE47.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE47.bin",
+            "INVOKE47.ASM"
+          ],
+          "diagnostics": "INVOKE47.ASM(11) : Error A2145: INVOKE argument type mismatch: argument 1\n"
+        }
+      },
+      {
+        "path": "error/INVOKE48.ASM",
+        "expected": "error/INVOKE48.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      },
+      {
+        "path": "bin/INVOKE49.ASM",
+        "expected": "bin/INVOKE49.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE49.bin",
+            "INVOKE49.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "acada31d8658d0a459d771385d38c7bcb3f2c1415d687b8ad3fd82d32aea627d"
+        }
+      },
+      {
+        "path": "coff/INVOKE50.ASM",
+        "expected": "coff/INVOKE50.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      },
+      {
+        "path": "bin/INVOKE51.ASM",
+        "expected": "bin/INVOKE51.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE51.bin",
+            "INVOKE51.ASM"
+          ],
+          "diagnostics": "INVOKE51.ASM(33) : Error A2145: INVOKE argument type mismatch: argument 1\nINVOKE51.ASM(34) : Error A2145: INVOKE argument type mismatch: argument 1\n"
+        }
+      },
+      {
+        "path": "omf/INVOKE52.ASM",
+        "expected": "omf/INVOKE52.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-06",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L250"
+  },
+  {
+    "version": "2.16",
+    "line": 253,
+    "description": "externdef directive: if the symbol was already defined but neither internal nor external, no error was emitted; see extern16.asm.",
+    "test_names": [
+      "extern16.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/EXTERN16.ASM",
+        "expected": "error/EXTERN16.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-07",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L253"
+  },
+  {
+    "version": "2.16",
+    "line": 255,
+    "description": "pointer to data did ignore default distance of memory model; see dsize.asm.",
+    "test_names": [
+      "dsize.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/DSIZE.ASM",
+        "expected": "mz/DSIZE.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\DSIZE.exe",
+            "DSIZE.ASM"
+          ],
+          "diagnostics": "DSIZE.ASM(28) : Error A2071: Invalid operand size for instruction\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-08",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L255"
+  },
+  {
+    "version": "2.16",
+    "line": 257,
+    "description": "option -pe: .data and .data? sections weren't merged; see pe11.asm.",
+    "test_names": [
+      "pe11.asm"
+    ],
+    "tests": [
+      {
+        "path": "pe/PE11.ASM",
+        "expected": "pe/PE11.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-09",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L257"
+  },
+  {
+    "version": "2.16",
+    "line": 258,
+    "description": "option -pe: if a section with initialized data (.reloc) followed a .data? section, space for the .data? section was reserved in the binary; see pe11.asm.",
+    "test_names": [
+      "pe11.asm"
+    ],
+    "tests": [
+      {
+        "path": "pe/PE11.ASM",
+        "expected": "pe/PE11.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-10",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L258"
+  },
+  {
+    "version": "2.16",
+    "line": 261,
+    "description": "if the difference of 2 labels ( at least one is a forward reference ) is used as operand for another op ( shift ), error 'constant is expected' may have occured; see forward9.asm.",
+    "test_names": [
+      "forward9.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/FORWARD9.ASM",
+        "expected": "error/FORWARD9.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-11",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L261"
+  },
+  {
+    "version": "2.16",
+    "line": 264,
+    "description": "option -pe: binary without relocations got too long because the (empty) .reloc section wasn't removed; see pe12.asm.",
+    "test_names": [
+      "pe12.asm"
+    ],
+    "tests": [
+      {
+        "path": "pe/PE12.ASM",
+        "expected": "pe/PE12.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-216-12",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L264"
+  },
+  {
+    "version": "2.17",
+    "line": 183,
+    "description": "option renamekeyword: if the keyword was renamed multiple times it did work only if the first occurance of this option was after an instruction or directive that triggered \"fastpass\"; see renkeyw.asm.",
+    "test_names": [
+      "renkeyw.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/RENKEYW.ASM",
+        "expected": "bin/RENKEYW.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RENKEYW.bin",
+            "RENKEYW.ASM"
+          ],
+          "diagnostics": "RENKEYW.ASM(19) : Error A2210: Syntax error: @@push\n push(1)[RENKEYW.ASM]: Macro called from\n  RENKEYW.ASM(19): Main line code\nRENKEYW.ASM(20) : Error A2210: Syntax error: @@push\n push(1)[RENKEYW.ASM]: Macro called from\n  RENKEYW.ASM(20): Main line code\nRENKEYW.ASM(22) : Error A2210: Syntax error: @@push\n push(1)[RENKEYW.ASM]: Macro called from\n  RENKEYW.ASM(22): Main line code\nRENKEYW.ASM(23) : Error A2210: Syntax error: @@push\n push(1)[RENKEYW.ASM]: Macro called from\n  RENKEYW.ASM(23): Main line code\nRENKEYW.ASM(25) : Error A2210: Syntax error: push\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L183"
+  },
+  {
+    "version": "2.17",
+    "line": 186,
+    "description": "option renamekeyword: keywords weren't restored to their default at end of pass; see renkeyw2.asm.",
+    "test_names": [
+      "renkeyw2.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/RENKEYW2.ASM",
+        "expected": "bin/RENKEYW2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RENKEYW2.bin",
+            "RENKEYW2.ASM"
+          ],
+          "diagnostics": "RENKEYW2.ASM(34) : Error A2210: Syntax error: add\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L186"
+  },
+  {
+    "version": "2.17",
+    "line": 188,
+    "description": "option renamekeyword: renaming an already renamed keyword may have caused an infinite loop; see renkeyw3.asm.",
+    "test_names": [
+      "renkeyw3.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/RENKEYW3.ASM",
+        "expected": "error/RENKEYW3.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L188"
+  },
+  {
+    "version": "2.17",
+    "line": 190,
+    "description": "size operand of DUP operator was checked to be positive, but wasn't checked for 32-bit overflow; see constnt3.asm.",
+    "test_names": [
+      "constnt3.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/CONSTNT3.ASM",
+        "expected": "error/CONSTNT3.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L190"
+  },
+  {
+    "version": "2.17",
+    "line": 192,
+    "description": "direct memory access with flat override ( for constant addresses ) may have generated error \"cannot access label through segment registers\"; see flatgrp3.asm.",
+    "test_names": [
+      "flatgrp3.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/FLATGRP3.ASM",
+        "expected": "bin/FLATGRP3.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\FLATGRP3.bin",
+            "FLATGRP3.ASM"
+          ],
+          "diagnostics": "FLATGRP3.ASM(13) : Error A2089: Cannot access label through segment registers: FLAT\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-05",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L192"
+  },
+  {
+    "version": "2.17",
+    "line": 195,
+    "description": "regression in v2.16: invoke may have generated a \"PUSHD\" in 64-bit code if .model wasn't flat; see invoke54.asm.",
+    "test_names": [
+      "invoke54.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/INVOKE54.ASM",
+        "expected": "bin/INVOKE54.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE54.bin",
+            "INVOKE54.ASM"
+          ],
+          "diagnostics": "INVOKE54.ASM(27) : Error A2049: Invalid instruction operands\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-06",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L195"
+  },
+  {
+    "version": "2.17",
+    "line": 197,
+    "description": "FLAT: override may have suppressed address size prefix; see flatgrp4.asm.",
+    "test_names": [
+      "flatgrp4.asm"
+    ],
+    "tests": [],
+    "missing_references": [
+      "flatgrp4.asm"
+    ],
+    "id": "JW-217-07",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L197"
+  },
+  {
+    "version": "2.17",
+    "line": 199,
+    "description": "invoke, 64-bit, non-win64, vararg: 32-bit registers were rejected as arguments; see invoke55.asm.",
+    "test_names": [
+      "invoke55.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/INVOKE55.ASM",
+        "expected": "bin/INVOKE55.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE55.bin",
+            "INVOKE55.ASM"
+          ],
+          "diagnostics": "INVOKE55.ASM(20) : Error A2145: INVOKE argument type mismatch: argument 2\nINVOKE55.ASM(20) : Error A2049: Invalid instruction operands\nINVOKE55.ASM(20) : Error A2049: Invalid instruction operands\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-08",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L199"
+  },
+  {
+    "version": "2.17",
+    "line": 201,
+    "description": "display of assembly-time was correct only if CLOCKS_PER_SEC was 1000.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-217-09",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L201"
+  },
+  {
+    "version": "2.17",
+    "line": 202,
+    "description": "listing of embedded structs/unions: the printed start offset was wrong if the struct/union wasn't located before any code/data lines; see struct42.asm.",
+    "test_names": [
+      "struct42.asm"
+    ],
+    "tests": [
+      {
+        "path": "listing/STRUCT42.ASM",
+        "expected": "listing/STRUCT42.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-10",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L202"
+  },
+  {
+    "version": "2.17",
+    "line": 205,
+    "description": "djgpp output format was broken.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-217-11",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L205"
+  },
+  {
+    "version": "2.17",
+    "line": 206,
+    "description": "COMM directive: if a type was given instead of a size, the type wasn't stored in the symbol and hence couldn't be used in expressions; see comm7.asm.",
+    "test_names": [
+      "comm7.asm"
+    ],
+    "tests": [
+      {
+        "path": "coff/COMM7.ASM",
+        "expected": "coff/COMM7.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-217-12",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L206"
+  },
+  {
+    "version": "2.18",
+    "line": 154,
+    "description": "omffixup.c, debug version only: a superfluous %s in a debug display may have caused an exception for output format omf.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-218-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L154"
+  },
+  {
+    "version": "2.18",
+    "line": 156,
+    "description": "invoke directive: vararg parameter now rejected if used as argument; see vararg1.asm.",
+    "test_names": [
+      "vararg1.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/VARARG1.ASM",
+        "expected": "error/VARARG1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-218-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L156"
+  },
+  {
+    "version": "2.18",
+    "line": 158,
+    "description": "don't add \"assume cs:dgroup\" in tiny model if format is coff/elf or model is flat; see tiny3.asm.",
+    "test_names": [
+      "tiny3.asm"
+    ],
+    "tests": [
+      {
+        "path": "coff/TINY3.ASM",
+        "expected": "coff/TINY3.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-218-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L158"
+  },
+  {
+    "version": "2.18",
+    "line": 160,
+    "description": "default fastcall for 32-bit (MS style) caused a GPF for non-proc symbols; see fastcms.asm.",
+    "test_names": [
+      "fastcms.asm"
+    ],
+    "tests": [
+      {
+        "path": "coff/FASTCMS.ASM",
+        "expected": "coff/FASTCMS.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-218-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L160"
+  },
+  {
+    "version": "2.18",
+    "line": 162,
+    "description": "listing: when segment directive created a list entry, the offset size may have been wrong.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-218-05",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L162"
+  },
+  {
+    "version": "2.18",
+    "line": 164,
+    "description": "omf format: externdef may have caused a PUBDEF record to be written in pass 2, resulting in an invalid object module.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-218-06",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L164"
+  },
+  {
+    "version": "2.18",
+    "line": 166,
+    "description": "invoke directive: if cpu was 8086, and the argument was a constant 0, a wrong value may have been pushed; see invoke56.asm.",
+    "test_names": [
+      "invoke56.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/INVOKE56.ASM",
+        "expected": "bin/INVOKE56.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\INVOKE56.bin",
+            "INVOKE56.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "71cc8b95b403998363113f08bcf9b3bddd868ad14dc2319ed7433e2e60aa7f4c"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-218-07",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L166"
+  },
+  {
+    "version": "2.18",
+    "line": 168,
+    "description": "jwasm may have entered an infinite loop if a structured variable wasn't defined (yet), but a member name matched a local name; see undef2.asm.",
+    "test_names": [
+      "undef2.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/UNDEF2.ASM",
+        "expected": "error/UNDEF2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-218-08",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L168"
+  },
+  {
+    "version": "2.19",
+    "line": 100,
+    "description": "format mz: stack segment was never written - a fault if it isn't located at the end of the binary; see stack1.asm.",
+    "test_names": [
+      "stack1.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/STACK1.ASM",
+        "expected": "mz/STACK1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\STACK1.exe",
+            "STACK1.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "a9aaa7f7c5e002f81972d96108172546b472871c7c653022eb2b4928a91a4b60"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L100"
+  },
+  {
+    "version": "2.19",
+    "line": 102,
+    "description": "format mz,pe: start offset for first segment may have resulted in an invalid binary; see org1.asm & org2.asm.",
+    "test_names": [
+      "org1.asm",
+      "org2.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/ORG1.ASM",
+        "expected": "mz/ORG1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\ORG1.exe",
+            "ORG1.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "99e548035e811496cdc3c6dc9012b5451a431c38cc4cfef4a95a80718a59a391"
+        }
+      },
+      {
+        "path": "pe/ORG2.ASM",
+        "expected": "pe/ORG2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L102"
+  },
+  {
+    "version": "2.19",
+    "line": 104,
+    "description": "fastcall 32-bit (MS style): registers may have hold float arguments.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-219-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L104"
+  },
+  {
+    "version": "2.19",
+    "line": 105,
+    "description": "no 'implicit far jmp/call to near label' error in pass one; see group7.asm.",
+    "test_names": [
+      "group7.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/GROUP7.ASM",
+        "expected": "mz/GROUP7.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\GROUP7.exe",
+            "GROUP7.ASM"
+          ],
+          "diagnostics": "GROUP7.ASM(24) : Error A2170: Cannot have implicit far jump or call to near label\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L105"
+  },
+  {
+    "version": "2.19",
+    "line": 107,
+    "description": "option -D: accept white spaces if option is enclosed in double quotes ( Masm compatible ).",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-219-05",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L107"
+  },
+  {
+    "version": "2.19",
+    "line": 109,
+    "description": "subtraction of 2 labels may have caused error \"constant value too large\"; see minus1.asm.",
+    "test_names": [
+      "minus1.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/MINUS1.ASM",
+        "expected": "bin/MINUS1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "exact_match",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\MINUS1.bin",
+            "MINUS1.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "e7377bde5ba15b6876975379111c6ae4d5f831455b84e28cb559c64d596b7259"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-06",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L109"
+  },
+  {
+    "version": "2.19",
+    "line": 111,
+    "description": "if .model wasn't flat, but segments with flat attribute existed, they may not have been listed in symbol table.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-219-07",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L111"
+  },
+  {
+    "version": "2.19",
+    "line": 113,
+    "description": "regression in v2.05-v2.18, DUP operator: if an undefined symbol was contained in first operand, error message may have been omitted; see struct43.asm.",
+    "test_names": [
+      "struct43.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/STRUCT43.ASM",
+        "expected": "error/STRUCT43.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-08",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L113"
+  },
+  {
+    "version": "2.19",
+    "line": 116,
+    "description": "local labels were accepted by PUBLIC directive without -Zm being set; see public3.asm.",
+    "test_names": [
+      "public3.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/PUBLIC3.ASM",
+        "expected": "error/PUBLIC3.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-09",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L116"
+  },
+  {
+    "version": "2.19",
+    "line": 118,
+    "description": "omf format: incorrect special handling of assembly-time variable fixups removed; see label9.asm.",
+    "test_names": [
+      "label9.asm"
+    ],
+    "tests": [
+      {
+        "path": "omf/LABEL9.ASM",
+        "expected": "omf/LABEL9.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-10",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L118"
+  },
+  {
+    "version": "2.19",
+    "line": 120,
+    "description": "if a 32-bit offset was to initialize a WORD variable, no error was emitted; see data11.asm.",
+    "test_names": [
+      "data11.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/DATA11.ASM",
+        "expected": "error/DATA11.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-11",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L120"
+  },
+  {
+    "version": "2.19",
+    "line": 122,
+    "description": "address size prefix was missing for indirect addressing if a segment prefix was used and both the prefix and the current code segment were 32-bit (but not flat); see pref67a.asm.",
+    "test_names": [
+      "pref67a.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/PREF67A.ASM",
+        "expected": "bin/PREF67A.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\PREF67A.bin",
+            "PREF67A.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "0f07c41f7d58253faec328c262526824b008df90eaa5b0e84542193cbcaaabd1"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-219-12",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L122"
+  },
+  {
+    "version": "2.20",
+    "line": 71,
+    "description": "warning level 3 about prologue not triggered at PROC start may have caused a crash; see prolog4.asm.",
+    "test_names": [
+      "prolog4.asm"
+    ],
+    "tests": [
+      {
+        "path": "div/PROLOG4.ASM",
+        "expected": "div/PROLOG4.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-220-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L71"
+  },
+  {
+    "version": "2.20",
+    "line": 73,
+    "description": ".model directive: os qualifier (OS_DOS,OS_OS2) never worked; see startup5.asm.",
+    "test_names": [
+      "startup5.asm"
+    ],
+    "tests": [
+      {
+        "path": "mz/STARTUP5.ASM",
+        "expected": "mz/STARTUP5.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-mz",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\mz\\STARTUP5.exe",
+            "STARTUP5.ASM"
+          ],
+          "diagnostics": "STARTUP5.ASM(11) : Error A2102: Symbol not defined : DOSEXIT\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-220-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L73"
+  },
+  {
+    "version": "2.20",
+    "line": 75,
+    "description": "pushd: no opsize prefix generated in 16-bit code; see pushwd.asm.",
+    "test_names": [
+      "pushwd.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/PUSHWD.ASM",
+        "expected": "bin/PUSHWD.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\PUSHWD.bin",
+            "PUSHWD.ASM"
+          ],
+          "diagnostics": "PUSHWD.ASM(11) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(12) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(13) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(14) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(25) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(26) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(27) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(28) : Error A2049: Invalid instruction operands\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-220-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L75"
+  },
+  {
+    "version": "2.20",
+    "line": 76,
+    "description": "pushw: memory operands were rejected; see pushwd.asm.",
+    "test_names": [
+      "pushwd.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/PUSHWD.ASM",
+        "expected": "bin/PUSHWD.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\PUSHWD.bin",
+            "PUSHWD.ASM"
+          ],
+          "diagnostics": "PUSHWD.ASM(11) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(12) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(13) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(14) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(25) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(26) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(27) : Error A2049: Invalid instruction operands\nPUSHWD.ASM(28) : Error A2049: Invalid instruction operands\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-220-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L76"
+  },
+  {
+    "version": "2.20",
+    "line": 77,
+    "description": "regression in v2.19: option -Sg without option -Fl caused a GPF.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-220-05",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L77"
+  },
+  {
+    "version": "2.20",
+    "line": 78,
+    "description": "string literals used as record field initializers gave error 'constant expected'; see record6.asm.",
+    "test_names": [
+      "record6.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/RECORD6.ASM",
+        "expected": "bin/RECORD6.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\RECORD6.bin",
+            "RECORD6.ASM"
+          ],
+          "diagnostics": "RECORD6.ASM(12) : Error A2065: Constant expected\nRECORD6.ASM(12) : Error A2065: Constant expected\nRECORD6.ASM(13) : Error A2065: Constant expected\nRECORD6.ASM(13) : Error A2065: Constant expected\nRECORD6.ASM(14) : Error A2065: Constant expected\nRECORD6.ASM(14) : Error A2065: Constant expected\nRECORD6.ASM(15) : Error A2065: Constant expected\nRECORD6.ASM(15) : Error A2065: Constant expected\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-220-06",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L78"
+  },
+  {
+    "version": "2.20",
+    "line": 80,
+    "description": "no warning was emitted if initialized record data items in BSS segments were detected; see record7.asm.",
+    "test_names": [
+      "record7.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/RECORD7.ASM",
+        "expected": "error/RECORD7.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-220-07",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L80"
+  },
+  {
+    "version": "2.20",
+    "line": 82,
+    "description": "empty record initializer literal may have triggered error \"constant value too large\" since code wasn't adjusted to 64-bit records yet.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-220-08",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L82"
+  },
+  {
+    "version": "2.21",
+    "line": 26,
+    "description": "bin format, absolute segments: if segment wasn't referenced directly, but by the SEG operator, invalid code was generated; see absseg4.asm.",
+    "test_names": [
+      "absseg4.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/ABSSEG4.ASM",
+        "expected": "bin/ABSSEG4.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\ABSSEG4.bin",
+            "ABSSEG4.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "1a5aa8a969c262c31053693af8f5ba4980b68c8dee6e7a5ebdd19333635f1d9e"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L26"
+  },
+  {
+    "version": "2.21",
+    "line": 28,
+    "description": "macro arguments: curly braces now handled Masm-compatible; see macro25.asm.",
+    "test_names": [
+      "macro25.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/MACRO25.ASM",
+        "expected": "bin/MACRO25.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\MACRO25.bin",
+            "MACRO25.ASM"
+          ],
+          "diagnostics": "MACRO25.ASM(23) : Error A2231: Structure improperly initialized: S1\nMACRO25.ASM(27) : Error A2080: Block nesting error: _DATA\n"
+        }
+      },
+      {
+        "path": "error/MACRO25.ASM",
+        "expected": "error/MACRO25.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L28"
+  },
+  {
+    "version": "2.21",
+    "line": 30,
+    "description": "operator MOD returned wrong results for negative operands; see mod1.asm, mod2.asm.",
+    "test_names": [
+      "mod1.asm",
+      "mod2.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/MOD1.ASM",
+        "expected": "bin/MOD1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\MOD1.bin",
+            "MOD1.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "51dfae4e0036f0e97f14bb3dec1d1e6ba6d4a2b0c87c159398d65ba9c66759d6"
+        }
+      },
+      {
+        "path": "bin/MOD2.ASM",
+        "expected": "bin/MOD2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\MOD2.bin",
+            "MOD2.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "51dfae4e0036f0e97f14bb3dec1d1e6ba6d4a2b0c87c159398d65ba9c66759d6"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L30"
+  },
+  {
+    "version": "2.21",
+    "line": 32,
+    "description": "operator '/': 64-bit division generally assumed signed operands, hence results were wrong if dividend was unsigned with bit 63 set.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-221-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L32"
+  },
+  {
+    "version": "2.21",
+    "line": 34,
+    "description": "elf format: in symbol table, size wasn't set for data publics.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-221-05",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L34"
+  },
+  {
+    "version": "2.21",
+    "line": 35,
+    "description": "error \"initializer magnitude too large\" occured if the negative offset of a struct member was referenced as 8-bit value; see struct44.asm & struct45.asm.",
+    "test_names": [
+      "struct44.asm",
+      "struct45.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/STRUCT44.ASM",
+        "expected": "bin/STRUCT44.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\STRUCT44.bin",
+            "STRUCT44.ASM"
+          ],
+          "diagnostics": "STRUCT44.ASM(29) : Error A2173: Initializer magnitude too large: \nSTRUCT44.ASM(30) : Error A2173: Initializer magnitude too large: \n"
+        }
+      },
+      {
+        "path": "error/STRUCT45.ASM",
+        "expected": "error/STRUCT45.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-06",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L35"
+  },
+  {
+    "version": "2.21",
+    "line": 38,
+    "description": "option -elf64: addends calculation wrong if explicitely defined; see elf2.asm.",
+    "test_names": [
+      "elf2.asm"
+    ],
+    "tests": [
+      {
+        "path": "elf/ELF2.ASM",
+        "expected": "elf/ELF2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-07",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L38"
+  },
+  {
+    "version": "2.21",
+    "line": 40,
+    "description": "model TINY, predefined symbol @code: changed from _TEXT to DGROUP; see tinycode.asm.",
+    "test_names": [
+      "tinycode.asm"
+    ],
+    "tests": [
+      {
+        "path": "listing/TINYCODE.ASM",
+        "expected": "listing/TINYCODE.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-08",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L40"
+  },
+  {
+    "version": "2.21",
+    "line": 42,
+    "description": "TYPE operator: returned values != 0 for certain constants defined with EQU; see types18.asm.",
+    "test_names": [
+      "types18.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/TYPES18.ASM",
+        "expected": "bin/TYPES18.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "output_differs",
+          "exit_code": 0,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\TYPES18.bin",
+            "TYPES18.ASM"
+          ],
+          "diagnostics": "",
+          "actual_sha256": "d6c4d36a8f31a51178f658a0b0e0cc8368f1d343615350302efeeed81acaeb36"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-09",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L42"
+  },
+  {
+    "version": "2.21",
+    "line": 44,
+    "description": "ALIAS directive: alias name wasn't decorated reliably; see alias3.asm.",
+    "test_names": [
+      "alias3.asm"
+    ],
+    "tests": [
+      {
+        "path": "omf/ALIAS3.ASM",
+        "expected": "omf/ALIAS3.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-10",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L44"
+  },
+  {
+    "version": "2.21",
+    "line": 45,
+    "description": "non-OMF formats: code buffer was allocated in each pass, causing memory leaks.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-221-11",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L45"
+  },
+  {
+    "version": "2.21",
+    "line": 47,
+    "description": "fixed GPF in jwasm: assembling MOV instruction with destination of type prototype, but without pointer type definition; see pproc.asm.",
+    "test_names": [
+      "pproc.asm"
+    ],
+    "tests": [
+      {
+        "path": "bin/PPROC.ASM",
+        "expected": "bin/PPROC.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "assembly_error",
+          "exit_code": 1,
+          "command": [
+            "-q",
+            "-bin",
+            "-Fo=C:\\Users\\john\\Documents\\Codex\\2026-11-20\\i-x20\\work\\jwasm-triage\\bin\\PPROC.bin",
+            "PPROC.ASM"
+          ],
+          "diagnostics": "PPROC.ASM(38) : Error A2169: General Failure\n"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-221-12",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L47"
+  },
+  {
+    "version": "2.21",
+    "line": 49,
+    "description": "fixed buffer overflow in listing if EQU defined an alias in 32/64-bit.",
+    "test_names": [],
+    "tests": [],
+    "missing_references": [],
+    "id": "JW-221-13",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L49"
+  },
+  {
+    "version": "2.22",
+    "line": 7,
+    "description": "error 'Group/Segment offset size conflict' was emitted if memory model was flat and a \"not yet defined\" segment was added to a group; see vxdsmpl.asm.",
+    "test_names": [
+      "vxdsmpl.asm"
+    ],
+    "tests": [
+      {
+        "path": "omf/VXDSMPL.ASM",
+        "expected": "omf/VXDSMPL.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-222-01",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L7"
+  },
+  {
+    "version": "2.22",
+    "line": 10,
+    "description": "option segment:flat and option offset:flat didn't check current cpu; see option1.asm.",
+    "test_names": [
+      "option1.asm"
+    ],
+    "tests": [
+      {
+        "path": "error/OPTION1.ASM",
+        "expected": "error/OPTION1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-222-02",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L10"
+  },
+  {
+    "version": "2.22",
+    "line": 12,
+    "description": "option segment:flat will now set the offset size and flat as default segment attributes; see optseg1.asm.",
+    "test_names": [
+      "optseg1.asm"
+    ],
+    "tests": [
+      {
+        "path": "omf/OPTSEG1.ASM",
+        "expected": "omf/OPTSEG1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-222-03",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L12"
+  },
+  {
+    "version": "2.22",
+    "line": 14,
+    "description": "option offset:flat will now prefer fixups with FLAT frame; see optofs1.asm & optofs2.asm.",
+    "test_names": [
+      "optofs1.asm",
+      "optofs2.asm"
+    ],
+    "tests": [
+      {
+        "path": "omf/OPTOFS1.ASM",
+        "expected": "omf/OPTOFS1.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      },
+      {
+        "path": "omf/OPTOFS2.ASM",
+        "expected": "omf/OPTOFS2.EXP",
+        "uasm_same_name": [],
+        "triage": {
+          "status": "not_run"
+        }
+      }
+    ],
+    "missing_references": [],
+    "id": "JW-222-04",
+    "review_status": "unreviewed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L14"
+  }
+]

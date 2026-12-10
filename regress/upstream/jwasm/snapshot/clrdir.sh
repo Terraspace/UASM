@@ -1,0 +1,26 @@
+#!/bin/sh
+rm -f bin/*.BIN
+rm -f coff/*.o
+rm -f coff/*.err
+rm -f coff/*.EXE
+rm -f div/*.err
+rm -f div/*.o
+rm -f div/*.BIN
+rm -f div/*.EXE
+rm -f elf/*.o
+rm -f errcoff/*.err
+rm -f errcoff/*.o
+rm -f error/*.err
+rm -f error/*.o
+rm -f listing/*.LST
+rm -f listing/*.o
+rm -f listmz/*.LST
+rm -f listmz/*.EXE
+rm -f mz/*.EXE
+rm -f omf/*.o
+rm -f omflnk/*.o
+rm -f omflnk/*.EXE
+rm -f pe/*.EXE
+rm -f peerr/*.err
+rm -f peerr/*.LST
+rm -f rm16/*.o

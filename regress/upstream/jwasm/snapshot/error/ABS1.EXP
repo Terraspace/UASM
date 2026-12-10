@@ -1,0 +1,30 @@
+ABS1.ASM(13) : Error A2228: Invalid operand for SEG:    0
+ABS1.ASM(16) : Error A2228: Invalid operand for LENGTH: 0
+ABS1.ASM(17) : Error A2228: Invalid operand for SIZE:   0
+ABS1.ASM(18) : Error A2228: Invalid operand for LENGTHOF: 0
+ABS1.ASM(19) : Error A2228: Invalid operand for SIZEOF: 0
+ABS1.ASM(21) : Error A2228: Invalid operand for SEG: bx
+ABS1.ASM(22) : Error A2228: Invalid operand for OFFSET: bx
+ABS1.ASM(23) : Error A2228: Invalid operand for LENGTH: bx
+ABS1.ASM(24) : Error A2228: Invalid operand for SIZE: bx
+ABS1.ASM(25) : Error A2228: Invalid operand for LENGTHOF: bx
+ABS1.ASM(26) : Error A2228: Invalid operand for SIZEOF: bx
+ABS1.ASM(27) : Error A2228: Invalid operand for HIGH: bx
+ABS1.ASM(28) : Error A2228: Invalid operand for LOW: bx
+ABS1.ASM(29) : Error A2228: Invalid operand for HIGHWORD: bx
+ABS1.ASM(30) : Error A2228: Invalid operand for LOWWORD: bx
+ABS1.ASM(32) : Error A2228: Invalid operand for SEG:    [bx]
+ABS1.ASM(33) : Error A2228: Invalid operand for OFFSET: [bx]
+ABS1.ASM(34) : Error A2228: Invalid operand for LENGTH: [bx]
+ABS1.ASM(35) : Error A2228: Invalid operand for SIZE:   [bx]
+ABS1.ASM(36) : Error A2228: Invalid operand for LENGTHOF: [bx]
+ABS1.ASM(37) : Error A2228: Invalid operand for SIZEOF: [bx]
+ABS1.ASM(38) : Error A2228: Invalid operand for HIGH:   [bx]
+ABS1.ASM(39) : Error A2228: Invalid operand for LOW:    [bx]
+ABS1.ASM(40) : Error A2228: Invalid operand for HIGHWORD: [bx]
+ABS1.ASM(41) : Error A2228: Invalid operand for LOWWORD:  [bx]
+ABS1.ASM(45) : Error A2232: Expected data label
+ABS1.ASM(46) : Error A2232: Expected data label
+ABS1.ASM(47) : Error A2232: Expected data label
+ABS1.ASM(48) : Error A2232: Expected data label
+ABS1.ASM(51) : Error A2228: Invalid operand for HIGHWORD: _TEXT
