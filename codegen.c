@@ -2445,7 +2445,10 @@ static void output_opc(struct code_info *CodeInfo)
           else if ((CodeInfo->opnd[OPND2].type & OP_M_ANY) &&
                    (CodeInfo->opnd[OPND1].data32l != -1))
                    index = OPND2;
-          if ((index != -1) && ((Check4CompDisp8(CodeInfo, &comprdsp, &d, CodeInfo->opnd[index].data32l)) && comprdsp)){
+          /* mod = 00 with a displacement means there is no base register (index
+           * only, absolute, variable): only the 32-bit form exists then. */
+          if ((index != -1) && ((tmp & BIT_67) != MOD_00) &&
+              ((Check4CompDisp8(CodeInfo, &comprdsp, &d, CodeInfo->opnd[index].data32l)) && comprdsp)){
             CodeInfo->opnd[index].data32l = comprdsp;
             tmp &= ~MOD_10;     /* if        mod = 10, r/m = 100, s-i-b is present */
             tmp |= MOD_01;      /* change to mod = 01, r/m = 100, s-i-b is present */
@@ -2657,6 +2660,16 @@ static void output_opc(struct code_info *CodeInfo)
 				}
 
             }
+        /* The CPU multiplies an EVEX 8-bit displacement by the operand size.
+         * One that could not be compressed has to be written with 32 bits. */
+        if (CodeInfo->evex_flag && !comprdsp && (tmp & BIT_67) == MOD_01) {
+          int index = (CodeInfo->opnd[OPND1].type & OP_M_ANY) ? OPND1 : OPND2;
+          if ((CodeInfo->opnd[index].type & OP_M_ANY) && CodeInfo->opnd[index].data32l != 0) {
+            tmp &= NOT_BIT_67;
+            tmp |= MOD_10;
+            CodeInfo->rm_byte = tmp;
+          }
+        }
 		    OutputCodeByte( tmp );
 
         //if( ( CodeInfo->Ofssize == USE16 && CodeInfo->prefix.adrsiz == 0 ) ||
