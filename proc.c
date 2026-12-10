@@ -5173,7 +5173,7 @@ static ret_code write_generic_prologue(struct proc_info *info)
 	}
 
 	/* default processing. if no params/locals are defined, continue */
-	if (info->forceframe == FALSE && info->localsize == 0 &&
+	if (info->forceframe == FALSE && info->localsize == 0 && info->loadds == FALSE &&
 		info->stackparam == FALSE && info->has_vararg == FALSE &&
 		resstack == 0 && info->regslist == NULL && !info->fpo)
 		return(NOT_ERROR);

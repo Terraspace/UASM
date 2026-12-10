@@ -1,0 +1,19 @@
+JW-215-04 / OFFSET14.ASM: current versus default address size
+
+Original reproduced A2058 at line 22: default USE16, active USE32,
+ASSUME DS:NOTHING, direct numeric memory operand ds:[0B8000h].
+seg_override used ModuleInfo.defOfssize for this case, incorrectly setting
+67h and selecting a 16-bit displacement. Use ModuleInfo.Ofssize instead.
+Existing -Zm path already used current size; explicit mapped ASSUME path
+is unchanged. No broad relaxation of displacement range checks.
+
+Original source copied unchanged and complete BIN matches upstream EXP.
+Added mixed USE32/USE16 test: default and nondefault segment prefixes,
+small and large numeric addresses, and explicit DS:FLAT still selecting
+32-bit addressing inside USE16. Reverse default USE32/current USE16 checks
+that no 67h appears; its overflow negative still reports A2058 at line 5.
+Expected bytes independently checked: C6 /0, ModRM 05 (disp32) or 06
+(disp16), ES prefix 26h and address prefix 67h only where required.
+No existing EXP baselines changed.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites: 1010 passed, 0 failed, 0 incomplete on each platform.

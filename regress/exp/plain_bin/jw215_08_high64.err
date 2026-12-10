@@ -1,0 +1,3 @@
+../src/plain_bin/jw215_08_high64.asm(10) : Error A2143: Symbol redefinition: fixedValue
+ change(2)[jw215_08_high64.asm]: Macro called from
+  ../src/plain_bin/jw215_08_high64.asm(10): Main line code

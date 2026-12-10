@@ -2730,6 +2730,9 @@ static ret_code minus_op( struct expr *opnd1, struct expr *opnd2 )
                     DebugMsg(("minus_op error, sym.segm=%X opnd1->sym.segm=%X\n", sym->segment, opnd1->sym->segment ));
                     return( fnEmitErr( OPERANDS_MUST_BE_IN_SAME_SEGMENT ) );
                 }
+            } else if (fnEmitErr == noEmitErr && sym->segment != opnd1->sym->segment) {
+                /* EQU's speculative evaluation must not freeze an invalid difference. */
+                return ERROR;
             }
 
             /* the type changes from address to constant.
@@ -4219,6 +4222,10 @@ static ret_code evaluate( struct expr *opnd1, int *i, struct asm_tok tokenarray[
         }
         if (rc != ERROR){
             rc = calculate( opnd1, &opnd2, &tokenarray[curr_operator] );
+            /* Keep unresolved RHS symbols so '=' assignments are revisited. */
+            if (rc == NOT_ERROR && Parse_Pass == PASS_1 &&
+                opnd2.sym && opnd2.sym->state == SYM_UNDEFINED)
+                opnd1->sym = opnd2.sym;
           }
         /* Only a complete, direct XMM MASK operand requests materialization. */
         if (rc != ERROR && curr_operator == 3 && *i == end &&

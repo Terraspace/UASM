@@ -1,0 +1,14 @@
+JW-215-10 / EXPR7.ASM: undefined symbols lost in assignments
+
+Original source silently assembled before the fix. Expression evaluation
+lost the undefined right-hand symbol, making the assignment appear constant.
+Preserve unresolved RHS symbols after calculate() during pass one, allowing
+the existing assembly-time assignment logic to defer evaluation.
+
+Original EXPR7 now reports A2102 for UNDEF_SYMBOL on line 9. Additional
+coverage checks undefined operands on either side, nested expressions and
+assignments after FASTPASS begins. A valid forward-reference control emits
+independently verified bytes 90 05 06. Existing EXP baselines unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites:
+1029 passed, 0 failed, 0 incomplete on each platform.

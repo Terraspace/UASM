@@ -1,0 +1,15 @@
+JW-215-08 / EQUATE30.ASM: preserve EQU constant identity
+
+Original silently accepted x1 EQU 1 / x1=1 / x1=2. Same-value '=' fell
+through to sym->variable=TRUE. After existing equality/type validation,
+return the existing symbol if it is not a variable, preserving EQU state.
+This also avoids saving the constant as mutable FASTPASS state.
+
+Original source unchanged; now A2143 at line 8, matching upstream.
+Additional negative checks high 32-bit value changes inside a macro after
+NOP triggers saved-state processing; correct macro diagnostic chain retained.
+Positive fixture repeats EQU value before/after NOP and changes a genuine
+'=' variable: expected bytes 90 07 02 07 03 independently verified.
+Existing EXP baselines unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites: 1023 passed, 0 failed, 0 incomplete on each platform.

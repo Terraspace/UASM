@@ -1,0 +1,30 @@
+JW-215-01 / LEA2.ASM: anonymous grouped-segment fixups
+
+Upstream LEA2 is under omf, but runs without dependencies as BIN and MZ.
+Its own comments explicitly record that the 2.15 behavior was reverted in
+2.20 for MASM compatibility. Do not add the entire preceding code size to
+explicit _DATA:[0] in segmented BIN/MZ. The original zero-offset case
+already has the expected bytes after our earlier changes; it does not
+expose all missing frame handling by itself.
+
+Additional nonparagraph-aligned group test and upstream PE LEA3 expose
+remaining defects. LEA discarded explicit segment/group frames; OFFSET
+with no symbol bypassed fixup creation; the BIN writer did not resolve
+anonymous frame indexes or include group paragraph adjustment/PE base.
+
+Parser now preserves explicit LEA frame, routes symbolic segment/group
+OFFSET overrides through idata_fixup and handles their missing symbol safely.
+BIN writer resolves frame indexes, applies group paragraph remainder, and
+for PE segment frames includes section position and imagebase. BIN/MZ
+explicit segment offsets remain segment-relative per corrected upstream.
+
+Coverage: original LEA2 unchanged as BIN and MZ (no OMF suite reintroduced),
+nonzero group paragraph remainder (3 + 12h = 15h) for LEA and OFFSET,
+and unchanged upstream LEA3 as PE. BIN code/data bytes independently checked;
+MZ header size and zero relocation count checked, load image equals BIN.
+PE section table/imagebase independently decoded and each LEA/MOV address
+checked against its section, including named variable control. Existing
+PE timestamp comparator is used. No existing EXP files changed.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass on both.
+Full suites: 1001 passed, 0 failed, 0 incomplete on each platform.

@@ -219,6 +219,9 @@ static struct asym *CreateAssemblyTimeVariable( struct asm_tok tokenarray[] )
             EmitErr( SYMBOL_REDEFINITION, sym->name );
             return( NULL );
         }
+        /* Repeating an EQU value with '=' must not make it mutable. */
+        if (sym->variable == FALSE)
+            return sym;
 #if FASTPASS
         /* v2.04a regression in v2.04. Do not save the variable when it
          * is defined the first time

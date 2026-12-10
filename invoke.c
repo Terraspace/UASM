@@ -3676,6 +3676,11 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 
 			/* for a simple register, get its size */
 			if (opnd.kind == EXPR_REG && opnd.indirect == FALSE) {
+                /* Do not let register fast paths ignore an unmatched bracket. */
+                if (j < Token_Count && tokenarray[j].token != T_COMMA) {
+                    EmitErr(SYNTAX_ERROR_EX, tokenarray[j].string_ptr);
+                    return NOT_ERROR; /* argument exists; avoid a false too-few-arguments error */
+                }
 				asize = SizeFromRegister(opnd.base_reg->tokval);
 				//} else if ( opnd.mem_type == MT_EMPTY ) { /* v2.10: a TYPE may return mem_type != MT_EMPTY! */
 			}

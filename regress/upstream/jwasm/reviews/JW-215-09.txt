@@ -1,0 +1,15 @@
+JW-215-09 / EQUATE31.ASM: invalid subtraction frozen as EQU constant
+
+Original reproduced A2143 redefinition at line 24. minus_op checked segment
+compatibility only after pass one, allowing speculative EQU evaluation to
+freeze an invalid difference. Check segment mismatch during noEmitErr
+pass-one evaluation and return ERROR, preserving EQU text fallback.
+
+Original source unchanged: now reports Operands must be in same segment
+at use line 29, matching upstream apart from UASM diagnostic number A2193.
+Minimal cross-segment case reports the same diagnostic. Positive case
+checks same-segment subtraction and forward-reference EQU fallback across
+passes: independently checked bytes 01 02 03 03 B8 09 00 00 00.
+Existing EXP baselines unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites: 1026 passed, 0 failed, 0 incomplete on each platform.

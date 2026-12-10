@@ -1,0 +1,23 @@
+JW-215-06 / EXPANS42 and EXPANS44: recursive expansion buffer bounds
+
+Unsafe pattern confirmed in ExpandTMacro: prefix copied into a fixed buffer,
+then recursive expansion/RunMacro given buffer+prefix, and unchecked strcat.
+Expand each replacement in the entire MAX_LINE_LEN temporary, then verify
+prefix length + replacement length + suffix length is less than capacity
+before concatenation/copy. On error restore Token_Count and return ERROR.
+Existing namespace source-spelling length handling retained. Whitespace
+semantics are intentionally unchanged for separate JW-215-07 review.
+
+Original sources copied unchanged. Both fit UASM's 1024-byte line capacity;
+EXPANS42 is equates only (empty BIN), EXPANS44 emits B8 2C 00 00 00, from
+sum(1..8)+8 = 44. Do not import upstream smaller-buffer error expectations.
+Added text-macro and macro-function tests: two 240-character string chunks
+produce exactly 480 'a' bytes, while two 600-character chunks produce one
+A2090 line-too-long-after-expansion diagnostic (lines 6 and 8 respectively).
+No pre-fix oversized fixture was executed; unsafe writes identified from
+source inspection. These changes target ExpandTMacro, not a claim of an
+exhaustive safety audit of every macro-expansion path.
+
+Windows MSVC and Linux GCC rebuilt; Go tests pass on both.
+Full suites: 1018 passed, 0 failed, 0 incomplete on each platform.
+Existing EXP baselines unchanged.

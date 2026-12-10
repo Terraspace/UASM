@@ -233,70 +233,70 @@ For each row: reproduce â†’ inspect output and upstream source â†’ est
 
 ### JW-215-01
 
-- [ ] format bin, mz, omf, pe: fixup created by direct addressing without symbol ( _DATA:1234h ) was still not always correct if segment was in a group; see lea2.asm.
+- [x] format bin, mz, omf, pe: fixup created by direct addressing without symbol ( _DATA:1234h ) was still not always correct if segment was in a group; see lea2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L284).
 - [omf/LEA2.ASM](snapshot/omf/LEA2.ASM) Â· [EXP](snapshot/omf/LEA2.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-215-02
 
-- [ ] invoke directive: a missing left square bracket for indirect addressing may have been accepted if the size of the register matched the expected size; see invoke4.asm.
+- [x] invoke directive: a missing left square bracket for indirect addressing may have been accepted if the size of the register matched the expected size; see invoke4.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L287).
 - [error/INVOKE4.ASM](snapshot/error/INVOKE4.ASM) Â· [EXP](snapshot/error/INVOKE4.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-215-03
 
-- [ ] using long instead of intptr_t to hold result of _findfirst() caused a GPF in Win64 version; see main.c.
+- [x] using long instead of intptr_t to hold result of _findfirst() caused a GPF in Win64 version; see main.c.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L290).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-215-04
 
-- [ ] erroneously emitted error 'Magnitude of offset exceeds 16-bit' in direct addressing mode without symbol if segment register had no assume, segment was 32-bit and default word size was 16-bit only; see offset14.asm.
+- [x] erroneously emitted error 'Magnitude of offset exceeds 16-bit' in direct addressing mode without symbol if segment register had no assume, segment was 32-bit and default word size was 16-bit only; see offset14.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L292).
 - [bin/OFFSET14.ASM](snapshot/bin/OFFSET14.ASM) Â· [EXP](snapshot/bin/OFFSET14.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-215-05
 
-- [ ] <loadds> prologue argument was ignored if procedure had no parameters and locals; see loadds.asm.
+- [x] <loadds> prologue argument was ignored if procedure had no parameters and locals; see loadds.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L295).
 - [mz/LOADDS.ASM](snapshot/mz/LOADDS.ASM) Â· [EXP](snapshot/mz/LOADDS.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-215-06
 
-- [ ] text macro and macro function expansion might have caused a buffer overflow if expanded line got too long; see expans42.asm & expans44.asm.
+- [x] text macro and macro function expansion might have caused a buffer overflow if expanded line got too long; see expans42.asm & expans44.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L297).
 - [error/EXPANS42.ASM](snapshot/error/EXPANS42.ASM) Â· [EXP](snapshot/error/EXPANS42.EXP) Â· **not_run** Â· no same-name UASM source.
 - [error/EXPANS44.ASM](snapshot/error/EXPANS44.ASM) Â· [EXP](snapshot/error/EXPANS44.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-215-07
 
-- [ ] macro function expansion inside text macros had swallowed trailing white spaces behind the macro invokation, sometimes resulting in errors; see expans43.asm.
+- [x] macro function expansion inside text macros had swallowed trailing white spaces behind the macro invokation, sometimes resulting in errors; see expans43.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L299).
 - [bin/EXPANS43.ASM](snapshot/bin/EXPANS43.ASM) Â· [EXP](snapshot/bin/EXPANS43.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-215-08
 
-- [ ] a constant defined via EQU could have been changed to an assembly-time variable if the value didn't change; see equate30.asm.
+- [x] a constant defined via EQU could have been changed to an assembly-time variable if the value didn't change; see equate30.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L302).
 - [error/EQUATE30.ASM](snapshot/error/EQUATE30.ASM) Â· [EXP](snapshot/error/EQUATE30.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-215-09
 
-- [ ] if two relocatable items belonging to different segments were  subtracted in an expression on the right side of EQU, strange error "symbol redefinition" was emitted when that symbol was used later; see equate31.asm.
+- [x] if two relocatable items belonging to different segments were  subtracted in an expression on the right side of EQU, strange error "symbol redefinition" was emitted when that symbol was used later; see equate31.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L304).
 - [error/EQUATE31.ASM](snapshot/error/EQUATE31.ASM) Â· [EXP](snapshot/error/EQUATE31.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-215-10
 
-- [ ] assembly-time variables: if the expression on the right side of the equal sign contained an undefined symbol, it might have been ignored; see expr7.asm.
+- [x] assembly-time variables: if the expression on the right side of the equal sign contained an undefined symbol, it might have been ignored; see expr7.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L308).
 - [error/EXPR7.ASM](snapshot/error/EXPR7.ASM) Â· [EXP](snapshot/error/EXPR7.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-215-11
 
-- [ ] -pe option: the name in the export directory may have started with a slash/backslash.
+- [x] -pe option: the name in the export directory may have started with a slash/backslash.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L311).
-- No test named upstream: locate or create a reproducer before deciding.
+- Confirmed fixed; new PE export fixture and path smoke checks. See [review](reviews/JW-215-11.txt).
 
 ## JWasm 2.16
 

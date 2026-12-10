@@ -1043,34 +1043,43 @@ static ret_code ExpandTMacro( char * const outbuf, struct asm_tok tokenarray[], 
                     sym->isdefined == TRUE && sym->isfunc == TRUE &&
                     tokenarray[i+1].token == T_OP_BRACKET && equmode == FALSE ) {
                     len = tokenarray[i].tokpos - outbuf;
-                    memcpy( buffer, outbuf, len );
-                    i = RunMacro( (struct dsym *)sym, i+1, tokenarray, buffer+len, 0, &is_exitm );
+                    i = RunMacro( (struct dsym *)sym, i+1, tokenarray, buffer, 0, &is_exitm );
                     if ( i < 0 ) {
                         Token_Count = old_tokencount;
                         return( ERROR );
                     }
-                    DebugMsg1(("ExpandTMacro(%u): repl >%s()< by >%s<\n", level, sym->name, buffer+len ));
-                    strcat( buffer+len, tokenarray[i].tokpos );
-                    strcpy( outbuf, buffer );
+                    DebugMsg1(("ExpandTMacro(%u): repl >%s()< by >%s<\n", level, sym->name, buffer ));
+                    if (len + strlen(buffer) + strlen(tokenarray[i-1].tokpos + 1) >= MAX_LINE_LEN) {
+                        EmitErr(EXPANDED_LINE_TOO_LONG, outbuf);
+                        Token_Count = old_tokencount;
+                        return ERROR;
+                    }
+                    /* Keep whitespace following the closing parenthesis. */
+                    strcat( buffer, tokenarray[i-1].tokpos + 1 );
+                    strcpy( outbuf + len, buffer );
                     expanded = TRUE;
                     /* is i to be decremented here? */
                     break;
                 } else if ( sym && sym->state == SYM_TMACRO && sym->isdefined == TRUE ) {
                     char *p;
                     len = tokenarray[i].tokpos - outbuf;
-                    memcpy( buffer, outbuf, len );
-                    //GetLiteralValue( buffer+len, sym->string_ptr );
-                    strcpy( buffer+len, sym->string_ptr );
-                    DebugMsg1(("ExpandTMacro(>%s<, %u): calling ExpandTMacro, value >%s<\n", sym->name, level, buffer+len ));
-                    if ( ERROR == ExpandTMacro( buffer + len, tokenarray, equmode, level+1 ) ) {
+                    //GetLiteralValue( buffer, sym->string_ptr );
+                    strcpy( buffer, sym->string_ptr );
+                    DebugMsg1(("ExpandTMacro(>%s<, %u): calling ExpandTMacro, value >%s<\n", sym->name, level, buffer ));
+                    if ( ERROR == ExpandTMacro( buffer, tokenarray, equmode, level+1 ) ) {
                         Token_Count = old_tokencount;
                         return( ERROR );
                     }
-                    DebugMsg1(("ExpandTMacro(%u): repl >%s< by >%s<\n", level, sym->name, buffer+len ));
+                    DebugMsg1(("ExpandTMacro(%u): repl >%s< by >%s<\n", level, sym->name, buffer ));
                     /* A namespaced symbol name may be longer than its source spelling. */
                     p = tokenarray[i].tokpos + strlen(tokenarray[i].string_ptr);
-                    strcat( buffer+len, p );
-                    strcpy( outbuf, buffer );
+                    if (len + strlen(buffer) + strlen(p) >= MAX_LINE_LEN) {
+                        EmitErr(EXPANDED_LINE_TOO_LONG, outbuf);
+                        Token_Count = old_tokencount;
+                        return ERROR;
+                    }
+                    strcat( buffer, p );
+                    strcpy( outbuf + len, buffer );
                     expanded = TRUE;
                     break;
                 }

@@ -1,0 +1,4 @@
+../src/plain_bin/jw215_10_undefined.asm(3) : Error A2102: Symbol not defined : missingLeft
+../src/plain_bin/jw215_10_undefined.asm(4) : Error A2102: Symbol not defined : missingRight
+../src/plain_bin/jw215_10_undefined.asm(5) : Error A2102: Symbol not defined : missingNested
+../src/plain_bin/jw215_10_undefined.asm(8) : Error A2102: Symbol not defined : missingAfter

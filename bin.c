@@ -559,6 +559,33 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
             /* A numeric address has no symbol, but its offset is still valid.
              * Do not add the segment's file position to a segment-relative value. */
             value = fixup->sym == NULL ? fixup->offset : 0;
+            if (fixup->frame_type == FRAME_SEG) {
+                for (seg = SymTables[TAB_SEG].head; seg; seg = seg->next) {
+                    if (seg->e.seginfo->seg_idx != fixup->frame_datum)
+                        continue;
+                    if (seg->e.seginfo->group) {
+                        value += seg->e.seginfo->group->offset & 0xF;
+#if PE_SUPPORT
+                        if (ModuleInfo.sub_format == SFORMAT_PE) {
+                            value += seg->e.seginfo->start_offset;
+#if AMD64_SUPPORT
+                            value64 = value + cp->imagebase64;
+#endif
+                            value += cp->imagebase;
+                        }
+#endif
+                    }
+                    break;
+                }
+            } else if (fixup->frame_type == FRAME_GRP) {
+                struct dsym *grp;
+                for (grp = SymTables[TAB_GRP].head; grp; grp = grp->next) {
+                    if (grp->e.grpinfo->grp_idx == fixup->frame_datum) {
+                        value += grp->sym.offset & 0xF;
+                        break;
+                    }
+                }
+            }
         }
 
         switch ( fixup->type ) {
@@ -808,11 +835,7 @@ void pe_create_PE_header( void )
         pehdr->e.seginfo->segtype = SEGTYPE_HDR;
         pehdr->e.seginfo->CodeBuffer = LclAlloc( size );
         memcpy( pehdr->e.seginfo->CodeBuffer, p, size );
-#if 0 //def __UNIX__
-        time((int_32 *)(pehdr->e.seginfo->CodeBuffer+offsetof( struct IMAGE_PE_HEADER32, FileHeader.TimeDateStamp )));
-#else
-        time((time_t *)(pehdr->e.seginfo->CodeBuffer+offsetof( struct IMAGE_PE_HEADER32, FileHeader.TimeDateStamp )));
-#endif
+        ((struct IMAGE_PE_HEADER32 *)pehdr->e.seginfo->CodeBuffer)->FileHeader.TimeDateStamp = (uint_32)time( NULL );
         sym = CreateVariable( "@pe_file_flags", ((struct IMAGE_PE_HEADER32 *)p)->FileHeader.Characteristics );
         if ( sym ) {
             DebugMsg(("pe_create_PE_header: CreateVariable(@pe_file_flags)=%X [value=%X]\n", sym, sym ? sym->value : 0 ));
@@ -941,11 +964,7 @@ static void pe_emit_export_data( void )
         AddLineQueueX( "%r DOTNAME", T_OPTION );
         /* create .edata segment */
         AddLineQueueX( "%s %r %r %s", edataname, T_SEGMENT, T_DWORD, edataattr );
-#if 0 //def __UNIX__
-        time( &timedate );
-#else
-        time( (time_t *)&timedate );
-#endif
+        timedate = (int_32)time( NULL );
         /* create export directory: Characteristics, Timedate, MajMin, Name, Base, ... */
         AddLineQueueX( "DD 0, 0%xh, 0, %r @%s_name, %u, %u, %u, %r @%s_func, %r @%s_names, %r @%s_nameord",
                       timedate, T_IMAGEREL, name, 1, cnt, cnt, T_IMAGEREL, name, T_IMAGEREL, name, T_IMAGEREL, name );
@@ -986,7 +1005,7 @@ static void pe_emit_export_data( void )
         /* v2.10: name+ext of dll */
         //AddLineQueueX( "@%s_name DB '%s',0", name, name );
         for ( fname = CurrFName[OBJ] + strlen( CurrFName[OBJ] ); fname > CurrFName[OBJ]; fname-- )
-            if ( *fname == '/' || *fname == '\\' || *fname == ':' )
+            if ( fname[-1] == '/' || fname[-1] == '\\' || fname[-1] == ':' )
                 break;
         AddLineQueueX( "@%s_name DB '%s',0", name, fname );
 

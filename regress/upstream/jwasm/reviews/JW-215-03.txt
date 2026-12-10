@@ -1,0 +1,16 @@
+JW-215-03: Win64 CRT wildcard-search handle truncation
+
+Upstream stored _findfirst's intptr_t result in Windows long (32 bits),
+truncating Win64 handles. UASM already uses size_t (pointer-sized), despite
+its stale comment claiming long. Original defect therefore already covered.
+Use intptr_t to match _findfirst/_findnext/_findclose exactly, including
+signed -1 failure sentinel; existing H/defs.h supports this type.
+
+Repeatable Windows smoke script provided beside this review. Passed with
+both previous and changed Win64 executables: literal * and ? arguments
+(no shell expansion), multiple matched files, spaced directory, independently
+checked BIN bytes and missing-pattern error/nonzero exit. No static ASM
+fixture can exercise main's multiple-file enumeration on its own.
+Linux compiles WILDCARDS=0 and relies on shell expansion; no CRT path there.
+
+Windows MSVC and Linux GCC rebuilt; Go tests pass. Full suites: 1006 passed, 0 failed, 0 incomplete on each. Existing EXP baselines unchanged.

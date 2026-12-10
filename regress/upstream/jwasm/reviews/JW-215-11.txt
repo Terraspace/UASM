@@ -1,0 +1,26 @@
+JW-215-11: PE export-directory module name includes path separator
+
+Reproduced with -pe and -Fo=work/jw21511/before.exe: the export name
+includes the separator. Scan the preceding character instead, retaining
+only the basename; plain filenames remain intact.
+
+New PE fixture exports one function returning 12345678h. The portable
+smoke script parses the PE export directory, verifies the basename,
+function/name counts and exported instruction bytes. Five output path
+forms pass on Windows (plain, forward slash, backslash, absolute, mixed);
+three pass on Linux (plain, relative with spaces, absolute).
+
+Linux testing exposed a related stack overwrite: time() wrote a time_t
+through an int_32 pointer. Use the return value with an explicit 32-bit
+conversion in both the export directory and PE header timestamp writers.
+This also prevents the header write touching the adjacent field.
+
+Comparator now locates the PE export directory structurally and ignores
+only its four timestamp bytes. Go tests verify adjacent export fields
+remain compared, truncated files are safe, and raw binaries are excluded.
+The new EXP uses the runner's explicit lowercase .exe output filename.
+Existing EXP baselines unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Path smoke checks and Go tests pass.
+Full suites on each platform: 1030 passed, 0 failed, 0 incomplete.
+All eleven JWasm 2.15 audit items are now reviewed.

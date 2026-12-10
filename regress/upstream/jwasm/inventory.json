@@ -1207,8 +1207,18 @@
     ],
     "missing_references": [],
     "id": "JW-215-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L284"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L284",
+    "review": {
+      "outcome": "Preserve LEA and OFFSET explicit frames and resolve anonymous segment/group fixups, using later corrected segment-relative BIN/MZ semantics and PE image addresses.",
+      "active_tests": [
+        "plain_bin/jw215_01_lea2.asm",
+        "mz/jw215_01_lea2.asm",
+        "plain_bin/jw215_01_group_offset.asm",
+        "pe/jw215_01_lea3.asm"
+      ],
+      "evidence": "reviews/JW-215-01.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1229,8 +1239,19 @@
     ],
     "missing_references": [],
     "id": "JW-215-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L287"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L287",
+    "review": {
+      "outcome": "Reject unconsumed trailing tokens after direct-register INVOKE arguments, preventing missing-left-bracket syntax from silently generating register arguments.",
+      "active_tests": [
+        "plain_bin/jw215_02_invoke4.asm",
+        "plain_bin/jw215_02_invalid32.asm",
+        "plain_bin/jw215_02_valid32.asm",
+        "win64/jw215_02_invalid64.asm",
+        "win64/jw215_02_valid64.asm"
+      ],
+      "evidence": "reviews/JW-215-02.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1240,8 +1261,13 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-215-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L290"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L290",
+    "review": {
+      "outcome": "UASM already used pointer-sized size_t, so no truncation reproduced. Use exact CRT intptr_t handle type and replace stale long-substitute comment.",
+      "evidence": "reviews/JW-215-03.txt",
+      "verification_script": "reviews/JW-215-03-smoke.py"
+    }
   },
   {
     "version": "2.15",
@@ -1270,8 +1296,18 @@
     ],
     "missing_references": [],
     "id": "JW-215-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L292"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L292",
+    "review": {
+      "outcome": "Unmapped explicit segment register now uses current segment offset size instead of module default for direct numeric memory operands.",
+      "active_tests": [
+        "plain_bin/jw215_04_offset14.asm",
+        "plain_bin/jw215_04_modes.asm",
+        "plain_bin/jw215_04_default32.asm",
+        "plain_bin/jw215_04_invalid16.asm"
+      ],
+      "evidence": "reviews/JW-215-04.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1301,8 +1337,16 @@
     ],
     "missing_references": [],
     "id": "JW-215-05",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L295"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L295",
+    "review": {
+      "outcome": "Default-prologue no-frame shortcut now honors LOADDS even without parameters/locals.",
+      "active_tests": [
+        "mz/jw215_05_loadds.asm",
+        "mz/jw215_05_frames.asm"
+      ],
+      "evidence": "reviews/JW-215-05.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1332,8 +1376,20 @@
     ],
     "missing_references": [],
     "id": "JW-215-06",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L297"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L297",
+    "review": {
+      "outcome": "ExpandTMacro now uses full temporary buffers and checks prefix/replacement/suffix length before concatenation. Original cases fit UASM limit; scaled oversized cases diagnose cleanly.",
+      "active_tests": [
+        "plain_bin/jw215_06_expans42.asm",
+        "plain_bin/jw215_06_expans44.asm",
+        "plain_bin/jw215_06_text240.asm",
+        "plain_bin/jw215_06_text600.asm",
+        "plain_bin/jw215_06_function240.asm",
+        "plain_bin/jw215_06_function600.asm"
+      ],
+      "evidence": "reviews/JW-215-06.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1362,8 +1418,16 @@
     ],
     "missing_references": [],
     "id": "JW-215-07",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L299"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L299",
+    "review": {
+      "outcome": "Preserve suffix from immediately after macro-function closing parenthesis, including whitespace, in expansion and length check.",
+      "active_tests": [
+        "plain_bin/jw215_07_expans43.asm",
+        "plain_bin/jw215_07_operators.asm"
+      ],
+      "evidence": "reviews/JW-215-07.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1384,8 +1448,17 @@
     ],
     "missing_references": [],
     "id": "JW-215-08",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L302"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L302",
+    "review": {
+      "outcome": "Same-value assignment to an EQU constant returns without converting it into a mutable assembly-time variable.",
+      "active_tests": [
+        "plain_bin/jw215_08_equate30.asm",
+        "plain_bin/jw215_08_high64.asm",
+        "plain_bin/jw215_08_valid.asm"
+      ],
+      "evidence": "reviews/JW-215-08.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1406,8 +1479,17 @@
     ],
     "missing_references": [],
     "id": "JW-215-09",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L304"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L304",
+    "review": {
+      "outcome": "Reject cross-segment subtraction during pass-one speculative EQU evaluation, preventing premature constant folding and misleading redefinition.",
+      "active_tests": [
+        "plain_bin/jw215_09_equate31.asm",
+        "plain_bin/jw215_09_cross.asm",
+        "plain_bin/jw215_09_valid.asm"
+      ],
+      "evidence": "reviews/JW-215-09.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1428,8 +1510,17 @@
     ],
     "missing_references": [],
     "id": "JW-215-10",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L308"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L308",
+    "review": {
+      "outcome": "Preserve unresolved RHS symbols during pass-one expression evaluation so assembly-time assignments are revisited.",
+      "active_tests": [
+        "plain_bin/jw215_10_expr7.asm",
+        "plain_bin/jw215_10_undefined.asm",
+        "plain_bin/jw215_10_forward.asm"
+      ],
+      "evidence": "reviews/JW-215-10.txt"
+    }
   },
   {
     "version": "2.15",
@@ -1439,8 +1530,16 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-215-11",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L311"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L311",
+    "review": {
+      "outcome": "Fixed PE export-directory basename separator handling and unsafe time_t writes exposed by Linux export coverage.",
+      "active_tests": [
+        "pe/jw215_11_export.asm",
+        "reviews/JW-215-11-smoke.py"
+      ],
+      "evidence": "reviews/JW-215-11.txt"
+    }
   },
   {
     "version": "2.16",

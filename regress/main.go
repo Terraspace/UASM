@@ -445,6 +445,7 @@ func compare(got, want []byte, ext string) (string, []string) {
 		}
 	}
 	a, b := timestampOffset(got, ext), timestampOffset(want, ext)
+	ea, eb := exportTimestampOffset(got, ext), exportTimestampOffset(want, ext)
 	var ignored []string
 	if timingIgnored {
 		ignored = append(ignored, "listing elapsed milliseconds")
@@ -458,12 +459,18 @@ func compare(got, want []byte, ext string) (string, []string) {
 	if a >= 0 && a == b && !bytes.Equal(got[a:a+4], want[b:b+4]) {
 		ignored = append(ignored, "COFF timestamp")
 	}
+	if ea >= 0 && ea == eb && !bytes.Equal(got[ea:ea+4], want[eb:eb+4]) {
+		ignored = append(ignored, "PE export timestamp")
+	}
 	n := len(got)
 	if len(want) < n {
 		n = len(want)
 	}
 	for i := 0; i < n; i++ {
 		if a >= 0 && a == b && i >= a && i < a+4 {
+			continue
+		}
+		if ea >= 0 && ea == eb && i >= ea && i < ea+4 {
 			continue
 		}
 		if got[i] != want[i] {

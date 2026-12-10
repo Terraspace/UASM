@@ -1,0 +1,17 @@
+JW-215-02 / INVOKE4.ASM: malformed indirect register argument
+
+Original reproduces: invoke xxx, ebx] silently succeeds. EvalOperand stops
+after the register and the register fast path ignores the unmatched token.
+Reject a remaining token other than comma/end when classifying a direct
+register. Emit the normal syntax diagnostic and count the argument as
+present, avoiding a spurious too-few-arguments diagnostic. Assembly errors
+prevent output; malformed input is not emitted as a successful call.
+
+Original upstream source unchanged; error at line 15, Syntax error: ].
+UASM error number A2210 versus upstream A2209. Added first/last argument
+negative cases in 32-bit C and Win64 fastcall, plus valid direct-register
+and bracketed-memory calls in both. Valid BIN bytes and COFF section bytes
+match the previous build (COFF source-file symbol and timestamp differ by
+invocation path/time). Existing EXP baselines unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites: 1006 passed, 0 failed, 0 incomplete on each platform.

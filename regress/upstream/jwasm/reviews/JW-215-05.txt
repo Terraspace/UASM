@@ -1,0 +1,21 @@
+JW-215-05 / LOADDS.ASM: omitted default prologue for LOADDS
+
+Confirmed: default-prologue early exit did not test info->loadds. Include
+loadds==FALSE in that shortcut, matching upstream's narrow correction.
+This concerns built-in LOADDS, not a wholesale change to custom macros.
+Original source copied unchanged. Added plain/parameter/local procedures.
+
+Independently checked load-image bytes: LOADDS pushes DS, loads DGROUP via
+AX, writes DS and restores DS before RETF. Parameter/local controls also
+save/restore BP, and Pascal parameter case emits RETF 2. Plain no-frame
+procedure remains MOV AX,1111h / RETF. Two MZ relocation entries per case
+point exactly at the DS setup immediates.
+
+Upstream original EXP differs only in two DGROUP immediates (1 vs UASM 2).
+UASM code is 27 bytes, paragraph-aligned stack/DGROUP starts at 32, so 2 is
+correct for current layout and agrees with MZ initial SS. Control code is
+46 bytes and uses paragraph 3. Expected images verified against header,
+relocation table and independently specified code, not blindly copied.
+Existing EXP baselines unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites: 1012 passed, 0 failed, 0 incomplete on each platform.

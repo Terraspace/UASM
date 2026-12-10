@@ -67,11 +67,8 @@ int main(int argc, char **argv)
 	int     rc = 0;
 
 #if WILDCARDS
-	/* v2.11: _findfirst/next/close() handle, should be of type intptr_t.
-	* since this type isn't necessarily defined, type long is used as substitute.
-	*/
-
-	size_t    fh;
+    /* CRT search handles are signed and pointer-sized, including on Win64. */
+    intptr_t fh;
 	const char *pfn;
 	int     dirsize;
 	struct  _finddata_t finfo;

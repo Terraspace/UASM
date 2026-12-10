@@ -1,0 +1,16 @@
+JW-215-07 / EXPANS43.ASM: lost whitespace after macro functions
+
+Original reproduced A2151 (Missing operator in expression) at line 17.
+ExpandTMacro appended tokenarray[i].tokpos, the start of the next token,
+losing whitespace after the closing parenthesis and joining identifiers.
+Use tokenarray[i-1].tokpos+1 for the suffix in both the JW-215-06 bounds
+check and concatenation, matching upstream. No token-boundary reconstruction
+or operator-specific workaround needed.
+
+Original source unchanged; result matches upstream B8 03 00 00 00 exactly.
+Additional fixture covers spaces, multiple spaces, tabs, OR/AND/XOR/SHL,
+no-space '+' syntax, parentheses and nested macro-function calls. Expected
+immediates independently calculated as 3,3,6,9,5,6,6 (MASM precedence makes
+1+1 SHL 3 equal 9). Existing expansion-limit tests remain active.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites: 1020 passed, 0 failed, 0 incomplete on each platform. No existing EXP baselines changed.

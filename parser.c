@@ -586,7 +586,7 @@ static void seg_override( struct code_info *CodeInfo, int seg_reg, const struct 
 
     if( CodeInfo->token == T_LEA ) {
         CodeInfo->prefix.RegOverride = EMPTY; /* skip segment override */
-        SetFixupFrame( sym, FALSE );
+        SetFixupFrame( SegOverride ? SegOverride : sym, FALSE );
         return;
     }
 
@@ -615,13 +615,13 @@ static void seg_override( struct code_info *CodeInfo, int seg_reg, const struct 
                 CodeInfo->prefix.adrsiz = ADDRSIZE( CodeInfo->Ofssize, GetSymOfssize( assume ) );
                 //DebugMsg1(("seg_override: CI->prefix.adrsiz=%u\n", CodeInfo->prefix.adrsiz ));
             } else {
-                /* v2.01: if -Zm, then use current CS offset size.
-                 * This isn't how Masm v6 does it, but it matches Masm v5.
-                 */
+                /* Both compatibility modes use the current CS offset size,
+                 * not the module default (which can differ in mixed-mode code). */
                 if ( ModuleInfo.m510 )
                     CodeInfo->prefix.adrsiz = ADDRSIZE( CodeInfo->Ofssize, ModuleInfo.Ofssize );
                 else
-                    CodeInfo->prefix.adrsiz = ADDRSIZE( CodeInfo->Ofssize, ModuleInfo.defOfssize );
+                    /* An unmapped segment register uses the current code segment. */
+                    CodeInfo->prefix.adrsiz = ADDRSIZE( CodeInfo->Ofssize, ModuleInfo.Ofssize );
             }
         }
     } else {
@@ -1135,6 +1135,9 @@ ret_code idata_fixup( struct code_info *CodeInfo, unsigned CurrOpnd, struct expr
 
     if ( opndx->Ofssize != USE_EMPTY ) {
         Ofssize = opndx->Ofssize;
+    } else if (opndx->sym == NULL) {
+        segm_override(opndx, NULL);
+        Ofssize = SegOverride ? GetSymOfssize(SegOverride) : CodeInfo->Ofssize;
     } else if( ( opndx->sym->state == SYM_SEG )
         || ( opndx->sym->state == SYM_GRP )
         || ( opndx->instr == T_SEG ) ) {
@@ -2018,7 +2021,7 @@ static ret_code process_address( struct code_info *CodeInfo, unsigned CurrOpnd, 
 	else if( opndx->instr != EMPTY ) 
 	{
         /* instr is OFFSET | LROFFSET | SEG | LOW | LOWWORD, ... */
-        if( opndx->sym == NULL ) 
+        if( opndx->sym == NULL && (opndx->override == NULL || opndx->override->token == T_REG) )
 		{ 
 			/* better to check opndx->type? */
             return( idata_nofixup( CodeInfo, CurrOpnd, opndx ) );
