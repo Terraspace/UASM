@@ -1,0 +1,22 @@
+JW-220-03 / JW-220-04: PUSHWD.ASM issues reproduced and fixed together
+
+Original PUSHWD produced eight A2049 errors for unsized PUSHW memory
+operands. Isolated PUSHD forms assembled but lacked the required 66h
+operand-size prefix for USE16 memory operands.
+
+memory_operand now infers MT_WORD for PUSHW and MT_DWORD for PUSHD when
+memory size is unspecified, using Set_Memtype to select the appropriate
+prefix. H/instruct.h also lacked PUSHW's M16 encoding; added FF /6 for
+that form. No CodeGenV2 changes. Existing explicit sizes, register and
+immediate processing remain on their existing paths.
+
+Added original combined test and a control replacing the memory forms
+with PUSH WORD PTR / PUSH DWORD PTR. Both exactly match all 85 bytes of
+the pinned upstream PUSHWD.EXP. Coverage includes USE16/USE32, BX/EBX,
+zero/nonzero displacements, and immediate-zero controls. Existing EXP
+files unchanged.
+
+Rebuilt Windows MSVC and Linux GCC, including all affected header users.
+Go runner tests passed on both. Full suites: 1154 passed, 0 failed,
+0 incomplete on Windows and Linux. Linux debug -nfp matched both fixtures
+byte-for-byte. This completes items 03 and 04; four 2.20 items remain.

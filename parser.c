@@ -1764,6 +1764,12 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
             if ( opndx->mem_type == MT_TYPE )
                 return( EmitError( INVALID_INSTRUCTION_OPERANDS ) );
             break;
+        case T_PUSHW:
+            Set_Memtype( CodeInfo, MT_WORD );
+            break;
+        case T_PUSHD:
+            Set_Memtype( CodeInfo, MT_DWORD );
+            break;
         }
     }
     base = ( opndx->base_reg ? opndx->base_reg->tokval : EMPTY );

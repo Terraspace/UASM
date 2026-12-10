@@ -1,0 +1,2 @@
+../src/plain_bin/jw220_06_errors.asm(6) : Error A2173: Initializer magnitude too large: field
+../src/plain_bin/jw220_06_errors.asm(7) : Error A2065: Constant expected

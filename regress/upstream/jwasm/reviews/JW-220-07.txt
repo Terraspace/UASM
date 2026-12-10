@@ -1,0 +1,22 @@
+JW-220-07 / RECORD7.ASM: reproduced and fixed
+
+Record initializers emit bytes directly in InitStructuredVar, bypassing
+data_item's ordinary BSS/AT warning. Added the existing level-2 warning
+at that record emission point, on pass two and only if is_record_set.
+Unlike upstream's broader refactor, UASM retains its current record
+emission structure and 128-bit handling. No data/layout changes.
+
+Original RECORD7 now warns at lines 14 and 16, matching upstream's
+semantics (UASM A4185, upstream A4184). R2 <> without defaults is silent.
+Three fixtures cover original defaults/explicit/uninitialized records,
+AT segments, and COFF BSS including explicit/default zero values. Data
+section controls remain silent. Binary output matches the pre-fix build;
+COFF matches after timestamp normalization. COFF BSS has size 8 and no
+file payload, with 3412 in the initialized data section.
+
+Windows MSVC and Linux GCC rebuilt; Go runner tests passed on both.
+Full suites: 1162 passed, 0 failed, 0 incomplete on both hosts.
+Linux debug -nfp verified warnings and BIN bytes/COFF section contents.
+-W1 suppresses the warning; -W2 emits it; -WX promotes it to A2185 errors.
+Existing EXP files unchanged. One 2.20 item remains (empty record
+initializers and wide values), deliberately left for its own review.

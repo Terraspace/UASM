@@ -1,0 +1,2 @@
+../src/plain_bin/jw220_07_at.asm(5) : Warning A4185: Instructions and initialized data not supported in AT segments
+../src/plain_bin/jw220_07_at.asm(6) : Warning A4185: Instructions and initialized data not supported in AT segments

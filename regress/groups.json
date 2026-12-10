@@ -349,5 +349,10 @@
     "-DTEXT='hello world'",
     "-DFLAG",
     "-DZERO=0"
+  ],
+  "sg_no_listing": [
+    "-q",
+    "-bin",
+    "-Sg"
   ]
 }

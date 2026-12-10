@@ -587,49 +587,49 @@ Review: already working; three active regression cases. See [evidence](reviews/J
 
 ### JW-220-01
 
-- [ ] warning level 3 about prologue not triggered at PROC start may have caused a crash; see prolog4.asm.
+- [x] warning level 3 about prologue not triggered at PROC start may have caused a crash; see prolog4.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L71).
 - [div/PROLOG4.ASM](snapshot/div/PROLOG4.ASM) Â· [EXP](snapshot/div/PROLOG4.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-220-02
 
-- [ ] .model directive: os qualifier (OS_DOS,OS_OS2) never worked; see startup5.asm.
+- [x] .model directive: os qualifier (OS_DOS,OS_OS2) never worked; see startup5.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L73).
 - [mz/STARTUP5.ASM](snapshot/mz/STARTUP5.ASM) Â· [EXP](snapshot/mz/STARTUP5.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-220-03
 
-- [ ] pushd: no opsize prefix generated in 16-bit code; see pushwd.asm.
+- [x] pushd: no opsize prefix generated in 16-bit code; see pushwd.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L75).
 - [bin/PUSHWD.ASM](snapshot/bin/PUSHWD.ASM) Â· [EXP](snapshot/bin/PUSHWD.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-220-04
 
-- [ ] pushw: memory operands were rejected; see pushwd.asm.
+- [x] pushw: memory operands were rejected; see pushwd.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L76).
 - [bin/PUSHWD.ASM](snapshot/bin/PUSHWD.ASM) Â· [EXP](snapshot/bin/PUSHWD.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-220-05
 
-- [ ] regression in v2.19: option -Sg without option -Fl caused a GPF.
+- [x] regression in v2.19: option -Sg without option -Fl caused a GPF.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L77).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-220-06
 
-- [ ] string literals used as record field initializers gave error 'constant expected'; see record6.asm.
+- [x] string literals used as record field initializers gave error 'constant expected'; see record6.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L78).
 - [bin/RECORD6.ASM](snapshot/bin/RECORD6.ASM) Â· [EXP](snapshot/bin/RECORD6.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-220-07
 
-- [ ] no warning was emitted if initialized record data items in BSS segments were detected; see record7.asm.
+- [x] no warning was emitted if initialized record data items in BSS segments were detected; see record7.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L80).
 - [error/RECORD7.ASM](snapshot/error/RECORD7.ASM) Â· [EXP](snapshot/error/RECORD7.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-220-08
 
-- [ ] empty record initializer literal may have triggered error "constant value too large" since code wasn't adjusted to 64-bit records yet.
+- [x] empty record initializer literal may have triggered error "constant value too large" since code wasn't adjusted to 64-bit records yet.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L82).
 - No test named upstream: locate or create a reproducer before deciding.
 

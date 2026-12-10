@@ -1,0 +1,24 @@
+JW-220-08: reproduced as silent corruption; fixed
+
+InitStructuredVar reset only opndx.value (low 32 bits) for an omitted
+field without a default, but packed fields using opndx.llvalue. Upper
+bits from the preceding evaluated field survived. UASM did not emit the
+upstream-reported magnitude error in the tested cases: it silently
+produced different bytes for an omitted field versus explicit zero.
+
+For a 40/24-bit record, <100000001h,> produced 0100000101000000h rather
+than the correct 0100000001000000h. For a 64/64-bit record with upper
+1122334455667788h, the omitted lower field became 1122334400000000h
+instead of zero. This also affects UASM's 128-bit record extension.
+
+Changed only the reset to opndx.llvalue = 0, matching upstream's intent.
+Added two fixtures, each with six records: trailing omission and explicit
+zero; wholly empty record; leading omission with low value 7; wide default
+with omitted and explicitly zero low fields. Expected bytes were computed
+independently from integer shifts and little-endian conversion. No
+existing EXP files changed; no range-check or record-layout changes.
+
+Windows MSVC and Linux GCC rebuilt. Go runner tests passed on both.
+Full suites: 1164 passed, 0 failed, 0 incomplete on both hosts.
+Linux debug -nfp verified identical bytes for both fixtures.
+All eight 2.20 items are now reviewed. No commit performed.

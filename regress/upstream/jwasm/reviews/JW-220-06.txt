@@ -1,0 +1,22 @@
+JW-220-06 / RECORD6.ASM: reproduced and fixed
+
+Original RECORD6 generated eight A2065 diagnostics, including quoted
+field defaults. EvalOperand already evaluates quoted characters as
+EXPR_CONST, but InitStructuredVar rejected any non-NULL quoted_string.
+Removed only that extra rejection, matching upstream. The record path
+continues to require EXPR_CONST and to apply its existing width checks.
+This uses packed character constants; no stored string/address semantics
+or OPTION LITERALS changes are involved.
+
+Three fixtures: original defaults/omitted/explicit fields; single- and
+double-quoted multi-character constants, equivalent numeric constants,
+and arithmetic/OR expressions; negative controls for an oversized string
+and a relocatable variable. Original bytes 4241426162416261 match upstream
+exactly. Packed control bytes are 44434241646362614443424162004200.
+Oversized 8-bit field remains A2173; nonconstant remains A2065.
+Existing EXP files unchanged. Other record bugs remain separate items.
+
+Rebuilt Windows MSVC and Linux GCC; Go runner tests passed on both.
+Full suites: 1159 passed, 0 failed, 0 incomplete on both hosts.
+Linux debug -nfp verified all three fixtures, exact valid bytes and
+expected error counts/types.

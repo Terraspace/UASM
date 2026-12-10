@@ -58,7 +58,7 @@ struct typeinfo {
 };
 
 static const char * const ModelAttr[] = {
-    "NEARSTACK", "FARSTACK", "OS_OS2", "OS_DOS" };
+    "NEARSTACK", "FARSTACK", "OS_DOS", "OS_OS2" };
 
 static const struct typeinfo ModelAttrValue[] = {
     { STACK_NEAR,     INIT_STACK      },

@@ -1,0 +1,26 @@
+JW-220-01 / PROLOG4.ASM: not reproduced; already covered by UASM behaviour
+
+Upstream JWasm delayed prologue generation past a data directive at the
+start of a procedure. Its level-3 warning about that situation could
+crash with listing enabled. The upstream v2.20 fix moved the warning
+to pass two after generating the prologue.
+
+UASM does not have PROLOGUEWARNING / PROLOGUE_NOT_AT_PROC_START, and
+its parser triggers the prologue before the initial data directive.
+PROLOG4 with -q -bin -W3 -Fl succeeds without diagnostics. The emitted
+bytes are 55 8B EC 83 C4 FE 66 C6 46 FF 01 C9 C3: a six-byte BP/local
+prologue, then the source DB 66h at offset 6, followed by the local store
+and epilogue. The matching 32-bit control emits
+55 8B EC 83 C4 FC 90 C6 45 FF 01 C9 C3, likewise placing DB after the
+prologue. No upstream warning fix or new warning is needed.
+
+Added both cases to plain_bin with independently checked bytes.
+validation/check_prologue_data_listing.py explicitly runs -W3 -Fl,
+checks successful completion within 10 seconds, no diagnostics, exact
+bytes, the data line at offset 6, and the listing completion summary.
+It avoids treating platform-sensitive full listing whitespace as a
+semantic regression. Passed on Windows and Linux, including Linux
+debug -nfp. Existing EXP files and assembler sources unchanged.
+
+Rebuilt Windows MSVC and Linux GCC release executables. Go runner tests
+passed on both. Full suites: 1149 passed, 0 failed, 0 incomplete on both.

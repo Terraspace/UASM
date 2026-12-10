@@ -1,0 +1,3 @@
+../src/coff/jw220_07_bss.asm(7) : Warning A4185: Instructions and initialized data not supported in BSS segments
+../src/coff/jw220_07_bss.asm(8) : Warning A4185: Instructions and initialized data not supported in BSS segments
+../src/coff/jw220_07_bss.asm(9) : Warning A4185: Instructions and initialized data not supported in BSS segments

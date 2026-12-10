@@ -1,0 +1,24 @@
+JW-220-02 / STARTUP5.ASM: reproduced and fixed
+
+ModelAttr listed OS_OS2 then OS_DOS, but ModelAttrValue mapped those
+positions to OPSYS_DOS then OPSYS_OS2. Explicit qualifiers selected the
+opposite operating system. Original STARTUP5 incorrectly expanded .EXIT
+to a DOSEXIT call and failed with undefined DOSEXIT at line 11.
+
+Swapped the two names to match their values, as upstream did. Default
+DOS selection and all startup/exit code generators are unchanged.
+Added original explicit-DOS test, default-DOS control, and explicit-OS2
+encoding test with a local far DOSEXIT stub (not a runnable OS/2 program).
+
+Explicit DOS output is identical to default DOS from both the old and
+new assembler. Compared with upstream STARTUP5.EXP, only byte 49 differs:
+MOV AX,DGROUP uses paragraph 2 rather than 1, consistent with existing
+UASM layout corrections: 21 bytes of code, data/stack at paragraph 2,
+SS=2 and a relocation at code offset 1. This difference predates this fix.
+OS2 code is B80700 6A01 50 0E E80000 CB: return code 7, action 1,
+argument push, optimized same-segment far call and far return stub.
+Existing EXP files unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go runner tests passed on both.
+Full suites: 1152 passed, 0 failed, 0 incomplete on both hosts.
+Linux debug -nfp also produced identical bytes for all three fixtures.

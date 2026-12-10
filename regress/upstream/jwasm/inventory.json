@@ -3050,8 +3050,16 @@
     ],
     "missing_references": [],
     "id": "JW-220-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L71"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L71",
+    "review": {
+      "outcome": "Does not reproduce: UASM generates the prologue before initial data directives and lacks the affected delayed-prologue warning path. Added binary and -W3/-Fl listing coverage.",
+      "active_tests": [
+        "plain_bin/jw220_01_prolog4.asm",
+        "plain_bin/jw220_01_32.asm"
+      ],
+      "evidence": "reviews/JW-220-01.txt"
+    }
   },
   {
     "version": "2.20",
@@ -3080,8 +3088,17 @@
     ],
     "missing_references": [],
     "id": "JW-220-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L73"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L73",
+    "review": {
+      "outcome": "Correct reversed OS_DOS/OS_OS2 names in ModelAttr so they match the corresponding operating-system values.",
+      "active_tests": [
+        "mz/jw220_02_startup5.asm",
+        "mz/jw220_02_default.asm",
+        "mz/jw220_02_os2.asm"
+      ],
+      "evidence": "reviews/JW-220-02.txt"
+    }
   },
   {
     "version": "2.20",
@@ -3110,8 +3127,16 @@
     ],
     "missing_references": [],
     "id": "JW-220-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L75"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L75",
+    "review": {
+      "outcome": "Infer DWORD memory size for PUSHD to preserve operand-size prefixes.",
+      "active_tests": [
+        "plain_bin/jw220_03_pushwd.asm",
+        "plain_bin/jw220_03_explicit.asm"
+      ],
+      "evidence": "reviews/JW-220-03.txt"
+    }
   },
   {
     "version": "2.20",
@@ -3140,8 +3165,16 @@
     ],
     "missing_references": [],
     "id": "JW-220-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L76"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L76",
+    "review": {
+      "outcome": "Infer WORD memory size for PUSHW and add the missing M16 instruction-table entry.",
+      "active_tests": [
+        "plain_bin/jw220_03_pushwd.asm",
+        "plain_bin/jw220_03_explicit.asm"
+      ],
+      "evidence": "reviews/JW-220-04.txt"
+    }
   },
   {
     "version": "2.20",
@@ -3151,8 +3184,16 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-220-05",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L77"
+    "review_status": "not_applicable",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L77",
+    "review": {
+      "outcome": "JWasm-specific ListNextGenCode null saved-listing regression; UASM lacks that path and safely handles -Sg without -Fl. Added active no-listing and listing-toggle coverage.",
+      "active_tests": [
+        "sg_no_listing/jw220_05_prologue.asm",
+        "sg_no_listing/jw220_05_generated.asm"
+      ],
+      "evidence": "reviews/JW-220-05.txt"
+    }
   },
   {
     "version": "2.20",
@@ -3181,8 +3222,17 @@
     ],
     "missing_references": [],
     "id": "JW-220-06",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L78"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L78",
+    "review": {
+      "outcome": "Accept quoted character constants in record initialisers while retaining constant-kind and field-size checks.",
+      "active_tests": [
+        "plain_bin/jw220_06_record6.asm",
+        "plain_bin/jw220_06_packed.asm",
+        "plain_bin/jw220_06_errors.asm"
+      ],
+      "evidence": "reviews/JW-220-06.txt"
+    }
   },
   {
     "version": "2.20",
@@ -3203,8 +3253,17 @@
     ],
     "missing_references": [],
     "id": "JW-220-07",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L80"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L80",
+    "review": {
+      "outcome": "Emit the existing level-2 initialized-data warning when record defaults or explicit initializers are emitted in BSS/AT segments.",
+      "active_tests": [
+        "plain_bin/jw220_07_record7.asm",
+        "plain_bin/jw220_07_at.asm",
+        "coff/jw220_07_bss.asm"
+      ],
+      "evidence": "reviews/JW-220-07.txt"
+    }
   },
   {
     "version": "2.20",
@@ -3214,8 +3273,16 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-220-08",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L82"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L82",
+    "review": {
+      "outcome": "Clear all 64 bits of omitted record fields, preventing stale upper bits from corrupting 64/128-bit record output.",
+      "active_tests": [
+        "plain_bin/jw220_08_empty64.asm",
+        "plain_bin/jw220_08_empty128.asm"
+      ],
+      "evidence": "reviews/JW-220-08.txt"
+    }
   },
   {
     "version": "2.21",

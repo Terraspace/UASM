@@ -1,0 +1,24 @@
+JW-220-05: JWasm-specific regression; not reproduced in UASM
+
+Pinned upstream fastpass.c ListNextGenCode has a v2.20 guard returning
+when ListStoreCurr is NULL, explicitly described as fixing -Sg without
+-Fl. Upstream proc.c calls it for generated code under FASTPASS. UASM
+does not contain that routine or saved-listing path. Its LstWrite returns
+when CurrFile[LST] is NULL; LstPrintf/LstNL also guard their file access.
+-Sg sets list_generated_code without requesting a listing file.
+
+Added sg_no_listing group (-q -bin -Sg) and two fixtures exercising
+prologue/epilogue generation, initial DB, local variables, HLL conditions
+and INVOKE. Code bytes checked against runs without -Sg. The generated
+call fixture's JZ skips the 11-byte push/call/cleanup and its relative
+call targets the helper at offset zero.
+
+validation/check_sg_listing.py tests plain, -Sg, -Fl and -Sg -Fl for
+both fixtures, with 10-second process timeouts, exact byte comparisons,
+empty diagnostics, listing existence checks and completion summaries.
+Explicit output paths avoid Windows/Linux default-output differences.
+All eight combinations pass on Windows/Linux and Linux debug -nfp.
+
+No assembler changes required. Rebuilt Windows MSVC and Linux GCC;
+Go runner tests pass on both. Full suites: 1156 passed, 0 failed,
+0 incomplete on both hosts. Existing EXP files unchanged.

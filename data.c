@@ -313,7 +313,7 @@ static ret_code InitStructuredVar( int index, struct asm_tok tokenarray[], const
                     EvalOperand( &j, tokenarray, max_item, &opndx, 0 );
                     is_record_set = TRUE;
                 } else {
-                    opndx.value = 0;
+                    opndx.llvalue = 0; /* clear upper bits from the preceding field */
                     opndx.kind = EXPR_CONST;
                     opndx.quoted_string = NULL;
                 }
@@ -321,7 +321,8 @@ static ret_code InitStructuredVar( int index, struct asm_tok tokenarray[], const
                 EvalOperand( &i, tokenarray, Token_Count, &opndx, 0 );
                 is_record_set = TRUE;
             }
-            if ( opndx.kind != EXPR_CONST || opndx.quoted_string != NULL )
+            /* Quoted character constants are valid record field values. */
+            if ( opndx.kind != EXPR_CONST )
                 EmitError( CONSTANT_EXPECTED );
 
             /* fixme: max bits in 64-bit is 64 - see MAXRECBITS! */
@@ -441,6 +442,12 @@ static ret_code InitStructuredVar( int index, struct asm_tok tokenarray[], const
         default: no_of_bytes = 4;
         }
         if (is_record_set){
+          /* Records bypass data_item's ordinary initialized-data warning. */
+          if ( Parse_Pass == PASS_2 &&
+               ( CurrSeg->e.seginfo->segtype == SEGTYPE_BSS ||
+                 CurrSeg->e.seginfo->segtype == SEGTYPE_ABS ) )
+              EmitWarn( 2, INITIALIZED_DATA_NOT_SUPPORTED_IN_SEGMENT,
+                        CurrSeg->e.seginfo->segtype == SEGTYPE_BSS ? "BSS" : "AT" );
           if (symtype->sym.mem_type == MT_OWORD){
             /* output 128 bit data for RECORD */
             OutputDataBytes((uint_8 *)&dst128Lo, no_of_bytes / 2);
