@@ -3320,6 +3320,102 @@ static ret_code check_operand_2( struct code_info *CodeInfo, enum operand_type o
     return( ERROR );
 }
 
+#if AVXSUPP
+/* Shift or rotate a memory operand by an immediate (AVX-512 only):
+ * EVEX.NDD.66.0F opcode /digit ib, for example  vpslld zmm1, [rax], 5.
+ * The destination register is in vexregop (it is encoded in EVEX.vvvv),
+ * operand 1 is the memory operand and operand 2 the immediate.
+ */
+static const struct shift_mem {
+    enum instr_token token;
+    uint_8           opcode;
+    uint_8           digit;     /* ModRM.reg selects the operation */
+    uint_8           w;         /* EVEX.W */
+    uint_8           element;   /* size of a broadcast element, 0 = no broadcast */
+} shift_mem_table[] = {
+    { T_VPSLLW,  0x71, 6, 0, 0 }, { T_VPSRLW,  0x71, 2, 0, 0 }, { T_VPSRAW,  0x71, 4, 0, 0 },
+    { T_VPSLLD,  0x72, 6, 0, 4 }, { T_VPSRLD,  0x72, 2, 0, 4 }, { T_VPSRAD,  0x72, 4, 0, 4 },
+    { T_VPSLLQ,  0x73, 6, 1, 8 }, { T_VPSRLQ,  0x73, 2, 1, 8 }, { T_VPSRAQ,  0x72, 4, 1, 8 },
+    { T_VPSLLDQ, 0x73, 7, 0, 0 }, { T_VPSRLDQ, 0x73, 3, 0, 0 },
+    { T_VPROLD,  0x72, 1, 0, 4 }, { T_VPROLQ,  0x72, 1, 1, 8 },
+    { T_VPRORD,  0x72, 0, 0, 4 }, { T_VPRORQ,  0x72, 0, 1, 8 }
+};
+
+static const struct shift_mem *find_shift_mem( const struct code_info *CodeInfo )
+{
+    int i;
+
+    if ( CodeInfo->vexregop && ( CodeInfo->opnd[OPND1].type & OP_M_ANY ) && ( CodeInfo->opnd[OPND2].type & OP_I ) )
+        for ( i = 0; i < sizeof( shift_mem_table ) / sizeof( shift_mem_table[0] ); i++ )
+            if ( shift_mem_table[i].token == CodeInfo->token )
+                return( &shift_mem_table[i] );
+    return( NULL );
+}
+
+static ret_code output_shift_mem( struct code_info *CodeInfo, const struct shift_mem *op )
+{
+    unsigned dest = CodeInfo->vexregop - 1;
+    int_32   disp = CodeInfo->opnd[OPND1].data32l;
+    int_32   imm = CodeInfo->opnd[OPND2].data32l;
+    int      length = ( CodeInfo->r1type == OP_ZMM ) ? 2 : ( CodeInfo->r1type == OP_YMM ) ? 1 : 0;
+    int      n;
+    uint_8   modrm;
+    uint_8   p0;
+
+    if ( !evex || ( broadflags && !op->element ) || imm < -128 || imm > 255 ||
+        ( !broadflags && CodeInfo->mem_type != MT_EMPTY &&
+          SizeFromMemtype( CodeInfo->mem_type, CodeInfo->Ofssize, NULL ) != ( 16 << length ) ) ) {
+        EmitError( INVALID_INSTRUCTION_OPERANDS );
+        return( ERROR );
+    }
+    if ( CodeInfo->indextype == OP_XMM || CodeInfo->indextype == OP_YMM || CodeInfo->indextype == OP_ZMM ) {
+        EmitErr( AVX_INDEX_REGISTERS_NOT_ALLOWED_HERE );
+        return( ERROR );
+    }
+
+    /* an 8-bit displacement is multiplied by n; it exists only with a base
+     * register (mod != 00) and can't hold a relocated value */
+    n = broadflags ? op->element : ( 16 << length );
+    modrm = ( CodeInfo->rm_byte & ( BIT_67 | BIT_012 ) ) | ( op->digit << 3 );
+    if ( ( modrm & BIT_67 ) != MOD_00 && disp && !CodeInfo->opnd[OPND1].InsFixup ) {
+        modrm &= NOT_BIT_67;
+        if ( !( disp % n ) && disp / n >= -128 && disp / n <= 127 ) {
+            modrm |= MOD_01;
+            CodeInfo->opnd[OPND1].data32l = disp / n;
+        } else
+            modrm |= MOD_10;
+    }
+    CodeInfo->rm_byte = modrm;
+
+    if ( Options.line_numbers )
+        AddLinnumDataRef( get_curr_srcfile(), GetLineNumber() );
+    if ( CodeInfo->prefix.adrsiz && CodeInfo->basereg != 0x10 )
+        OutputCodeByte( ADRSIZ );
+    if ( CodeInfo->prefix.RegOverride != (enum assume_segreg)EMPTY )
+        OutputCodeByte( sr_prefix[CodeInfo->prefix.RegOverride] );
+
+    p0 = 0xF1;                                      /* R X B R' (inverted), map 0F */
+    if ( CodeInfo->prefix.rex & REX_X ) p0 &= ~0x40;
+    if ( CodeInfo->prefix.rex & REX_B ) p0 &= ~0x20;
+    OutputCodeByte( 0x62 );
+    OutputCodeByte( p0 );
+    OutputCodeByte( ( op->w << 7 ) | ( ( ~dest & 15 ) << 3 ) | 0x05 );          /* W vvvv 1 pp=66 */
+    OutputCodeByte( ( decoflags & 0x87 ) | ( length << 5 ) | ( broadflags ? 0x10 : 0 ) |
+                    ( dest < 16 ? 0x08 : 0 ) );                                 /* z L'L b V' aaa */
+    OutputCodeByte( op->opcode );
+    OutputCodeByte( modrm );
+    if ( ( modrm & BIT_012 ) == RM_SIB && !( CodeInfo->Ofssize == USE16 && !CodeInfo->prefix.adrsiz ) )
+        OutputCodeByte( CodeInfo->isptr ? 0x25 : CodeInfo->sib );
+
+    output_data( CodeInfo, CodeInfo->opnd[OPND1].type, OPND1 );
+    output_data( CodeInfo, OP_I8, OPND2 );
+    if ( CodeInfo->Ofssize == USE64 && CodeInfo->opnd[OPND1].InsFixup &&
+        CodeInfo->opnd[OPND1].InsFixup->type == FIX_RELOFF32 )
+        CodeInfo->opnd[OPND1].InsFixup->addbytes = GetCurrOffset() - CodeInfo->opnd[OPND1].InsFixup->locofs;
+    return( NOT_ERROR );
+}
+#endif
+
 ret_code codegen( struct code_info *CodeInfo, uint_32 oldofs )
 /*************************************************************
  * - codegen() will look up the assembler opcode table and try to find
@@ -3336,6 +3432,18 @@ ret_code codegen( struct code_info *CodeInfo, uint_32 oldofs )
         EmitError( INSTRUCTION_OR_REGISTER_NOT_ACCEPTED_IN_CURRENT_CPU_MODE );
         return( ERROR );
     }
+#if AVXSUPP
+    {
+        const struct shift_mem *op = find_shift_mem( CodeInfo );
+        if ( op ) {
+            if ( output_shift_mem( CodeInfo, op ) == ERROR )
+                return( ERROR );
+            if ( CurrFile[LST] )
+                LstWrite( LSTTYPE_CODE, oldofs, NULL );
+            return( NOT_ERROR );
+        }
+    }
+#endif
     opnd1 = CodeInfo->opnd[OPND1].type;
     /* if first operand is immediate data, set compatible flags */
     if( opnd1 & OP_I ) {

@@ -2570,6 +2570,11 @@ static ret_code check_size( struct code_info *CodeInfo, const struct expr opndx[
     int         op2_size;
     //int         op_size = 0;
     DebugMsg1(("check_size enter, optype1=%" I32_SPEC "X, optype2=%" I32_SPEC "X\n", op1, op2 ));
+    /* vpslld zmm1,[mem],imm8: the immediate says nothing about the size of the
+     * memory operand; output_shift_mem() checks the operands */
+    if (CodeInfo->token >= VEX_START && (vex_flags[CodeInfo->token - VEX_START] & VX_DST) &&
+        CodeInfo->vexregop && (op1 & OP_M_ANY) && (op2 & OP_I))
+        return(NOT_ERROR);
     if (CodeInfo->token >= T_KADDB && CodeInfo->token <= T_KUNPCKDQ){
       //int op3_size;
       if ((CodeInfo->opnd[OPND1].type != OP_K) && (CodeInfo->opnd[OPND2].type != OP_K) &&
@@ -4067,7 +4072,17 @@ dataInProc:
 							CodeInfo.vexregop = opndx[OPND1].base_reg->bytval + 1;
 							memmove(&opndx[OPND1], &opndx[CurrOpnd], sizeof(opndx[0]) * 3);
 							CodeInfo.rm_byte = 0;
-							if (process_register(&CodeInfo, OPND1, opndx) == ERROR)
+							/* vpslld zmm1,[mem],imm8: the source is a memory operand */
+							if (opndx[OPND1].kind == EXPR_ADDR || opndx[OPND1].indirect)
+							{
+								CodeInfo.prefix.rex = 0;   /* bits left by the destination register */
+								CodeInfo.mem_type = MT_EMPTY;
+								CodeInfo.opnd[OPND1].data32l = 0;
+								CodeInfo.opnd[OPND1].InsFixup = NULL;
+								if (process_address(&CodeInfo, OPND1, &opndx[OPND1]) == ERROR)
+									return(ERROR);
+							}
+							else if (process_register(&CodeInfo, OPND1, opndx) == ERROR)
 								return(ERROR);
 						}
 					}
@@ -4175,7 +4190,11 @@ dataInProc:
 	{
 		memcpy(&CodeInfoV2.opnd[OPND4], &CodeInfoV2.opnd[OPND3], sizeof(struct opnd_item));
 		memcpy(&CodeInfoV2.opnd[OPND3], &CodeInfoV2.opnd[OPND2], sizeof(struct opnd_item));
-		if (process_register(&CodeInfoV2, OPND2, opndxV2) == ERROR)
+		/* the memory source of vpslld zmm1,[mem],imm8 was already processed above */
+		if (CodeInfo.token >= VEX_START && (vex_flags[CodeInfo.token - VEX_START] & VX_DST) &&
+			(CodeInfo.opnd[OPND1].type & OP_M_ANY) && (CodeInfo.opnd[OPND2].type & OP_I))
+			CodeInfoV2.opnd[OPND2] = CodeInfo.opnd[OPND1];
+		else if (process_register(&CodeInfoV2, OPND2, opndxV2) == ERROR)
 			return(ERROR);
 	}
 
