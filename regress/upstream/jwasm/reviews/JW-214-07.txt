@@ -1,0 +1,1 @@
+Skipped at user request: UASM does not ship the DOS real-mode jwasmr.exe build. This is a scope decision, not a claim that all shared error paths were audited.

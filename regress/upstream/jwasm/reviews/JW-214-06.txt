@@ -1,0 +1,20 @@
+JW-214-06 / LST2.ASM: declaration comments repeated on macro body listings
+
+Confirmed in the previous UASM build: the trailing comment on Flash MACRO
+was appended to both NOP lines and ENDM, exactly as reported upstream.
+
+StoreMacro reads raw lines without preprocessing. Clear CurrComment before
+listing those lines, which already retain their own comments. This matches
+the narrow upstream correction; expansion and instruction encoding are not
+changed. No change to the separate generated-macro path is needed here.
+
+Promoted original LST2 source unchanged. Independently checked that the
+header comment appears once and body lines match the upstream listing.
+Additional test covers nested macro declarations, their own body/end
+comments, expansion, and a declaration after executable code (FASTPASS
+save point). Binary independently checked as 90 07 08. Both listing and
+binary artifacts are retained as regression expectations.
+
+Windows MSVC and Linux GCC rebuilt successfully. Go tests pass on both.
+Full suites: 988 passed, 0 failed, 0 incomplete on each platform.
+No existing EXP baselines changed.

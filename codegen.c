@@ -2726,16 +2726,23 @@ static void output_data(struct code_info *CodeInfo, enum operand_type determinan
     } 
     else
 #endif
-    /* skip the memory operand for XLAT/XLATB and string instructions! */
-    if ( CodeInfo->token == T_XLAT || CodeInfo->token == T_XLATB ||
-        CodeInfo->pinstr->allowed_prefix == AP_REP ||
-        CodeInfo->pinstr->allowed_prefix == AP_REPxx ) {
-        /* v2.06: no need anymore to modify the fixup field, it's
-         * used inside OutputBytes() only.
-         */
-        //CodeInfo->InsFixup[index] = NULL;
-
-        ;//return;
+    /* These operands document implicit SI/DI accesses; encode no displacement.
+     * Do not use allowed_prefix here: SIMD entries reuse those flag bits. */
+    if (!((CodeInfo->opnd[OPND1].type | CodeInfo->opnd[OPND2].type) & (OP_XMM | OP_MMX))) {
+        switch (CodeInfo->token) {
+        case T_XLAT: case T_XLATB:
+        case T_MOVS: case T_MOVSB: case T_MOVSW: case T_MOVSD:
+        case T_CMPS: case T_CMPSB: case T_CMPSW: case T_CMPSD:
+        case T_STOS: case T_STOSB: case T_STOSW: case T_STOSD:
+        case T_SCAS: case T_SCASB: case T_SCASW: case T_SCASD:
+        case T_LODS: case T_LODSB: case T_LODSW: case T_LODSD:
+        case T_INS: case T_INSB: case T_INSW: case T_INSD:
+        case T_OUTS: case T_OUTSB: case T_OUTSW: case T_OUTSD:
+#if AMD64_SUPPORT
+        case T_MOVSQ: case T_CMPSQ: case T_STOSQ: case T_SCASQ: case T_LODSQ:
+#endif
+            return;
+        }
     }
 #ifdef DEBUG_OUT
     if ( CodeInfo->opnd[index].InsFixup )

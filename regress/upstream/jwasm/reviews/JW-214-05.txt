@@ -1,0 +1,24 @@
+JW-214-05 / STRING8.ASM: symbolic string operand ASSUME handling
+
+Reproduced: required CS/ES/SS source prefixes were absent. Symbolic CMPS
+and SCAS also emitted displacement bytes although their memory operands
+only document implicit SI/DI accesses. Original output was 74 bytes;
+correct output is 62 bytes and matches the pinned upstream EXP exactly.
+
+StringSourceAssume reuses check_assume with the source operand and DS as
+default, separately from destination prefix state. Implicit destinations
+with a known ES assumption must belong to its segment or group. Explicit
+source overrides retain existing behavior. String operands do not emit
+displacement bytes; the codegen check uses string tokens, not prefix flags
+(which SIMD table entries reuse), and excludes SIMD loads AND stores.
+
+Coverage: unchanged original STRING8, USE32 with ES group mapping and
+word-size prefixes, five inaccessible destination diagnostics, and USE64
+MOVSD load/store plus CMPSD control. Expected string bytes independently
+constructed from opcodes and segment/operand-size prefixes. SIMD bytes
+independently checked for RIP displacement and match the previous build.
+Existing SSE4/SSSE3 and ABI suites also protect SIMD memory encodings.
+
+Windows MSVC and Linux GCC rebuilt; Go tests pass on both platforms.
+Full regression suites: 986 passed, 0 failed, 0 incomplete on each.
+No existing EXP baselines changed.

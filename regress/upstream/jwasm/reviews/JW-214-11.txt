@@ -1,0 +1,19 @@
+JW-214-11 / DATA1.ASM: numeric offsets without target symbols
+
+Original upstream DATA1 matches the existing UASM data test semantically.
+Both lost the values of dw ds:12h and dd _DATA32:12h, writing zero.
+DoFixup now preserves fixup->offset whenever no symbol is attached, extending
+JW-214-10 beyond the predefined FLAT group. Existing non-null symbol handling
+is unchanged. A segment-relative numeric offset is not a file offset: do
+not add the segment's placement just because its file position is nonzero.
+Grouped-segment frame adjustments remain a separate JW-215-01 review.
+
+Original upstream source promoted unchanged. Its complete 250-byte binary
+matches upstream EXP. Existing plain_bin/DATA1.BIN corrected only at offsets
+54h and 68h, from 00 to 12; the complete binary now also matches upstream.
+Additional fixture puts SECOND at file offset 10h and checks WORD/DWORD
+numeric values, zero and 12345678h, plus MOV/CMP memory operands referring
+to that segment. Independently specified expected bytes verify that no file
+base is accidentally added. Prior FLAT fixup cases remain in the full suite.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites: 997 passed, 0 failed, 0 incomplete on each. Linux staging initially retained a stale lowercase DATA1.bin alongside the uploaded uppercase name; replacing the tracked lowercase fixture resolved that staging-only mismatch.

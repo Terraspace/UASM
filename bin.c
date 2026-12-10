@@ -556,7 +556,9 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
             seg = NULL;
             DebugMsg(("DoFixup(%s, %04" I32_SPEC "X, %s): target segment=0, fixup->offset=%" I32_SPEC "Xh, fixup->sym->offset=%" I32_SPEC "Xh\n",
                       curr->sym.name, fixup->locofs, fixup->sym ? fixup->sym->name : "", fixup->offset ? offset : 0 ));
-            value = 0;
+            /* A numeric address has no symbol, but its offset is still valid.
+             * Do not add the segment's file position to a segment-relative value. */
+            value = fixup->sym == NULL ? fixup->offset : 0;
         }
 
         switch ( fixup->type ) {

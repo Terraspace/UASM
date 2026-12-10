@@ -1,0 +1,19 @@
+JW-214-10 / FLATGRP2.ASM: symbol-less FLAT fixups
+
+The crash does not reproduce: codegen already guards null fixup symbols.
+However, the original reproducer writes 0 for both numeric addresses in BIN:
+66 A1 00000000 66 3B05 00000000 C3.
+The source itself documents this second failure. DoFixup set value=0 when
+there was no target segment. Preserve fixup->offset when fixup->sym is NULL and the frame is the
+predefined FLAT group. Ordinary segment frames need base resolution and
+are left for JW-214-11. The broader upstream offset change also changed
+existing DATA1 output at 54h/68h, but did not resolve its segment base;
+this implementation deliberately limits this item to FLAT.
+
+Original ASM retained unchanged; corrected bytes match pinned upstream EXP:
+66 A1 1A040000 66 3B05 1C040000 C3.
+Additional test checks CMP, OR memory/immediate, ADD with address zero and
+MOV with FFFFFFFFh. Expected opcodes, ModRM bytes and little-endian addresses
+independently checked. No existing EXP files changed.
+
+Windows MSVC and Linux GCC rebuilt; Go tests pass. Full suites: 995 passed, 0 failed, 0 incomplete on each platform.

@@ -161,67 +161,71 @@ For each row: reproduce â†’ inspect output and upstream source â†’ est
 
 ### JW-214-01
 
-- [ ] regression in v2.13: if a not yet defined segment was added to a group, it got the current offset size, which caused an error if this wasn't the offset size when the segment was created; see group5.asm.
+- [x] regression in v2.13: if a not yet defined segment was added to a group, it got the current offset size, which caused an error if this wasn't the offset size when the segment was created; see group5.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L336).
 - [bin/GROUP5.ASM](snapshot/bin/GROUP5.ASM) Â· [EXP](snapshot/bin/GROUP5.EXP) Â· **exact_match** Â· no same-name UASM source.
+- Already handled by our GROUP4 approach; two active regressions. Windows/Linux 973 passed. [Review](reviews/JW-214-01.txt).
 
 ### JW-214-02
 
-- [ ] there was still the possibility that segments with different offset  sizes were added to the same group; see group6.asm.
+- [x] there was still the possibility that segments with different offset  sizes were added to the same group; see group6.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L339).
 - [error/GROUP6.ASM](snapshot/error/GROUP6.ASM) Â· [EXP](snapshot/error/GROUP6.EXP) Â· **not_run** Â· no same-name UASM source.
+- Already covered by GROUP4 fix; original, reverse-order and valid control added. Windows/Linux 976 passed. [Review](reviews/JW-214-02.txt).
 
 ### JW-214-03
 
-- [ ] string operation MOVSx with operands: if destination got an override  (ES:), a source without override was rejected; see string4.asm.
+- [x] string operation MOVSx with operands: if destination got an override  (ES:), a source without override was rejected; see string4.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L341).
 - [bin/STRING4.ASM](snapshot/bin/STRING4.ASM) Â· [EXP](snapshot/bin/STRING4.EXP) Â· **assembly_error** Â· no same-name UASM source.
+- Confirmed and fixed; original and 32-/64-bit controls added. Windows/Linux 979 passed. [Review](reviews/JW-214-03.txt).
 
 ### JW-214-04
 
-- [ ] string operation MOVSx with operands: destination with override  != ES wasn't rejected; see string5.asm.
+- [x] string operation MOVSx with operands: destination with override  != ES wasn't rejected; see string5.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L343).
 - [error/STRING5.ASM](snapshot/error/STRING5.ASM) Â· [EXP](snapshot/error/STRING5.EXP) Â· **not_run** Â· no same-name UASM source.
+- Confirmed and fixed; three active regressions. Windows/Linux 982 passed. [Review](reviews/JW-214-04.txt).
 
 ### JW-214-05
 
-- [ ] string operations with symbolic memory operands did ignore assumes, thus no segment prefix was created; see string8.asm.
+- [x] string operations with symbolic memory operands did ignore assumes, thus no segment prefix was created; see string8.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L345).
 - [bin/STRING8.ASM](snapshot/bin/STRING8.ASM) Â· [EXP](snapshot/bin/STRING8.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-214-06
 
-- [ ] comment behind MACRO directive was appended to all lines inside the macro; see lst2.asm.
+- [x] comment behind MACRO directive was appended to all lines inside the macro; see lst2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L347).
 - [listing/LST2.ASM](snapshot/listing/LST2.ASM) Â· [EXP](snapshot/listing/LST2.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-214-07
 
-- [ ] jwasmr.exe: memory corruption may have caused a system crash if pass one ended with an error.
+- [x] jwasmr.exe: memory corruption may have caused a system crash if pass one ended with an error.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L349).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-214-08
 
-- [ ] some errors occured in LP64 systems (linux, unix) because LONG_MAX and LONG_MIN were used inadequately.
+- [x] some errors occured in LP64 systems (linux, unix) because LONG_MAX and LONG_MIN were used inadequately.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L351).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-214-09
 
-- [ ] INVLPG with direct address >= 0x10000 in 16-bit code was rejected, even if preceded by 'assume ds:flat'; see invlpg2.asm.
+- [x] INVLPG with direct address >= 0x10000 in 16-bit code was rejected, even if preceded by 'assume ds:flat'; see invlpg2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L353).
 - [bin/INVLPG2.ASM](snapshot/bin/INVLPG2.ASM) Â· [EXP](snapshot/bin/INVLPG2.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-214-10
 
-- [ ] using direct addresses without symbol ( i.e. flat:[1234h] ) may have  caused a GPF if used in math opcodes ( CMP, OR, ...); see flatgrp2.asm.
+- [x] using direct addresses without symbol ( i.e. flat:[1234h] ) may have  caused a GPF if used in math opcodes ( CMP, OR, ...); see flatgrp2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L355).
 - [bin/FLATGRP2.ASM](snapshot/bin/FLATGRP2.ASM) Â· [EXP](snapshot/bin/FLATGRP2.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-214-11
 
-- [ ] option -bin: using direct addressing without symbol ( _DATA:1234h ) didn't store the offset in the binary; see data1.asm.
+- [x] option -bin: using direct addressing without symbol ( _DATA:1234h ) didn't store the offset in the binary; see data1.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L357).
 - [bin/DATA1.ASM](snapshot/bin/DATA1.ASM) Â· [EXP](snapshot/bin/DATA1.EXP) Â· **output_differs** Â· plain_bin/DATA1.ASM (different source).
 

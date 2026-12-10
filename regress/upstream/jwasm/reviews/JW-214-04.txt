@@ -1,0 +1,23 @@
+JW-214-04 / STRING5.ASM: MOVS non-ES destination overrides
+
+Original source silently assembled before the fix despite six invalid
+CS/DS/SS destination overrides paired with explicit DS/CS sources.
+The second operand overwrites shared CodeInfo prefix state, so checking
+only the final prefix cannot validate the destination.
+
+HandleStringInstructions now checks operand 1's explicit register override
+directly and rejects anything except ES with A2049. It does so after the
+existing SSE/vector MOV filtering and before source prefix handling.
+JW-214-03 behavior and valid source overrides are preserved. Symbolic
+segment/ASSUME validation is not expanded in this change (later audit item).
+
+Original STRING5 source retained byte-for-byte. Diagnostics match upstream
+at lines 16,17,19,20,21,23. Additional USE32 negative test covers CS/DS/SS/
+FS/GS destinations, explicit and implicit sources, byte/word/dword and REP.
+Positive USE32 test verifies ES destination with implicit source and each
+DS/CS/SS/ES/FS/GS source; independently specified expected prefixes and
+A4/A5 opcodes. Existing STRING4 and USE64 controls continue passing.
+
+Windows MSVC and Linux GCC rebuilt successfully. Go tests pass on both.
+Full suites: 982 passed, 0 failed, 0 incomplete per platform.
+No existing expected files changed.

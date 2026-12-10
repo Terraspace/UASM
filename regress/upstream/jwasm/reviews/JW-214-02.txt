@@ -1,0 +1,19 @@
+JW-214-02 / GROUP6.ASM: forward group members with incompatible sizes
+
+GROUP6 declares both members before defining either. _work is defined
+under 16-bit defaults, then .386 enables _work2 USE32. Prior JWasm versions
+could miss this size mismatch. Current UASM emits A2078 at line 12 for
+_work2, with the same reason and location as upstream EXP.
+
+Covered by JW-213-18: each new segment definition checks actual defined
+group members rather than trusting placeholder sizes. No C changes needed.
+Original ASM retained byte-for-byte in plain_bin. Added reverse order:
+the last-listed group member is defined USE32 first, then the first-listed
+member USE16; correctly rejected at the latter definition. Valid control
+raises CPU capability with .386 but explicitly retains USE16 for the second
+member; independently checked binary bytes 10 20.
+
+Used latest verified Windows MSVC/Linux GCC builds from JW-213-19;
+no rebuild needed for fixture-only changes. Go tests pass on both.
+Full suites: 976 passed, 0 failed, 0 incomplete per platform.
+No existing expected files changed.

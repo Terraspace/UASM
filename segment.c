@@ -468,7 +468,8 @@ void DefineFlatGroup( void )
     if( ModuleInfo.flat_grp == NULL ) {
         /* can't fail because <FLAT> is a reserved word */
         ModuleInfo.flat_grp = CreateGroup( "FLAT" );
-        ModuleInfo.flat_grp->sym.Ofssize = ModuleInfo.defOfssize;
+        /* FLAT must allow 32-bit addresses even in a USE16 module. */
+        ModuleInfo.flat_grp->sym.Ofssize = ModuleInfo.defOfssize > USE16 ? ModuleInfo.defOfssize : USE32;
     }
     ModuleInfo.flat_grp->sym.isdefined = TRUE; /* v2.09 */
 }

@@ -421,6 +421,8 @@ ret_code StoreMacro( struct dsym *macro, int i, struct asm_tok tokenarray[], boo
         /* add the macro line to the listing file */
         /* v2.09: don't make listing depend on store_data */
         if ( ModuleInfo.list ) {
+            /* Raw macro lines already contain their own comments. */
+            ModuleInfo.CurrComment = NULL;
             ModuleInfo.line_flags &= ~LOF_LISTED;
             LstWrite( LSTTYPE_MACROLINE, 0, buffer );
         }

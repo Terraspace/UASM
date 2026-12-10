@@ -1,0 +1,15 @@
+JW-214-09 / INVLPG2.ASM: FLAT assumption in USE16
+
+Original reproduced A2058 at line 12. DefineFlatGroup inherited USE16 from
+the module default, preventing ASSUME DS:FLAT from selecting addr32.
+Apply upstream's narrow fix: FLAT offset size is at least USE32; preserve
+USE32/USE64 defaults. No general relaxation of 16-bit displacement checks.
+
+Original source retained unchanged; output matches upstream exactly:
+67 0F 01 3D 00 00 40 00.
+Additional binary independently verified: normal USE16 FFFFh uses ModRM
+3Eh plus disp16; FLAT uses 67h, ModRM 3Dh and disp32 for FFFFh, 10000h,
+400000h. ES:FLAT also emits 26h. Negative control without FLAT retains
+A2058 for 10000h. Existing mixed-mode and ORG tests run in full suites.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass on both. Full suites: 993 passed, 0 failed, 0 incomplete on each. No existing EXP baselines changed.

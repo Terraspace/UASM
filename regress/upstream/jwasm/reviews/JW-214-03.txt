@@ -1,0 +1,21 @@
+JW-214-03 / STRING4.ASM: explicit ES destination and implicit MOVS source
+
+Reproduced A2049 at original lines 8/9: MOVS byte/word ptr ES:[DI],[SI].
+HandleStringInstructions treated the retained destination ES override as
+an invalid source override when operand 2 lacked an explicit override.
+Now clear that redundant destination ES; retain the existing error for
+other overrides with an implicit source. Explicit source override handling
+and redundant DS prefix suppression remain unchanged. The distinct invalid
+non-ES destination issue (STRING5 / JW-214-04) remains the next audit item.
+
+Original source retained byte-for-byte; resulting 32-byte binary matches
+upstream EXP exactly. Independently verified A4/A5 and CS/ES/SS prefixes.
+Additional USE32 fixture covers byte/word/dword, explicit destination ES,
+REP, and FS source override. USE64 controls cover byte/word/dword/qword,
+REP and FS, without changing existing rejection of explicit ES in long
+mode. ASSUME FS:NOTHING avoids the default FLAT-model ERROR assumption.
+Expected operand/REP/segment/REX prefixes checked explicitly.
+
+Windows MSVC and Linux GCC rebuilt successfully. Go tests pass on both.
+Full suites: 979 passed, 0 failed, 0 incomplete per platform.
+No existing expected files changed.

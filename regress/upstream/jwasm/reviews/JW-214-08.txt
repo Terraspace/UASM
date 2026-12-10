@@ -1,0 +1,21 @@
+JW-214-08: host LONG_MIN/MAX versus signed 32-bit operand bounds
+
+Pinned upstream parser.c identifies two v2.14 corrections, in immediate
+classification without and with fixups. Upstream changed LONG_MIN/MAX to
+INT32_MIN/MAX. UASM already uses H_LONG_MIN/MAX in both places, defined as
+-2147483648 and 2147483647 in H/globals.h. The L suffix changes host type,
+not these numeric values. All three related INVOKE uses also use these
+fixed bounds. Repository search found no active host LONG_MIN/MAX or
+ULONG_MAX range checks left; LLONG_MAX preprocessor feature tests and an
+OMF comment are unrelated. No assembler source change necessary.
+
+New positive test verifies MOV signed-32 endpoints, immediately out-of-range
+64-bit immediates, extended registers, negative values, equates, memory
+stores and PUSH endpoints. Expected bytes independently constructed using
+C7 /0 imm32, B8+rd imm64, REX and little-endian values, not copied blindly.
+Negative test checks ADD immediates exceeding 32 bits in both directions.
+Both host builds consume identical EXP files.
+
+Used the current Windows MSVC and Linux GCC binaries verified for JW-214-06;
+assembler sources are unchanged for this item. Go tests pass on both.
+Full suites: 990 passed, 0 failed, 0 incomplete on Windows and Linux. No existing EXP baselines changed.

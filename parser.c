@@ -2335,6 +2335,29 @@ static ret_code process_register( struct code_info *CodeInfo, unsigned CurrOpnd,
  * the peculiarity is that these instructions ( optionally )
  * have memory operands, which aren't used for code generation
  * <opndx> contains the last operand. */
+/* Symbolic string operands describe implicit SI/DI memory accesses. */
+static bool StringDestinationAccessible(const struct expr *opnd)
+{
+    const struct asym *sym = opnd->sym;
+    if (opnd->override == NULL && sym && sym->segment && SegAssumeTable[ASSUME_ES].symbol)
+        return sym->segment == SegAssumeTable[ASSUME_ES].symbol ||
+               GetGroup(sym) == SegAssumeTable[ASSUME_ES].symbol;
+    return TRUE;
+}
+
+static void StringSourceAssume(struct code_info *CodeInfo, const struct expr *opnd)
+{
+    if (opnd->override == NULL && opnd->sym) {
+        struct asym *saved_override = SegOverride;
+        SegOverride = NULL;
+        CodeInfo->prefix.RegOverride = EMPTY;
+        check_assume(CodeInfo, opnd->sym, ASSUME_DS);
+        SegOverride = saved_override;
+        if (CodeInfo->prefix.RegOverride == ASSUME_DS)
+            CodeInfo->prefix.RegOverride = EMPTY;
+    }
+}
+
 static void HandleStringInstructions( struct code_info *CodeInfo, const struct expr opndx[] )
 /*******************************************************************************************/
 {
@@ -2365,6 +2388,10 @@ static void HandleStringInstructions( struct code_info *CodeInfo, const struct e
 #if AMD64_SUPPORT
     case T_CMPSQ:
 #endif
+        if (!StringDestinationAccessible(&opndx[OPND2])) {
+            EmitError(INVALID_INSTRUCTION_OPERANDS);
+            break;
+        }
          /* cmps allows prefix for the first operand (=source) only */
         if ( CodeInfo->prefix.RegOverride != EMPTY ) {
             if ( opndx[OPND2].override != NULL ) {
@@ -2385,6 +2412,7 @@ static void HandleStringInstructions( struct code_info *CodeInfo, const struct e
                 CodeInfo->prefix.RegOverride = EMPTY;
             }
         }
+        StringSourceAssume(CodeInfo, &opndx[OPND1]);
         break;
 #if AVXSUPP
     case T_VMOVSD:
@@ -2410,12 +2438,28 @@ static void HandleStringInstructions( struct code_info *CodeInfo, const struct e
     case T_MOVSQ:
     case T_MOVQ:
 #endif
+        if (!StringDestinationAccessible(&opndx[OPND1])) {
+            EmitError(INVALID_INSTRUCTION_OPERANDS);
+            break;
+        }
+        /* Check the destination itself: the shared prefix may now describe the source. */
+        if (opndx[OPND1].override && opndx[OPND1].override->token == T_REG &&
+            opndx[OPND1].override->tokval != T_ES) {
+            EmitError(INVALID_INSTRUCTION_OPERANDS);
+            break;
+        }
         /* movs allows prefix for the second operand (=source) only */
-        if ( CodeInfo->prefix.RegOverride != EMPTY )
-            if ( opndx[OPND2].override == NULL )
-                EmitError( INVALID_INSTRUCTION_OPERANDS );
-            else if ( CodeInfo->prefix.RegOverride == ASSUME_DS )
+        if ( CodeInfo->prefix.RegOverride != EMPTY ) {
+            if ( opndx[OPND2].override == NULL ) {
+                /* ES on the destination is implicit, not a source override. */
+                if ( CodeInfo->prefix.RegOverride == ASSUME_ES )
+                    CodeInfo->prefix.RegOverride = EMPTY;
+                else
+                    EmitError( INVALID_INSTRUCTION_OPERANDS );
+            } else if ( CodeInfo->prefix.RegOverride == ASSUME_DS )
                 CodeInfo->prefix.RegOverride = EMPTY;
+        }
+        StringSourceAssume(CodeInfo, &opndx[OPND2]);
         break;
     case T_OUTS:
     case T_OUTSB:
@@ -2424,6 +2468,7 @@ static void HandleStringInstructions( struct code_info *CodeInfo, const struct e
         /* v2.01: remove default DS prefix */
         if ( CodeInfo->prefix.RegOverride == ASSUME_DS )
             CodeInfo->prefix.RegOverride = EMPTY;
+        StringSourceAssume(CodeInfo, &opndx[OPND2]);
         opndidx = OPND2;
         break;
     case T_LODS:
@@ -2433,11 +2478,16 @@ static void HandleStringInstructions( struct code_info *CodeInfo, const struct e
 #if AMD64_SUPPORT
     case T_LODSQ:
 #endif
+        StringSourceAssume(CodeInfo, &opndx[OPND1]);
         /* v2.10: remove unnecessary DS prefix ( Masm-compatible ) */
         if ( CodeInfo->prefix.RegOverride == ASSUME_DS )
             CodeInfo->prefix.RegOverride = EMPTY;
         break;
     default: /*INS[B|W|D], SCAS[B|W|D|Q], STOS[B|W|D|Q] */
+        if (!StringDestinationAccessible(&opndx[OPND1])) {
+            EmitError(INVALID_INSTRUCTION_OPERANDS);
+            break;
+        }
         /* INSx, SCASx and STOSx don't allow any segment prefix != ES
          for the memory operand.
          */

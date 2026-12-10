@@ -848,8 +848,16 @@
     ],
     "missing_references": [],
     "id": "JW-214-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L336"
+    "review_status": "covered_by_prior_fix",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L336",
+    "review": {
+      "outcome": "GROUP5 passes; JW-213-18 validation deliberately ignores placeholder word sizes and uses actual definitions. No further code change.",
+      "active_tests": [
+        "plain_bin/jw214_01_group5.asm",
+        "plain_bin/jw214_01_forward32.asm"
+      ],
+      "evidence": "reviews/JW-214-01.txt"
+    }
   },
   {
     "version": "2.14",
@@ -870,8 +878,17 @@
     ],
     "missing_references": [],
     "id": "JW-214-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L339"
+    "review_status": "covered_by_prior_fix",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L339",
+    "review": {
+      "outcome": "GROUP6 correctly rejected by JW-213-18 validation against actual group member definitions. No code change.",
+      "active_tests": [
+        "plain_bin/jw214_02_group6.asm",
+        "plain_bin/jw214_02_reverse.asm",
+        "plain_bin/jw214_02_valid.asm"
+      ],
+      "evidence": "reviews/JW-214-02.txt"
+    }
   },
   {
     "version": "2.14",
@@ -900,8 +917,17 @@
     ],
     "missing_references": [],
     "id": "JW-214-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L341"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L341",
+    "review": {
+      "outcome": "MOVS explicit ES destination no longer rejects an implicit DS source; explicit source overrides preserved.",
+      "active_tests": [
+        "plain_bin/jw214_03_string4.asm",
+        "plain_bin/jw214_03_movs32.asm",
+        "plain_bin/jw214_03_movs64.asm"
+      ],
+      "evidence": "reviews/JW-214-03.txt"
+    }
   },
   {
     "version": "2.14",
@@ -922,8 +948,17 @@
     ],
     "missing_references": [],
     "id": "JW-214-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L343"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L343",
+    "review": {
+      "outcome": "Validate MOVS destination override directly, rejecting non-ES registers even when source overrides replace shared prefix state.",
+      "active_tests": [
+        "plain_bin/jw214_04_string5.asm",
+        "plain_bin/jw214_04_invalid32.asm",
+        "plain_bin/jw214_04_valid32.asm"
+      ],
+      "evidence": "reviews/JW-214-04.txt"
+    }
   },
   {
     "version": "2.14",
@@ -953,8 +988,18 @@
     ],
     "missing_references": [],
     "id": "JW-214-05",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L345"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L345",
+    "review": {
+      "outcome": "Resolve symbolic string sources through ASSUME, validate implicit ES destinations, and suppress documentary string operand displacement bytes without affecting SIMD.",
+      "active_tests": [
+        "plain_bin/jw214_05_string8.asm",
+        "plain_bin/jw214_05_group32.asm",
+        "plain_bin/jw214_05_invalid.asm",
+        "plain_bin/jw214_05_simd64.asm"
+      ],
+      "evidence": "reviews/JW-214-05.txt"
+    }
   },
   {
     "version": "2.14",
@@ -975,8 +1020,16 @@
     ],
     "missing_references": [],
     "id": "JW-214-06",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L347"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L347",
+    "review": {
+      "outcome": "Clear stale declaration comment before listing raw macro body lines; original LST2 reproducer confirmed and fixed.",
+      "active_tests": [
+        "equate_listing/jw214_06_lst2.asm",
+        "equate_listing/jw214_06_comments.asm"
+      ],
+      "evidence": "reviews/JW-214-06.txt"
+    }
   },
   {
     "version": "2.14",
@@ -986,8 +1039,12 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-214-07",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L349"
+    "review_status": "not_applicable",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L349",
+    "review": {
+      "outcome": "Skipped at user request: DOS real-mode jwasmr.exe is not a supported UASM build. No shared-code audit claimed.",
+      "evidence": "reviews/JW-214-07.txt"
+    }
   },
   {
     "version": "2.14",
@@ -997,8 +1054,16 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-214-08",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L351"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L351",
+    "review": {
+      "outcome": "Affected parser and related INVOKE checks already use fixed signed-32-bit H_LONG_MIN/MAX limits, independent of host long size.",
+      "active_tests": [
+        "plain_bin/jw214_08_limits.asm",
+        "plain_bin/jw214_08_overflow.asm"
+      ],
+      "evidence": "reviews/JW-214-08.txt"
+    }
   },
   {
     "version": "2.14",
@@ -1027,8 +1092,17 @@
     ],
     "missing_references": [],
     "id": "JW-214-09",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L353"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L353",
+    "review": {
+      "outcome": "DefineFlatGroup now sets at least USE32, so ASSUME DS:FLAT in USE16 permits direct 32-bit addresses.",
+      "active_tests": [
+        "plain_bin/jw214_09_invlpg2.asm",
+        "plain_bin/jw214_09_addressing.asm",
+        "plain_bin/jw214_09_no_flat.asm"
+      ],
+      "evidence": "reviews/JW-214-09.txt"
+    }
   },
   {
     "version": "2.14",
@@ -1058,8 +1132,16 @@
     ],
     "missing_references": [],
     "id": "JW-214-10",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L355"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L355",
+    "review": {
+      "outcome": "Crash already guarded; preserve numeric offsets in symbol-less FLAT group fixups. Ordinary segment-frame resolution deferred to JW-214-11.",
+      "active_tests": [
+        "plain_bin/jw214_10_flatgrp2.asm",
+        "plain_bin/jw214_10_arithmetic.asm"
+      ],
+      "evidence": "reviews/JW-214-10.txt"
+    }
   },
   {
     "version": "2.14",
@@ -1094,8 +1176,17 @@
     ],
     "missing_references": [],
     "id": "JW-214-11",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L357"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L357",
+    "review": {
+      "outcome": "Preserve symbol-less numeric offsets generally in BIN fixups, extending JW-214-10 beyond FLAT. DATA1 matches upstream; two erroneous existing baseline bytes corrected.",
+      "active_tests": [
+        "plain_bin/jw214_11_data1.asm",
+        "plain_bin/jw214_11_numeric.asm",
+        "plain_bin/DATA1.ASM"
+      ],
+      "evidence": "reviews/JW-214-11.txt"
+    }
   },
   {
     "version": "2.15",

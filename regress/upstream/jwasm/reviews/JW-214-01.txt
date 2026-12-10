@@ -1,0 +1,22 @@
+JW-214-01 / GROUP5.ASM: premature size on forward segment placeholder
+
+JWasm v2.13's stricter group validation could mistake a placeholder's
+initial default word size for an actual declaration, rejecting a valid
+later USE16/USE32 definition. Original GROUP5 selects .386, creates
+GROUP16 with an undefined _TEXT16 member, then defines that member USE16.
+
+Current UASM accepts it; output FF matches upstream EXP byte-for-byte.
+Our JW-213-18 fix deliberately validates only already defined group
+members and sets the group size from its first real definition. It does
+not impose placeholder sizes. No additional assembler change needed.
+
+Original source retained byte-for-byte in plain_bin. Reverse control
+creates the placeholder under .8086, then switches to .386 and defines
+USE32; verified B8 78 56 34 12 C3 (MOV EAX,12345678h / RET), with no
+operand-size prefix. Expected bytes specified independently.
+Existing JW-213-18 conflict cases continue to reject actual size mismatches.
+
+Used latest verified Windows MSVC/Linux GCC binaries from JW-213-19;
+no C changes or rebuild necessary. Go tests pass on both platforms.
+Full suites: 973 passed, 0 failed, 0 incomplete per platform.
+No existing expected files changed.
