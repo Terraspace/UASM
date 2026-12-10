@@ -388,73 +388,73 @@ Review: already working; three active regression cases. See [evidence](reviews/J
 
 ### JW-217-01
 
-- [ ] option renamekeyword: if the keyword was renamed multiple times it did work only if the first occurance of this option was after an instruction or directive that triggered "fastpass"; see renkeyw.asm.
+- [x] option renamekeyword: if the keyword was renamed multiple times it did work only if the first occurance of this option was after an instruction or directive that triggered "fastpass"; see renkeyw.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L183).
 - [bin/RENKEYW.ASM](snapshot/bin/RENKEYW.ASM) Â· [EXP](snapshot/bin/RENKEYW.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-217-02
 
-- [ ] option renamekeyword: keywords weren't restored to their default at end of pass; see renkeyw2.asm.
+- [x] option renamekeyword: keywords weren't restored to their default at end of pass; see renkeyw2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L186).
 - [bin/RENKEYW2.ASM](snapshot/bin/RENKEYW2.ASM) Â· [EXP](snapshot/bin/RENKEYW2.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-217-03
 
-- [ ] option renamekeyword: renaming an already renamed keyword may have caused an infinite loop; see renkeyw3.asm.
+- [x] option renamekeyword: renaming an already renamed keyword may have caused an infinite loop; see renkeyw3.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L188).
 - [error/RENKEYW3.ASM](snapshot/error/RENKEYW3.ASM) Â· [EXP](snapshot/error/RENKEYW3.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-217-04
 
-- [ ] size operand of DUP operator was checked to be positive, but wasn't checked for 32-bit overflow; see constnt3.asm.
+- [x] size operand of DUP operator was checked to be positive, but wasn't checked for 32-bit overflow; see constnt3.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L190).
 - [error/CONSTNT3.ASM](snapshot/error/CONSTNT3.ASM) Â· [EXP](snapshot/error/CONSTNT3.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-217-05
 
-- [ ] direct memory access with flat override ( for constant addresses ) may have generated error "cannot access label through segment registers"; see flatgrp3.asm.
+- [x] direct memory access with flat override ( for constant addresses ) may have generated error "cannot access label through segment registers"; see flatgrp3.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L192).
 - [bin/FLATGRP3.ASM](snapshot/bin/FLATGRP3.ASM) Â· [EXP](snapshot/bin/FLATGRP3.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-217-06
 
-- [ ] regression in v2.16: invoke may have generated a "PUSHD" in 64-bit code if .model wasn't flat; see invoke54.asm.
+- [x] regression in v2.16: invoke may have generated a "PUSHD" in 64-bit code if .model wasn't flat; see invoke54.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L195).
 - [bin/INVOKE54.ASM](snapshot/bin/INVOKE54.ASM) Â· [EXP](snapshot/bin/INVOKE54.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-217-07
 
-- [ ] FLAT: override may have suppressed address size prefix; see flatgrp4.asm.
+- [x] FLAT: override may have suppressed address size prefix; see flatgrp4.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L197).
 - **Missing from supplied archive:** `flatgrp4.asm`.
 
 ### JW-217-08
 
-- [ ] invoke, 64-bit, non-win64, vararg: 32-bit registers were rejected as arguments; see invoke55.asm.
+- [x] invoke, 64-bit, non-win64, vararg: 32-bit registers were rejected as arguments; see invoke55.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L199).
 - [bin/INVOKE55.ASM](snapshot/bin/INVOKE55.ASM) Â· [EXP](snapshot/bin/INVOKE55.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-217-09
 
-- [ ] display of assembly-time was correct only if CLOCKS_PER_SEC was 1000.
+- [x] display of assembly-time was correct only if CLOCKS_PER_SEC was 1000.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L201).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-217-10
 
-- [ ] listing of embedded structs/unions: the printed start offset was wrong if the struct/union wasn't located before any code/data lines; see struct42.asm.
+- [x] listing of embedded structs/unions: the printed start offset was wrong if the struct/union wasn't located before any code/data lines; see struct42.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L202).
 - [listing/STRUCT42.ASM](snapshot/listing/STRUCT42.ASM) Â· [EXP](snapshot/listing/STRUCT42.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-217-11
 
-- [ ] djgpp output format was broken.
+- [x] djgpp output format was broken.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L205).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-217-12
 
-- [ ] COMM directive: if a type was given instead of a size, the type wasn't stored in the symbol and hence couldn't be used in expressions; see comm7.asm.
+- [x] COMM directive: if a type was given instead of a size, the type wasn't stored in the symbol and hence couldn't be used in expressions; see comm7.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L206).
 - [coff/COMM7.ASM](snapshot/coff/COMM7.ASM) Â· [EXP](snapshot/coff/COMM7.EXP) Â· **not_run** Â· no same-name UASM source.
 

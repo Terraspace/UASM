@@ -2073,8 +2073,16 @@
     ],
     "missing_references": [],
     "id": "JW-217-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L183"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L183",
+    "review": {
+      "outcome": "Start FASTPASS line storage at the first keyword rename so replay includes it.",
+      "active_tests": [
+        "plain_bin/jw217_01_renkeyw.asm",
+        "plain_bin/jw217_01_after.asm"
+      ],
+      "evidence": "reviews/JW-217-01.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2103,8 +2111,16 @@
     ],
     "missing_references": [],
     "id": "JW-217-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L186"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L186",
+    "review": {
+      "outcome": "Restore renamed keywords before each subsequent pass; required alongside JW-217-01 to preserve FPO32.",
+      "active_tests": [
+        "plain_bin/jw217_02_renkeyw2.asm",
+        "plain_bin/FPO32.ASM"
+      ],
+      "evidence": "reviews/JW-217-02.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2125,8 +2141,16 @@
     ],
     "missing_references": [],
     "id": "JW-217-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L188"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L188",
+    "review": {
+      "outcome": "Advance curr when searching renamed keywords; prevents infinite loop for non-head entries.",
+      "active_tests": [
+        "plain_bin/jw217_03_renkeyw3.asm",
+        "plain_bin/jw217_03_chain.asm"
+      ],
+      "evidence": "reviews/JW-217-03.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2147,8 +2171,17 @@
     ],
     "missing_references": [],
     "id": "JW-217-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L190"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L190",
+    "review": {
+      "outcome": "Reject nonzero high 32 bits of DUP count before narrowing, matching upstream range check.",
+      "active_tests": [
+        "plain_bin/jw217_04_constnt3.asm",
+        "plain_bin/jw217_04_overflow.asm",
+        "plain_bin/jw217_04_valid.asm"
+      ],
+      "evidence": "reviews/JW-217-04.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2177,8 +2210,17 @@
     ],
     "missing_references": [],
     "id": "JW-217-05",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L192"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L192",
+    "review": {
+      "outcome": "Accept explicit FLAT override in USE64 even under a segmented model, preserving operand-selected address size.",
+      "active_tests": [
+        "plain_bin/jw217_05_flatgrp3.asm",
+        "plain_bin/jw217_05_address64.asm",
+        "plain_bin/jw217_05_optionflat.asm"
+      ],
+      "evidence": "reviews/JW-217-05.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2207,8 +2249,15 @@
     ],
     "missing_references": [],
     "id": "JW-217-06",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L195"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L195",
+    "review": {
+      "outcome": "Existing mixed-mode ADDR and 64-bit stack-address fixes already emit LEA RAX/PUSH RAX, not PUSHD.",
+      "active_tests": [
+        "plain_bin/jw217_06_invoke54.asm"
+      ],
+      "evidence": "reviews/JW-217-06.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2222,8 +2271,16 @@
       "flatgrp4.asm"
     ],
     "id": "JW-217-07",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L197"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L197",
+    "review": {
+      "outcome": "Preserve operand-selected address size for FLAT overrides in 16/32-bit code as well as USE64. Referenced upstream test absent; added equivalent reproducers.",
+      "active_tests": [
+        "plain_bin/jw217_07_use16.asm",
+        "plain_bin/jw217_07_use32.asm"
+      ],
+      "evidence": "reviews/JW-217-07.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2252,8 +2309,18 @@
     ],
     "missing_references": [],
     "id": "JW-217-08",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L199"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L199",
+    "review": {
+      "outcome": "Legacy USE64 vararg GP r32 arguments push their r64 parent, preserving register conflict checks and 8-byte cleanup.",
+      "active_tests": [
+        "plain_bin/jw217_08_invoke55.asm",
+        "plain_bin/jw217_08_regs64.asm",
+        "plain_bin/jw217_08_regs32.asm",
+        "plain_bin/jw217_08_conflict.asm"
+      ],
+      "evidence": "reviews/JW-217-08.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2263,8 +2330,15 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-217-09",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L201"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L201",
+    "review": {
+      "outcome": "Use clock_t and convert clock ticks through CLOCKS_PER_SEC for console and listing summaries.",
+      "active_tests": [
+        "validation/check_timing.py"
+      ],
+      "evidence": "reviews/JW-217-09.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2285,8 +2359,16 @@
     ],
     "missing_references": [],
     "id": "JW-217-10",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L202"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L202",
+    "review": {
+      "outcome": "Embedded STRUCT/UNION opening listing uses current member offset, not containing structure final size.",
+      "active_tests": [
+        "equate_listing/jw217_10_struct42.asm",
+        "equate_listing/jw217_10_before.asm"
+      ],
+      "evidence": "reviews/JW-217-10.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2296,8 +2378,13 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-217-11",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L205"
+    "review_status": "not_applicable",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L205",
+    "review": {
+      "outcome": "DJGPP COFF output is disabled in current Windows/Linux builds; no shared-path fix required.",
+      "active_tests": [],
+      "evidence": "reviews/JW-217-11.txt"
+    }
   },
   {
     "version": "2.17",
@@ -2318,8 +2405,16 @@
     ],
     "missing_references": [],
     "id": "JW-217-12",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L206"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L206",
+    "review": {
+      "outcome": "Preserve COMM declared type before optional count evaluation and attach it to the created common symbol.",
+      "active_tests": [
+        "coff/jw217_12_comm7.asm",
+        "coff/jw217_12_array.asm"
+      ],
+      "evidence": "reviews/JW-217-12.txt"
+    }
   },
   {
     "version": "2.18",

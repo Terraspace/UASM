@@ -1,0 +1,19 @@
+JW-217-01: reproduced and fixed together with JW-217-02
+
+Original RENKEYW produced syntax errors for @@push in later passes.
+The first rename preceded FASTPASS storage, so replay omitted it.
+Start storage before applying the first valid rename. No global disabling
+of FASTPASS. Original test plus a NOP-before-rename control produce
+6A01 6A01 6A02 6A03 C3 (control has leading 90). Original matches upstream EXP.
+
+The first narrow fix exposed JW-217-02 in existing FPO32: renames persisted
+from the previous pass. Restore renamed names before each subsequent
+pass; preserve NOKEYWORD state until module end. Existing FPO32 EXP unchanged.
+
+Linux debug build with -nfp independently matches all three new EXPs.
+A FASTPASS=0 build attempt hit a pre-existing unguarded UseSavedState in
+cpumodel.c; used supported debug -nfp instead, without changing that code.
+
+MSVC Windows and GCC Linux rebuilds complete; Go tests pass.
+Full suites on both: 1070 passed, 0 failed, 0 incomplete.
+Existing EXP files unchanged.

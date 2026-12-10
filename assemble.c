@@ -14,6 +14,7 @@
 
 #include <ctype.h>
 #include <time.h>
+#include <limits.h>
 
 #include "globals.h"
 #include "memalloc.h"
@@ -1107,6 +1108,8 @@ static int OnePass( void )
 
 	struct asym*    platform;
 
+    if (Parse_Pass > PASS_1)
+        ResWordsResetRenamed();
     InputPassInit();
     ModulePassInit();
     SymPassInit( Parse_Pass );
@@ -1569,6 +1572,16 @@ static void AssembleFini( void )
     return;
 }
 
+/* Convert clock ticks for reporting only; never assume ticks are milliseconds. */
+static unsigned GetElapsedMilliseconds( clock_t start, clock_t end )
+{
+    double milliseconds;
+    if (start == (clock_t)-1 || end == (clock_t)-1 || end < start)
+        return 0;
+    milliseconds = ((double)end - (double)start) * 1000.0 / CLOCKS_PER_SEC;
+    return milliseconds >= UINT_MAX ? UINT_MAX : (unsigned)milliseconds;
+}
+
 /* AssembleModule() assembles one source file */
 
 int EXPQUAL AssembleModule( const char *source )
@@ -1576,8 +1589,9 @@ int EXPQUAL AssembleModule( const char *source )
 {
     uint_32       prev_written = -1;
     uint_32       curr_written;
-    int           starttime;
-    int           endtime;
+    clock_t       starttime;
+    clock_t       endtime;
+    unsigned      elapsed_ms;
     struct dsym   *seg;
 
 	struct module_info tempInfo;
@@ -1730,7 +1744,8 @@ int EXPQUAL AssembleModule( const char *source )
     /* Write a symbol listing file (if requested) */
     LstWriteCRef();
 
-    endtime = clock(); /* is in ms already */
+    endtime = clock();
+    elapsed_ms = GetElapsedMilliseconds(starttime, endtime);
 
 	if (Options.lessoutput)
 	{
@@ -1783,7 +1798,7 @@ int EXPQUAL AssembleModule( const char *source )
 			GetFName(ModuleInfo.srcfile)->fname,
 			GetLineNumber(),
 			Parse_Pass + 1,
-			endtime - starttime,
+			elapsed_ms,
 			ModuleInfo.g.warning_count,
 			ModuleInfo.g.error_count); // write normal string for listing.
 
@@ -1798,7 +1813,7 @@ int EXPQUAL AssembleModule( const char *source )
 						SetConsoleTextAttribute(hConsole, WIN_LTWHITE | (screenBufferInfo.wAttributes & 0xfff0));
 						printf(", ");
 						SetConsoleTextAttribute(hConsole, WIN_CYAN | (screenBufferInfo.wAttributes & 0xfff0));
-						printf("%u ms", endtime - starttime);
+						printf("%u ms", elapsed_ms);
 						SetConsoleTextAttribute(hConsole, WIN_LTWHITE | (screenBufferInfo.wAttributes & 0xfff0));
 						printf(", ");
 						SetConsoleTextAttribute(hConsole, WIN_LTYELLOW | (screenBufferInfo.wAttributes & 0xfff0));
@@ -1812,7 +1827,7 @@ int EXPQUAL AssembleModule( const char *source )
 						printf(FWHT("%s: %u lines, "), GetFNamePart(GetFName(ModuleInfo.srcfile)->fname), GetLineNumber());
 						printf(FGRN("%u passes"), Parse_Pass + 1);
 						printf(", ");
-						printf(FCYN("%u ms"), endtime - starttime);
+						printf(FCYN("%u ms"), elapsed_ms);
 						printf(", ");
 						printf(FYEL("%u warnings"), ModuleInfo.g.warning_count);
 						printf(", ");

@@ -4066,6 +4066,16 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 					EmitErr(REGISTER_VALUE_OVERWRITTEN_BY_INVOKE);
 					*r0flags &= ~R2_USED;
 				}
+#if AMD64_SUPPORT
+                /* Legacy USE64 varargs occupy eight-byte stack slots. PUSH has
+                 * no r32 form: use the parent register, without modifying it. */
+                if (ModuleInfo.Ofssize == USE64 && curr->sym.is_vararg &&
+                    asize == 4 && (optype & OP_R32)) {
+                    reg = (reg >= T_EAX && reg <= T_EDI)
+                        ? reg - T_EAX + T_RAX : reg - T_R8D + T_R8;
+                    asize = 8;
+                }
+#endif
 				/* v2.11: use target's "pushsize", not the current one */
 				//if ( asize != psize || asize < pushsize ) {
 				if (asize != psize || asize < (2 << Ofssize)) {

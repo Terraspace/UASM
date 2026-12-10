@@ -1,0 +1,13 @@
+JW-217-11: DJGPP COFF output excluded from supported build audit
+
+DJGPP_SUPPORT defaults to 0 in H/globals.h. Current Windows/Linux build
+flags do not enable it; the Windows binary rejects -djgpp as an invalid
+command-line option. Older Watcom/OSX makefiles explicitly enable it,
+so this is not a claim that all historical configurations lack support.
+
+Upstream fixup.c changes are conditional on DJGPP output: common symbol
+size in addends, internal symbol references redirected to sections, and
+removal of extra offset accumulation. Standard COFF, ELF, BIN/MZ paths
+do not use that DJGPP branch. No fix transplanted, consistent with earlier
+DOS-only exclusions. The disabled backend remains unaudited/unfixed if
+someone explicitly enables it; no DJGPP runtime/toolchain tests performed.

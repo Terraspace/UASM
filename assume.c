@@ -527,7 +527,12 @@ enum assume_segreg GetAssume( const struct asym *override, const struct asym *sy
 {
     enum assume_segreg  reg;
 
-    if( ( def != ASSUME_NOTHING ) && SegAssumeTable[def].is_flat ) {
+    /* FLAT addresses in a USE64 segment do not need a segmented-model ASSUME. */
+    if( ( def != ASSUME_NOTHING ) && ( SegAssumeTable[def].is_flat
+#if AMD64_SUPPORT
+        || (ModuleInfo.Ofssize == USE64 && override == (struct asym *)ModuleInfo.flat_grp)
+#endif
+        ) ) {
         *passume = (struct asym *)ModuleInfo.flat_grp;
         return( def );
     }

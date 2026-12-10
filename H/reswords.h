@@ -70,6 +70,7 @@ extern void     Set64Bit( bool );
 #endif
 extern void     ResWordsInit( void );
 extern void     ResWordsFini( void );
+extern void     ResWordsResetRenamed( void );
 #ifdef DEBUG_OUT
 extern void     DumpResWords( void );
 #endif

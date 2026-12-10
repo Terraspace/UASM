@@ -1,4 +1,3 @@
-..\src\CodeGenV2Error\MOV64ERR.ASM(7) : Error A2089: Cannot access label through segment registers: FLAT
 ..\src\CodeGenV2Error\MOV64ERR.ASM(9) : Error A2028: Instruction prefix not allowed
 ..\src\CodeGenV2Error\MOV64ERR.ASM(10) : Error A2028: Instruction prefix not allowed
 ..\src\CodeGenV2Error\MOV64ERR.ASM(11) : Error A2028: Instruction prefix not allowed

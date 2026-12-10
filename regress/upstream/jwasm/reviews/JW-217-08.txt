@@ -1,0 +1,22 @@
+JW-217-08 / INVOKE55: reproduced and fixed
+
+Original source produced A2145 argument 2 mismatch and A2049 for PUSH EAX.
+Legacy stack-passed USE64 varargs now map GP r32 to its r64 parent and
+account for the eight-byte slot. No zero/sign extension is inserted;
+upper register bits are pushed unchanged, matching upstream behaviour.
+Scope is narrower than upstream: only actual USE64 varargs of GP r32
+size, after calling-convention-specific handling. No fixed-parameter,
+16-bit register, prologue/epilogue, stackbase or unwind logic changed.
+
+Original INVOKE55 retained unchanged. Its callee is RET (UASM omits the
+unused frame): PUSH RAX; LEA RAX targets string at 20h; PUSH RAX; CALL
+callee at zero; ADD RSP,16. Verified every byte and both displacements.
+
+Additional case covers EAX/ECX/EDX/EBX/EBP/ESI/EDI and R8D-R15D,
+right-to-left PUSH order with ADD RSP,120. 32-bit control's binary remains
+identical to the pre-fix build (ADD ESP,28). Negative case confirms that
+ADDR scratch RAX clobber followed by EAX argument still emits A2166.
+Existing EXP files unchanged.
+
+Rebuilt MSVC Windows and GCC Linux; Go tests pass.
+Full suites on both: 1085 passed, 0 failed, 0 incomplete.

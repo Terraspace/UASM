@@ -1,0 +1,16 @@
+JW-217-10 / STRUCT42: reproduced and fixed
+
+Original listing showed embedded opening offsets 4,6,6,2 rather than
+2,2,2,0. When definitions follow emitted data, later passes list them
+with the containing struct's already-known total_size. StructDirective
+now passes sym.offset to LstWrite for an embedded STRUCT/UNION opening.
+Only the listing value changes; layout and emitted binary unchanged.
+
+Original source promoted (line endings normalized only), plus a control
+with definitions before data emission. Full listings are EXP artifacts.
+Independently checked opening offsets [2,2,2,0] and final S1/S2/S3 sizes
+[4,6,6], consistent with upstream listing. Original binary matches the
+pre-fix binary. Existing EXP files unchanged.
+
+MSVC Windows/GCC Linux rebuilt; Go tests pass.
+Full suites on both: 1087 passed, 0 failed, 0 incomplete.

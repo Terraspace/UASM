@@ -1,0 +1,23 @@
+JW-217-06 / INVOKE54: already covered
+
+The historical bug generated PUSHD for an ADDR argument under a non-flat
+memory model with a USE64 code segment. Current UASM assembles the
+unchanged upstream source successfully. Earlier JW-216-03 narrowed
+16-to-32 ADDR widening to CurrWordSize==4, and JW-213-05 provides the
+LEA RAX / PUSH RAX path for legacy stack-passed addresses in USE64.
+No additional C change necessary.
+
+Promoted the original source unchanged, including its CStr macro and
+separate CONST64 segment. Verified generated listing and every binary
+byte. Callee is RET at offset zero; LEA at offset 1 targets the string at
+20h (displacement 18h); PUSH RAX at 8; CALL at 9 targets zero
+(displacement -14); ADD RSP,8 at 0Eh; RET at 12h. Padding to 20h then x,0.
+JWasm's EXP has an otherwise unnecessary frame in the callee; adjusted
+call/LEA offsets therefore differ, but address and stack semantics agree.
+
+This tests legacy C stack passing, not Win64 or System V register passing.
+Existing EXP files unchanged. Reused latest Windows MSVC and Linux GCC
+builds because no assembler source changed.
+
+Go tests pass. Full Windows and Linux suites:
+1079 passed, 0 failed, 0 incomplete.

@@ -1,0 +1,24 @@
+JW-217-05 / FLATGRP3: reproduced and fixed
+
+Original source (.model small followed by .x64 and USE64 code) failed
+with A2089 Cannot access label through segment registers: FLAT, line 13.
+
+GetAssume accepts explicit FLAT in the current USE64 segment regardless
+of the module's segmented memory model. seg_override preserves the
+operand-selected address size for FLAT in USE64, rather than deriving
+it from the FLAT group's offset size. Scope is narrower than upstream's
+blanket USE64 assumption change: ordinary segment overrides and the
+16/32-bit prefix handling remain unchanged for their separate reviews.
+
+Original source unchanged; output FF04256C040000 exactly matches pinned
+upstream EXP and manually decoded INC DWORD PTR [absolute 46Ch]. No 67h.
+Added RAX/EAX and FS/GS controls:
+FF00 / 67FF00 / 64FF00 / 65FF00 respectively. This retains the required
+32-bit address-size prefix for EAX and explicit FS/GS prefixes.
+Added OPTION FLAT:1/USE64 positive control: same FF04256C040000 bytes.
+The full suite identified one obsolete error in CodeGenV2Error/MOV64ERR:
+line 7, MOV EAX,FLAT:[0], is valid and previously received the same A2089.
+Removed only that error line from its EXP; all other diagnostics unchanged.
+
+Rebuilt MSVC Windows and GCC Linux. Go tests pass.
+Full suites on both: 1078 passed, 0 failed, 0 incomplete.

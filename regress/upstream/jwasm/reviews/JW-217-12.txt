@@ -1,0 +1,17 @@
+JW-217-12 / COMM7: reproduced and fixed
+
+Original COMM7 failed with A2102 Symbol not defined: wFlat, line 20.
+CommDirective remembered allocation size/count but dropped opndx.type.
+Save the type before evaluating optional count, then attach it to a newly
+created common symbol. Existing redeclaration size/count rules unchanged.
+
+Original source unchanged. .text bytes 662E8E1D08000000C3 match upstream;
+DIR32 relocation at offset 4 targets _var1, common size 12.
+Additional fixture: struct typedef, 3-element typed array, repeated COMM,
+numeric-size control, field references, SIZEOF and LENGTHOF. Verified
+field addends 4,0,10, common size 18 and three DIR32 relocations; immediate
+results SIZEOF=18, LENGTHOF=3, numeric control SIZEOF=18.
+Existing EXP files unchanged.
+
+MSVC Windows/GCC Linux rebuilt; Go tests pass.
+Full suites on both: 1089 passed, 0 failed, 0 incomplete.

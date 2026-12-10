@@ -1,0 +1,21 @@
+JW-217-03 / RENKEYW3: reproduced and fixed
+
+Before: original upstream test hangs, terminated by subprocess timeout
+at 3 seconds. RenameKeyword's list traversal updated prev but never curr.
+If the target was not the first renamed keyword, the loop never ended.
+Fix: advance curr = curr->next in the traversal increment expression.
+
+Original source retained unchanged. It intentionally misspells @push
+(instead of @@push), then restores @@add. It now exits normally with
+exactly one Reserved word expected error on line 18 (UASM A2159,
+upstream A2158), without hanging while processing the following rename.
+
+Positive chain fixture covers a non-head rename to another alias,
+restoring middle and tail entries, appending after tail removal, then
+restoring the head. Independently calculated binary:
+6A01 83C002 83E803 83C004 83C005 83E806 33C0 6A07 C3.
+Debug Linux -nfp matches these bytes and the original negative case exits
+1 with the same sole diagnostic. Existing EXP files unchanged.
+
+Rebuilt MSVC Windows and GCC Linux; Go tests pass.
+Full suites on both: 1072 passed, 0 failed, 0 incomplete.

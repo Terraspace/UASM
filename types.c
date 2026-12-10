@@ -270,7 +270,7 @@ ret_code StructDirective( int i, struct asm_tok tokenarray[] )
 
     if ( ModuleInfo.list ) {
         if ( CurrStruct )
-            LstWrite( LSTTYPE_STRUCT, CurrStruct->sym.total_size, NULL );
+            LstWrite( LSTTYPE_STRUCT, CurrStruct->sym.offset, NULL );
         else
             LstWrite( LSTTYPE_STRUCT, 0, NULL );
     }

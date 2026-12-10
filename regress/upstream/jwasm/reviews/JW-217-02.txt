@@ -1,0 +1,17 @@
+JW-217-02: fixed as dependency of JW-217-01
+
+Extracted rename restoration from ResWordsFini into ResWordsResetRenamed,
+called before subsequent pass initialization and at module shutdown.
+Reset both queue head and tail. Disabled keywords remain module-scoped.
+
+RENKEYW2 adapted only by moving macro definitions before main PROC:
+UASM emits ADD ESP,-8 in its generated prologue and thus needs the renamed
+ADD wrapper defined there. Original upstream placement errors before the
+wrapper is defined. Adapted binary matches all upstream bytes except
+83C4F8 (ADD ESP,-8) versus 83EC08 (SUB ESP,8) at offset 13.
+Existing FPO32 remains unchanged and passes with its original EXP.
+All three new cases match with FASTPASS enabled and debug -nfp.
+The separate renamed-key traversal defect remains JW-217-03.
+
+Full Windows/Linux suites: 1070 passed, 0 failed, 0 incomplete.
+See JW-217-01.txt for shared validation.

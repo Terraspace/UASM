@@ -1,0 +1,23 @@
+JW-217-04 / CONSTNT3: reproduced and fixed
+
+The DUP count check inspected only signed low32. Counts such as
+100000000h and 100000001h silently became zero or one. A safe variant
+of upstream CONSTNT3 using 100000001h was accepted before the fix.
+Avoided running the original huge allocation case with the buggy binary.
+
+Added the upstream high32 check before the existing signed-low32 check.
+Maximum supported count remains 7FFFFFFFh. Original CONSTNT3, unchanged,
+now emits Constant value too large: 12A05F200h at line 11 (UASM A2237;
+upstream A2235). Added overflow cases with low32 zero/positive, the signed
+32-bit boundary, negative count, and nested DUP. All reject before
+repetition. Like upstream, -1 now uses Constant value too large rather
+than Count must be positive or zero; it remains invalid.
+
+Valid zero, one, small counts, WORD and nested DUP independently verified:
+11 22 22 22 44 33 44 33 55 55 66 55 55 66 C3.
+No changes to element-size multiplication or aggregate segment-size
+limits are implied by this count validation fix.
+
+Rebuilt MSVC Windows and GCC Linux. Go tests pass.
+Full suites on both: 1075 passed, 0 failed, 0 incomplete.
+Existing EXP files unchanged.

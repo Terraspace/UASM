@@ -22,6 +22,7 @@ extern void CreateMacroLibCases64(void);
 #include "proc.h"
 #include "equate.h"
 #include "cpumodel.h"
+#include "fastpass.h"
 
 /* prototypes */
 extern struct asym          *sym_Interface;
@@ -1073,6 +1074,12 @@ OPTFUNC(SetRenameKey)
   if (index == 0) {
     return(EmitError(RESERVED_WORD_EXPECTED));
     }
+#if FASTPASS
+  /* Replay the first rename too, even before code starts the line store. */
+  if (StoreState == FALSE) {
+    FStoreLine(0);
+  }
+#endif
   RenameKeyword(index, tokenarray[i].string_ptr, strlen(tokenarray[i].string_ptr));
   i++;
   *pi = i;

@@ -627,7 +627,8 @@ static void seg_override( struct code_info *CodeInfo, int seg_reg, const struct 
     } else {
         if ( sym || SegOverride )
             check_assume( CodeInfo, sym, default_seg );
-        if ( sym == NULL && SegOverride ) {
+        /* FLAT must retain the address size selected by the operand. */
+        if ( sym == NULL && SegOverride && SegOverride != (struct asym *)ModuleInfo.flat_grp ) {
             CodeInfo->prefix.adrsiz = ADDRSIZE( CodeInfo->Ofssize, GetSymOfssize( SegOverride ) );
         }
     }

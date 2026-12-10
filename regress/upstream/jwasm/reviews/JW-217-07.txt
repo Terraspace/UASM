@@ -1,0 +1,21 @@
+JW-217-07 / FLATGRP4: reproduced and fixed
+
+FLATGRP4.ASM is absent from the pinned upstream snapshot (already listed
+as a missing reference). Added equivalent focused reproducers instead.
+Before: USE32 MOV EAX,FLAT:[BX] emitted 8B07, while MOV EAX,[BX]
+emitted 678B07. Missing 67 changes the decoded address to [EDI].
+
+Extended JW-217-05's FLAT override exclusion to all code sizes.
+seg_override no longer replaces the operand-derived address size with
+FLAT's offset size. Ordinary non-FLAT segment overrides remain unchanged.
+
+Independent byte expectations:
+USE16: 668B07 67668B03 668B07 67668B03 6766A16C040000
+USE32: 678B07 8B03 678B07 8B03 A16C040000
+Each case compares FLAT:[BX]/[EBX] with unqualified equivalents and
+checks direct FLAT:[46Ch]. Direct FLAT in USE16 correctly retains 32-bit
+addressing. Existing JW-217-05 cases cover USE64 and FS/GS.
+
+Rebuilt MSVC Windows and GCC Linux; Go tests pass.
+Full suites on both: 1081 passed, 0 failed, 0 incomplete.
+Existing EXP files unchanged.

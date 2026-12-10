@@ -1264,7 +1264,7 @@ void RenameKeyword(unsigned token, const char *newname, uint_8 length)
 #if 1
     /* v2.11: search the original name. if the "new" names matches
     * the original name, restore the name pointer */
-    for (curr = renamed_keys.head, prev = NULL; curr; prev = curr) {
+    for (curr = renamed_keys.head, prev = NULL; curr; prev = curr, curr = curr->next) {
       if (curr->token == token) {
         if (curr->length == length && !memcmp(newname, curr->name, length)) {
           if (prev)
@@ -1449,20 +1449,16 @@ void ResWordsInit(void)
   return;
 }
 
-/* ResWordsFini() is called once per module
-* it restores the resword table
-*/
+/* Restore keyword names before replaying another pass, and at module end.
+ * OPTION NOKEYWORD state is restored separately at module end only.
+ */
 
-void ResWordsFini(void)
-/***********************/
+void ResWordsResetRenamed(void)
 {
-  int i;
-  int next;
 #if RENAMEKEY
   struct rename_node  *rencurr;
 #endif
 
-  DebugMsg(("ResWordsFini() enter\n"));
 #if RENAMEKEY
   /* restore renamed keywords.
   * the keyword has to removed ( and readded ) from the hash table,
@@ -1481,8 +1477,17 @@ void ResWordsFini(void)
     LclFree(rencurr);
     rencurr = tmp;
   }
-  renamed_keys.head = NULL;
+  renamed_keys.head = renamed_keys.tail = NULL;
 #endif
+
+}
+
+void ResWordsFini(void)
+/***********************/
+{
+  int i;
+  int next;
+  ResWordsResetRenamed();
 
   /* reenter disabled keywords */
   for (i = Removed.Head; i != 0; i = next) {

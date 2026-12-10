@@ -1,0 +1,6 @@
+../src/plain_bin/jw217_04_overflow.asm(4) : Error A2237: Constant value too large: 100000000h
+../src/plain_bin/jw217_04_overflow.asm(5) : Error A2237: Constant value too large: 100000001h
+../src/plain_bin/jw217_04_overflow.asm(6) : Error A2237: Constant value too large: 200000002h
+../src/plain_bin/jw217_04_overflow.asm(7) : Error A2209: Count must be positive or zero
+../src/plain_bin/jw217_04_overflow.asm(8) : Error A2237: Constant value too large: FFFFFFFFFFFFFFFFh
+../src/plain_bin/jw217_04_overflow.asm(9) : Error A2237: Constant value too large: 100000001h

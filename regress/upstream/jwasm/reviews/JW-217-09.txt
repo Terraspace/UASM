@@ -1,0 +1,22 @@
+JW-217-09: raw clock ticks reported as milliseconds
+
+Confirmed assemble.c stored clock() in int and passed end-start directly
+to all three millisecond displays. Valid only at 1000 ticks/second;
+Linux typically uses 1000000. No upstream ASM fixture applies here.
+
+Use clock_t endpoints and one converted unsigned millisecond count for
+listing and both platform console branches. Conversion uses floating
+point to avoid integer multiplication overflow. Unsupported clock or
+reversed endpoints display zero; values beyond UINT_MAX ms saturate.
+This retains clock() semantics (platform-dependent CPU/elapsed measure),
+not a change to a wall-clock timer. Generated assembler code unaffected.
+
+Added validation/check_timing.py: extracts and compiles the actual C
+helper at 60,1000,1000000 ticks/sec. Checks whole/fractional seconds,
+sub-ms truncation, large endpoints beyond 32-bit, large deltas,
+saturation and clock failure. Passed using MSVC Windows and GCC Linux.
+Manual console/listing smoke checks also agree on the converted value.
+Existing EXP files unchanged.
+
+MSVC Windows/GCC Linux rebuilt; Go tests pass.
+Full suites on both: 1085 passed, 0 failed, 0 incomplete.
