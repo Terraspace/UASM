@@ -1,0 +1,18 @@
+JW-218-03 / TINY3: reproduced and fixed
+
+Original COFF source failed at .CODE (line 14): A2102 DGROUP undefined.
+AddToDgroup deliberately skips COFF/ELF, but .CODE still assumed CS:DGROUP
+for MODEL TINY. Restrict that tiny-model branch to other output formats;
+COFF/ELF use the existing code-segment/group resolution branch. MODEL
+FLAT already has its separate FLAT handling and is unchanged.
+
+Promoted original source into COFF, ELF and BIN groups, plus a named
+CUSTOM code-segment COFF variant. COFF instruction bytes match upstream:
+FF1D00000000C3. ELF has the same code and R_386_32 relocation at offset 2.
+BIN remains identical to pre-fix: FF1D08000000C3 plus seven zero bytes,
+with the six-byte data object at offset 8. Named COFF emits the same code
+in CUSTOM. No generated code changes outside correcting the assumption.
+Existing EXP files unchanged.
+
+MSVC Windows/GCC Linux rebuilt; Go tests pass.
+Full suites on both: 1096 passed, 0 failed, 0 incomplete.

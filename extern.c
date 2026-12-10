@@ -352,7 +352,10 @@ ret_code ExterndefDirective( int i, struct asm_tok tokenarray[] )
             QAddItem( &ModuleInfo.g.GlobalQueue, sym );
         }
 #else
-        if ( sym->state == SYM_INTERNAL && sym->ispublic == FALSE ) {
+        /* Decide visibility in pass one. Replaying EXTERNDEF must not
+         * override a later PROC PRIVATE or grow the public queue after
+         * the initial OMF header has reserved space for its records. */
+        if ( Parse_Pass == PASS_1 && sym->state == SYM_INTERNAL && sym->ispublic == FALSE ) {
             sym->ispublic = TRUE;
             AddPublicData( sym );
         }

@@ -1,0 +1,29 @@
+JW-218-06: reproduced in shared symbol handling and fixed
+
+EXTERNDEF promoted internal symbols to public on every pass. When it
+preceded PROC PRIVATE, replaying it on later passes overrode the private
+visibility selected in pass one. Whether FASTPASS saved the declaration
+therefore changed the final COFF/ELF symbol binding. Restrict promotion to
+PASS_1, equivalent to upstream moving this block into its pass-one branch.
+
+Four active fixtures cover COFF/ELF, EXTERNDEF before/after the first
+instruction (FASTPASS trigger), explicit private/public procedures,
+EXTERNDEF after a private definition, data before/after EXTERNDEF and
+repeated declarations. EXTERNDEF after a definition still makes it public
+in pass one; a later PROC PRIVATE still wins over an earlier EXTERNDEF.
+
+Verified pre-fix replay fixture incorrectly exported _private_before.
+Post-fix COFF keeps it static; ELF omits the unused private symbol.
+Both formats retain exactly the four expected public symbols:
+_public_before, _private_after, _data_before, _data_after.
+Linux debug -nfp full-pass assembly agrees with FASTPASS symbol tables.
+Code is three RET instructions (plus NOP in replay variant); data is
+12345678h,87654321h. Existing EXPs unchanged.
+
+A focused OMF smoke check using the replay fixture also reproduces the
+original corruption: pre-fix record chain fails at offset DFh; fixed
+output has 12 records, valid lengths/checksums and a final MODEND.
+No OMF coverage added to the main suite, consistent with project policy.
+
+Rebuilt MSVC Windows and GCC Linux; Go runner tests pass on both hosts.
+Full suites: 1102 passed, 0 failed, 0 incomplete on each host.

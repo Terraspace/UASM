@@ -1,0 +1,24 @@
+JW-218-04 / FASTCMS: crash already fixed; naming difference retained
+
+Current ms32_decorate checks sym->isproc before reading procinfo for both
+MS fastcall and vectorcall. Original source assembled successfully with
+-q -coff -Gr -zf0. No C change needed for the reported crash.
+
+Promoted original source unchanged into a dedicated fastcall_msc group
+with the required flags. Verified .text and .data bytes against upstream,
+and DIR32 relocations at offsets 4 and 10 resolve to the two data publics.
+Procedure @fproc1@4 is correctly decorated.
+
+Separate compatibility question: UASM's existing non-procedure fallback
+copies the name unchanged; JWasm applies UScoreMangler. Thus UASM emits
+dwPub1,dwPub2,_start versus _dwPub1,_dwPub2,__start upstream. Entry directive
+also differs accordingly (-entry:start vs -entry:_start). This audit does
+not assert that UASM's convention matches MASM; it preserves existing
+behaviour pending a separate interoperability review. No silent broad
+name-mangling change has been bundled with the crash check.
+
+Reused current Windows MSVC/Linux GCC builds; no assembler source changes.
+Existing EXP files unchanged.
+
+Go tests pass. Full Windows and Linux suites:
+1097 passed, 0 failed, 0 incomplete.

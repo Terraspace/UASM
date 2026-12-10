@@ -1,0 +1,18 @@
+JW-218-01: OMF debug format mismatch present and fixed
+
+omffixup.c's SYM_SEG branch contained a DebugMsg1 format with %s but no
+argument. Debug tracing can therefore read an indeterminate pointer.
+Removed the unmatched conversion, matching upstream. This is compiled
+out without DEBUG_OUT and has no effect on normal COFF/ELF/BIN output.
+No claim of reproducing a pre-fix crash: the format mismatch itself is
+conclusive, and an absent variadic argument is nondeterministic.
+
+Added a standalone OMF segment-target smoke source and Python check for
+a DEBUG_OUT executable. Linux debug build with -dt reached the actual
+SYM_SEG branch, printed the exact clean trace and generated an object.
+The check excludes the source-comment text when matching the trace.
+This does not restore OMF coverage to the main supported-output suite.
+Existing EXP files unchanged.
+
+MSVC Windows/GCC Linux release rebuilds and Go tests pass.
+Full suites on both: 1089 passed, 0 failed, 0 incomplete.

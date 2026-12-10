@@ -1,0 +1,33 @@
+JW-218-08 / UNDEF2: original bug already fixed in UASM
+
+UASM get_operand already checks SYM_UNDEFINED before adding a symbol to
+TAB_UNDEF and substitutes nullmbr for a defined symbol after a dot on an
+unknown structured variable. Thus the local/procedure linked lists are
+not overwritten in the reported case. No C change required.
+
+Original UNDEF2 reports only A2102 for dds at line 30, with or without
+listing. Repeated references (including dds.P1 and an unknown member)
+report only the five missing-base errors and terminate normally.
+Defined and forward-defined dds variants produce identical 40-byte BINs.
+Disassembly confirms dwSize local is [ebp-8], distinct from dds.dwSize
+at binary offset 20h. Local table retains dwFirst/dwSize/dwThird at
+-4/-8/-12, and P1 remains a procedure.
+
+Four fixtures promoted into plain_bin, comparing exact BIN/ERR outputs.
+validation/check_undef_member_listing.py separately enables -Fl -Sa,
+requires completion within 10 seconds and checks diagnostics and local/
+procedure table contents. Passed Windows release, Linux release and
+Linux debug -nfp full-pass runs.
+
+Full listing baselines were intentionally not retained: an unrelated
+existing generated-prologue listing overwrite differs by 2-3 characters
+between Windows/Linux (CRLF/LF layout). Initial suites showed only those
+four listing differences; code and diagnostics matched. The timed
+semantic listing check covers this bug without ignoring arbitrary text
+in the general listing comparator or changing unrelated listing code.
+
+Existing EXP files unchanged. Current MSVC/GCC builds reused because no
+assembler source changed for this item.
+
+Final full Windows and Linux suites: 1109 passed, 0 failed, 0 incomplete.
+Go runner tests passed on both hosts.

@@ -1,0 +1,22 @@
+JW-218-07 / INVOKE56: reproduced and fixed
+
+8086 lacks PUSH immediate. INVOKE synthesizes MOV/XOR AX and PUSH AX,
+tracking whether AX/AH are known zero to avoid redundant clears.
+Loading a nonzero WORD failed to invalidate those flags. The original
+second call therefore pushed 199 for the first argument instead of 0.
+Invalidate both flags after the WORD MOV, matching the upstream fix.
+The adjacent DWORD low-word MOV had the same stale-state issue; fixed
+that path as well (e.g. Mixed,0,12345678h,0 pushed 5678h instead of 0).
+Changes are restricted to the pre-80186 immediate/address argument path.
+
+Promoted original INVOKE56 source; its 34-byte binary exactly matches the
+pinned upstream EXP. Added alternating zero/nonzero WORD tests including
+1,100h,-1, and mixed DWORD values 12345678h,10000h,1. Independently decoded
+and simulated the emitted MOV/XOR/PUSH sequence through every call,
+checking all argument words. All-zero calls still clear AX only once.
+An 80186 version of the original fixture remains byte-identical to the
+pre-fix build, using PUSH immediate instead of the affected AX path.
+Existing EXP files unchanged.
+
+Rebuilt Windows MSVC and Linux GCC; Go runner tests pass on both.
+Full suites on both hosts: 1105 passed, 0 failed, 0 incomplete.

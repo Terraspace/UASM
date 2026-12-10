@@ -462,49 +462,49 @@ Review: already working; three active regression cases. See [evidence](reviews/J
 
 ### JW-218-01
 
-- [ ] omffixup.c, debug version only: a superfluous %s in a debug display may have caused an exception for output format omf.
+- [x] omffixup.c, debug version only: a superfluous %s in a debug display may have caused an exception for output format omf.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L154).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-218-02
 
-- [ ] invoke directive: vararg parameter now rejected if used as argument; see vararg1.asm.
+- [x] invoke directive: vararg parameter now rejected if used as argument; see vararg1.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L156).
 - [error/VARARG1.ASM](snapshot/error/VARARG1.ASM) Â· [EXP](snapshot/error/VARARG1.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-218-03
 
-- [ ] don't add "assume cs:dgroup" in tiny model if format is coff/elf or model is flat; see tiny3.asm.
+- [x] don't add "assume cs:dgroup" in tiny model if format is coff/elf or model is flat; see tiny3.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L158).
 - [coff/TINY3.ASM](snapshot/coff/TINY3.ASM) Â· [EXP](snapshot/coff/TINY3.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-218-04
 
-- [ ] default fastcall for 32-bit (MS style) caused a GPF for non-proc symbols; see fastcms.asm.
+- [x] default fastcall for 32-bit (MS style) caused a GPF for non-proc symbols; see fastcms.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L160).
 - [coff/FASTCMS.ASM](snapshot/coff/FASTCMS.ASM) Â· [EXP](snapshot/coff/FASTCMS.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-218-05
 
-- [ ] listing: when segment directive created a list entry, the offset size may have been wrong.
+- [x] listing: when segment directive created a list entry, the offset size may have been wrong.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L162).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-218-06
 
-- [ ] omf format: externdef may have caused a PUBDEF record to be written in pass 2, resulting in an invalid object module.
+- [x] omf format: externdef may have caused a PUBDEF record to be written in pass 2, resulting in an invalid object module.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L164).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-218-07
 
-- [ ] invoke directive: if cpu was 8086, and the argument was a constant 0, a wrong value may have been pushed; see invoke56.asm.
+- [x] invoke directive: if cpu was 8086, and the argument was a constant 0, a wrong value may have been pushed; see invoke56.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L166).
 - [bin/INVOKE56.ASM](snapshot/bin/INVOKE56.ASM) Â· [EXP](snapshot/bin/INVOKE56.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-218-08
 
-- [ ] jwasm may have entered an infinite loop if a structured variable wasn't defined (yet), but a member name matched a local name; see undef2.asm.
+- [x] jwasm may have entered an infinite loop if a structured variable wasn't defined (yet), but a member name matched a local name; see undef2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L168).
 - [error/UNDEF2.ASM](snapshot/error/UNDEF2.ASM) Â· [EXP](snapshot/error/UNDEF2.EXP) Â· **not_run** Â· no same-name UASM source.
 

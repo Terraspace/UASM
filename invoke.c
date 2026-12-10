@@ -3699,6 +3699,12 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 				//} else if ( opnd.mem_type == MT_EMPTY ) { /* v2.10: a TYPE may return mem_type != MT_EMPTY! */
 			}
 			else if (opnd.kind == EXPR_CONST || opnd.mem_type == MT_EMPTY) {
+                /* A bare VARARG marker is not a single argument value. Explicit
+                 * memory operands/ADDR are handled by their normal paths. */
+                if (opnd.sym && opnd.sym->state == SYM_STACK && opnd.sym->is_vararg) {
+                    EmitErr(INVOKE_ARGUMENT_TYPE_MISMATCH, reqParam + 1);
+                    return NOT_ERROR; /* argument exists; avoid cascading errors */
+                }
                 /* OFFSET retains the referenced segment's address width;
                  * unlike ADDR, it must not silently adopt the parameter size. */
                 if (opnd.kind == EXPR_ADDR && opnd.instr == T_OFFSET && opnd.sym)
@@ -4271,6 +4277,8 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 					case 2:
 						if (opnd.value != 0 || opnd.kind == EXPR_ADDR) {
 							AddLineQueueX(" mov %r, %s", T_AX, fullparam);
+							/* AX no longer has a known zero value. */
+							*r0flags &= ~(R0_H_CLEARED | R0_X_CLEARED);
 						}
 						else {
 							if (!(*r0flags & R0_X_CLEARED)) {
@@ -4287,6 +4295,8 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 						AddLineQueueX(" push %r", T_AX);
 						if (opnd.uvalue != 0 || opnd.kind == EXPR_ADDR) {
 							AddLineQueueX(" mov %r, %r (%s)", T_AX, T_LOWWORD, fullparam);
+							/* AX no longer has a known zero value. */
+							*r0flags &= ~(R0_H_CLEARED | R0_X_CLEARED);
 						}
 						else {
 							*r0flags |= R0_H_CLEARED | R0_X_CLEARED;

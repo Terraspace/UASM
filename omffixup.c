@@ -277,7 +277,7 @@ static int omf_fill_logref( const struct fixup *fixup, struct logref *lr )
 
     } else if( sym->state == SYM_SEG ) {
 
-        DebugMsg1(("omf_fill_logref: sym->state is SYM_SEG %s\n" ));
+        DebugMsg1(("omf_fill_logref: sym->state is SYM_SEG\n" ));
         lr->target = TARGET_SEG;
         lr->target_datum = GetSegIdx( sym );
         if( fixup->frame_type != FRAME_NONE ) {

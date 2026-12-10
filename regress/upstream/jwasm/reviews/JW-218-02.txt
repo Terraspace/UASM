@@ -1,0 +1,20 @@
+JW-218-02 / VARARG1: reproduced and fixed
+
+Original upstream case was accepted. a2:VARARG is a marker for unnamed
+arguments, not a single value nor an automatically forwarded argument
+list. The original INVOKE pr1,a1,a2 now emits exactly one A2145 argument 2
+mismatch at line 18, matching upstream.
+
+In the constant/unsized operand path, reject SYM_STACK/is_vararg operands
+before ABI-specific dispatch and code emission. Return NOT_ERROR after
+reporting the error because the argument exists (avoids false missing
+argument diagnostics). Explicitly sized memory and ADDR paths unchanged.
+
+Coverage: original source (line endings normalized), Win64 fixed and
+vararg destinations (A2145 argument 1/2), and a positive 32-bit variadic
+caller supplying explicit values. Positive binary is byte-identical to
+pre-fix output: right-to-left pushes, CALLs and ADD ESP,12 cleanup.
+Existing EXP files unchanged.
+
+MSVC Windows/GCC Linux rebuilt; Go tests pass.
+Full suites on both: 1092 passed, 0 failed, 0 incomplete.

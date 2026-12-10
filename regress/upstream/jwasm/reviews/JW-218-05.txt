@@ -1,0 +1,19 @@
+JW-218-05: variable-width listing issue does not apply
+
+Upstream moved SetOfssize before LstWrite when opening a segment so
+four/eight-digit formatting used the new segment mode. UASM retains the
+old ordering but its LSTTYPE_LABEL listing always uses %08X, independent
+of offset size. No code change needed for the reported width defect.
+
+Added a listing/binary fixture entering USE16/USE32/USE64 then reopening
+each at nonzero offsets. Independently checked all six opening listings:
+00000000,00000000,00000000,00000001,00000002,00000003. Emitted bytes are
+90h through 98h in order. No upstream named fixture was supplied.
+Existing EXP files unchanged; reused current Windows MSVC/Linux GCC builds.
+
+This check does not address the separate omission of ENDS listing rows
+in pass one; upstream later altered that behaviour. Scope here is the
+opening segment listing width and offset.
+
+Validation: full Windows MSVC and Linux GCC regression suites both passed:
+1098 passed, 0 failed, 0 incomplete. Go runner tests passed on both hosts.

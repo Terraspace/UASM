@@ -278,7 +278,10 @@ ret_code SimplifiedSegDir( int i, struct asm_tok tokenarray[] )
         
 		SetSimSeg( SIM_CODE, name );
 
-        if( ModuleInfo.model == MODEL_TINY ) {
+        /* COFF/ELF do not create DGROUP, even with MODEL TINY. */
+        if( ModuleInfo.model == MODEL_TINY &&
+            Options.output_format != OFORMAT_COFF &&
+            Options.output_format != OFORMAT_ELF ) {
             /* v2.05: add the named code segment to DGROUP */
             if ( name )
                 AddToDgroup( SIM_CODE, name );

@@ -2424,8 +2424,16 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-218-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L154"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L154",
+    "review": {
+      "outcome": "Removed unmatched %s from debug-only OMF segment-target trace. Release output unchanged.",
+      "active_tests": [
+        "validation/omf_debug_segment.asm",
+        "validation/check_omf_debug.py"
+      ],
+      "evidence": "reviews/JW-218-01.txt"
+    }
   },
   {
     "version": "2.18",
@@ -2446,8 +2454,17 @@
     ],
     "missing_references": [],
     "id": "JW-218-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L156"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L156",
+    "review": {
+      "outcome": "Reject a bare procedure VARARG marker used as an INVOKE argument before ABI handling or code emission.",
+      "active_tests": [
+        "plain_bin/jw218_02_vararg1.asm",
+        "plain_bin/jw218_02_explicit.asm",
+        "win64/jw218_02_vararg.asm"
+      ],
+      "evidence": "reviews/JW-218-02.txt"
+    }
   },
   {
     "version": "2.18",
@@ -2468,8 +2485,18 @@
     ],
     "missing_references": [],
     "id": "JW-218-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L158"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L158",
+    "review": {
+      "outcome": "Do not assume CS:DGROUP for tiny-model COFF/ELF; retain code-segment assumption and BIN grouping.",
+      "active_tests": [
+        "coff/jw218_03_tiny3.asm",
+        "coff/jw218_03_named.asm",
+        "elf/jw218_03_tiny3.asm",
+        "plain_bin/jw218_03_tiny3.asm"
+      ],
+      "evidence": "reviews/JW-218-03.txt"
+    }
   },
   {
     "version": "2.18",
@@ -2490,8 +2517,15 @@
     ],
     "missing_references": [],
     "id": "JW-218-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L160"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L160",
+    "review": {
+      "outcome": "UASM already guards MS fastcall procedure metadata access with isproc. Existing non-procedure naming differs from JWasm and is retained, not certified MASM-compatible.",
+      "active_tests": [
+        "fastcall_msc/jw218_04_fastcms.asm"
+      ],
+      "evidence": "reviews/JW-218-04.txt"
+    }
   },
   {
     "version": "2.18",
@@ -2501,8 +2535,15 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-218-05",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L162"
+    "review_status": "not_applicable",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L162",
+    "review": {
+      "outcome": "UASM listing prints segment offsets at fixed eight-digit width; stale offset-size state cannot cause the upstream width error. Added mixed-mode coverage.",
+      "active_tests": [
+        "equate_listing/jw218_05_segments.asm"
+      ],
+      "evidence": "reviews/JW-218-05.txt"
+    }
   },
   {
     "version": "2.18",
@@ -2512,8 +2553,18 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-218-06",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L164"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L164",
+    "review": {
+      "outcome": "EXTERNDEF public promotion restricted to pass one; fixes shared COFF/ELF visibility differences under FASTPASS and OMF header corruption.",
+      "active_tests": [
+        "coff/jw218_06_early.asm",
+        "coff/jw218_06_replay.asm",
+        "elf/jw218_06_early.asm",
+        "elf/jw218_06_replay.asm"
+      ],
+      "evidence": "reviews/JW-218-06.txt"
+    }
   },
   {
     "version": "2.18",
@@ -2543,8 +2594,17 @@
     ],
     "missing_references": [],
     "id": "JW-218-07",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L166"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L166",
+    "review": {
+      "outcome": "Invalidate AX/AH zero-state flags after 8086 INVOKE constant/address loads, including the adjacent DWORD low-word path.",
+      "active_tests": [
+        "plain_bin/jw218_07_invoke56.asm",
+        "plain_bin/jw218_07_mixed.asm",
+        "plain_bin/jw218_07_186.asm"
+      ],
+      "evidence": "reviews/JW-218-07.txt"
+    }
   },
   {
     "version": "2.18",
@@ -2565,8 +2625,18 @@
     ],
     "missing_references": [],
     "id": "JW-218-08",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L168"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L168",
+    "review": {
+      "outcome": "Existing defined-symbol guard and null-member fallback prevent UNDEF2 corruption/hang. Added negative, repeated/procedure-name and positive forward-reference coverage plus timed listing validation.",
+      "active_tests": [
+        "plain_bin/jw218_08_undef2.asm",
+        "plain_bin/jw218_08_repeated.asm",
+        "plain_bin/jw218_08_defined.asm",
+        "plain_bin/jw218_08_forward.asm"
+      ],
+      "evidence": "reviews/JW-218-08.txt"
+    }
   },
   {
     "version": "2.19",
