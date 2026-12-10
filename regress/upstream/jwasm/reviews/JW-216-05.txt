@@ -1,0 +1,29 @@
+JW-216-05 / INVOKE45/46: FAR PTR ADDR variadic arguments
+
+Both reproduce missing segment pushes. Include explicit MT_FAR varargs
+in both direct and indirect ADDR paths. Count segment bytes when emitted;
+count the offset separately at the common exit, avoiding double counting.
+Verified DS globals, SS locals, CS code data, near arguments unchanged,
+and cleanup of 8 bytes (USE16) / 16 bytes (USE32) at each of three calls.
+
+INVOKE45 promoted unchanged. Load image matches upstream except UASM's
+existing ADD SP,-4 versus SUB SP,4 local-allocation encoding.
+INVOKE46 adapted only by replacing its unrelated USE16 startup harness
+with END start32. Actual string addresses and all three cleanup values
+were independently verified against the resulting loaded image.
+
+FOLLOW-UP, NOT FIXED: Original INVOKE46 interposes an ungrouped _TEXT16
+segment among DGROUP segments. Resulting string offsets are 6Ch/8Ch,
+whereas strings physically lie at image offsets 78h/98h (group base 0).
+The upstream EXP uses the latter values. The map also inherits this
+layout inconsistency. Investigate grouped-segment layout when an ungrouped
+segment intervenes; original snapshot is the reproducer. Do not bless the
+original incorrect addresses as expected output. Separate from FAR PTR
+handling; active test omits that harness, original snapshot unchanged.
+
+Windows MSVC and Linux GCC rebuilt; Go tests pass. Full suites on each:
+1039 passed, 0 failed, 0 incomplete. Existing EXP baselines unchanged.
+
+FOLLOW-UP RESOLVED: see group-gap.txt. Original INVOKE46 restored unchanged
+in the active suite; the complete loaded image now matches upstream except
+for the equivalent existing ADD ESP,-4 versus SUB ESP,4 encoding.

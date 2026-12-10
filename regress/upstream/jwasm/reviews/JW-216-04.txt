@@ -1,0 +1,16 @@
+JW-216-04 / INVOKE42.ASM and INVOKE44.ASM: OFFSET argument widths
+
+Both originals silently assembled as MZ before the fix. The non-ADDR
+argument branch assigned the parameter size to OFFSET expressions whose
+memory type was empty. Recover the symbol's offset size instead, leaving
+ordinary constants unchanged and using existing INVOKE type checks.
+
+Original sources promoted unchanged. INVOKE42 now reports A2145 at line
+32; INVOKE44 reports A2145 at line 22, exactly matching upstream diagnostics
+apart from source filenames. Matching-width USE16/USE32 OFFSET and
+OFFSET+constant calls are covered by a positive MZ control; its output
+is byte-identical before and after. Its expected A4205 no-stack warning
+is recorded. Existing ADDR and 64-bit tests remain unchanged and pass.
+
+Windows MSVC and Linux GCC rebuilt; Go tests pass. Full suites on both:
+1037 passed, 0 failed, 0 incomplete. No existing EXP baselines changed.

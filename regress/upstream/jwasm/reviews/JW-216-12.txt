@@ -1,0 +1,22 @@
+JW-216-12 / PE12: empty relocation section already omitted
+
+The historical bug reserved file space for .reloc when relocations were
+requested but the source contained no absolute addresses requiring them.
+No C change required in current UASM. pe_set_base_relocs computes zero
+size, section emission ignores empty segments, and the actual emitted
+section count is maintained (also covered by JW-216-09's recent fix).
+
+Promoted the original pinned PE12.ASM unchanged, plus a minimal PE32+
+relative-call-only counterpart. Independently parsed both executable
+headers and checked every code byte, raw padding, section count, raw
+extent and SizeOfImage. Both files are 1024 bytes with one .text section:
+512-byte headers and 512-byte raw text; SizeOfImage 2000h. No .reloc
+section or relocation payload. The relocation directory has zero size;
+its existing nonzero RVA is retained. Header table padding also remains.
+No claim of broader PE metadata cleanup is made by this test.
+Existing JW-216-09/10 tests retain real relocations as positive controls.
+Existing EXP files unchanged; reused current Windows MSVC/Linux GCC
+binaries because no assembler source changed.
+
+Go tests pass. Full Windows and Linux suites:
+1067 passed, 0 failed, 0 incomplete.

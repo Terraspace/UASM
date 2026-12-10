@@ -1,0 +1,15 @@
+JW-216-07 / EXTERN16.ASM: incompatible symbol state in EXTERNDEF
+
+Original silently accepted: default case mapping makes hInstance collide
+with typedef HINSTANCE. Add state validation after qualified type parsing
+and new/undefined symbol creation, before existing-symbol type processing.
+Accept internal/external symbols; reject all other existing symbol states.
+Original now reports A2175 at line 10 (upstream diagnostic number A2174).
+
+Three COFF fixtures: unchanged original, struct/record/segment collisions,
+and case-sensitive typedef/variable names with repeated EXTERNDEF and
+internal definitions before/after EXTERNDEF. Positive object is identical
+to the pre-fix output after ignoring its four-byte COFF timestamp.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites on both:
+1050 passed, 0 failed, 0 incomplete. Existing EXP baselines unchanged.

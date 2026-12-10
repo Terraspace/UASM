@@ -1,0 +1,26 @@
+JW-216-06 / INVOKE47-52: pointer-distance argument matching
+
+Before: 47/50/51/52 falsely rejected valid pointer arguments. 49 already
+passed; 48 correctly rejected both near-to-far arguments (retain behavior).
+MT_PTR needs declaration-specific size rather than memory-model defaults.
+External symbols use distance/offset-size metadata. Internal variables,
+parameters and locals use stored size; members use member size; arrays
+use one element. Keep offset size unspecified until this decision.
+
+Two additional emission issues exposed by 50/52 addressed narrowly:
+- MT_PTR memory arguments bypass the 32-bit small-structure special path;
+  a far32 pointer's segment word is at +4, not +6. General sized copying
+  retains the required stack padding. Code matches upstream 50 exactly.
+- EXPR_CONST MT_PTR arguments emit their evaluated integer after argument
+  checking, rather than passing a pointer cast to PUSH. 52 emits a DWORD
+  memory push for pFunc1 and a DWORD zero push for PF16 PTR 0.
+
+All six sources promoted unchanged. Original OMF 52 runs as COFF instead,
+exercising external-pointer metadata without OMF coverage. 47's binary is
+upstream-exact. 49/51 differ only by equivalent ADD ESP/SP,-N versus SUB
+ESP/SP,N local allocations. 48 reports two A2145 errors at original line
+23. 50 .text matches upstream; 52 .text independently checked, including
+memory load and immediate zero plus call relocations in the COFF fixture.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Both full suites:
+1047 passed, 0 failed, 0 incomplete. Existing EXP baselines unchanged.

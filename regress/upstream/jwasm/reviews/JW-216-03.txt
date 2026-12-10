@@ -1,0 +1,19 @@
+JW-216-03 / INVOKE41.ASM and INVOKE43.ASM: mixed-mode ADDR pushes
+
+Both reproduced. INVOKE41 emitted 66 68 imm16 in USE32 while the called
+procedure uses RETN 4. INVOKE43 emitted 66 68 imm32 in USE16 with RETN 2.
+Recover unspecified operand offset size from the symbol for fixed as well
+as variadic parameters. Restrict 16-to-32 widening to a four-byte current
+word size, preserving the existing legacy 64-bit LEA RAX/PUSH RAX path.
+Add explicit PUSHW for a fixed 32-bit address passed in 16-bit code.
+
+Original sources promoted unchanged to mz tests. INVOKE41 emits PUSH imm32
+and its entire MZ file matches upstream INVOKE41.EXP byte-for-byte.
+INVOKE43 emits PUSH imm16 (68 08 00), matching RETN 2. Data is at load-image
+offset 28h, DGROUP paragraph base 20h, giving the expected offset 8.
+UASM emits no warning for that fitting address; upstream error fixture
+contains a warning. It is tested as a positive MZ binary in UASM.
+
+Windows MSVC and Linux GCC rebuilt; Go tests pass. Both full suites:
+1034 passed, 0 failed, 0 incomplete. Existing baselines unchanged,
+including legacy 64-bit address/argument-conflict regression coverage.

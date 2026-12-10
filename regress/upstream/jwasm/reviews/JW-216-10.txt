@@ -1,0 +1,18 @@
+JW-216-10 / PE11 BSS file bloat: already covered
+
+No assembler change required. CalcOffset advances virtual position but
+not physical file offset for PE BSS; the writer omits BSS contents even
+when initialized .reloc follows. Existing JW-216-09 fixtures cover 16-byte
+and 1 KiB tails plus standalone BSS.
+
+Add 1 MiB merged and standalone variants. Independently parsed headers,
+section raw/virtual sizes, relocation directory/block, operand address and
+SizeOfImage. Compared raw layout against the 1 KiB controls:
+merged: virtual size 100004h, file 2048 bytes, reloc raw 600h/RVA 103000h;
+standalone: virtual size 100000h, file 1536 bytes, reloc raw 400h/RVA 102000h.
+File sizes and raw positions unchanged as BSS grows; initialized .reloc
+remains present and mapped beyond BSS virtually. Existing EXP unchanged.
+
+Reused current Windows MSVC and Linux GCC binaries (no C changes).
+Go tests pass; full suites on both platforms:
+1062 passed, 0 failed, 0 incomplete.

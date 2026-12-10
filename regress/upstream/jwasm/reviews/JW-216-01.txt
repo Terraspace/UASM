@@ -1,0 +1,22 @@
+JW-216-01 / GRPALIGN.ASM: MZ binary-map group offsets
+
+Reproduced: _DATA/_BSS/STACK RVAs displayed as 0/8/208h instead of
+8/10h/210h. Add the group image offset to the displayed MZ segment RVA.
+Change is confined to SECTORMAP listing output and SFORMAT_MZ.
+
+Promoted original source with .nolist added, plus a paragraph-aligned
+control with 24 bytes of code padding. The control map shows data/BSS/stack
+at 20h/30h/230h. Both executables are byte-identical before/after the fix.
+Independently checked MZ header size (20h), loaded code/data lengths,
+and MOV DX,0010h referring to buffer within the DGROUP paragraph frame.
+Map output agrees with segment file positions minus the MZ header.
+
+Separate issue observed, not changed here: listing large uninitialized
+BSS data produces malformed source-listing lines whose spacing differs
+between Windows CRLF and Linux LF hosts. .nolist suppresses those source
+lines while retaining the binary map and symbol listing under test.
+Original upstream snapshot remains unchanged.
+
+New mz_listing group uses -q -mz -Fl and checks both .exe and .lst.
+Existing EXP baselines unchanged. Windows MSVC and Linux GCC rebuilt;
+Go tests pass; full suites: 1032 passed, 0 failed, 0 incomplete on each.

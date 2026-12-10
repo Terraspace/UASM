@@ -3543,7 +3543,8 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 				return(NOT_ERROR);
 		}
 		if (opnd.kind == EXPR_REG || opnd.indirect) {
-			if (curr->sym.isfar || psize == fptrsize) {
+			if (curr->sym.isfar || psize == fptrsize ||
+                (curr->sym.is_vararg && opnd.mem_type == MT_FAR)) {
 				DebugMsg1(("PushInvokeParam: far ptr, %s isfar=%u, psize=%u, fptrsize=%u\n", curr->sym.name, curr->sym.isfar, psize, fptrsize));
 				if (opnd.sym && opnd.sym->state == SYM_STACK)
 					GetResWName(T_SS, buffer);
@@ -3552,6 +3553,8 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 				else
 					GetResWName(T_DS, buffer);
 				AddLineQueueX(" push %s", buffer);
+                if (curr->sym.is_vararg)
+                    size_vararg += CurrWordSize;
         }
       /* this is a fix for ADDR in DELPHI v2.29 */
       if (proc->sym.langtype == LANG_DELPHICALL)
@@ -3576,7 +3579,8 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 			* ( parameter might be near32 in a 16-bit environment )
 			*/
 			//if ( curr->sym.isfar || psize == fptrsize ) {
-			if (curr->sym.isfar || psize > (2 << curr->sym.Ofssize)) {
+			if (curr->sym.isfar || psize > (2 << curr->sym.Ofssize) ||
+                (curr->sym.is_vararg && opnd.mem_type == MT_FAR)) {
 
 				short sreg;
 				sreg = GetSegmentPart(&opnd, buffer, fullparam);
@@ -3590,6 +3594,8 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 				}
 				else
 					AddLineQueueX(" push %s", buffer);
+                if (curr->sym.is_vararg)
+                    size_vararg += CurrWordSize;
 			}
 			/* push offset part of address */
 			if ((ModuleInfo.curr_cpu & P_CPU_MASK) < P_186) {
@@ -3598,13 +3604,18 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 				*r0flags |= R0_USED;
 			}
 			else {
-				if (curr->sym.is_vararg && opnd.Ofssize == USE_EMPTY && opnd.sym)
-					opnd.Ofssize = GetSymOfssize(opnd.sym);
+                /* The evaluator may leave the address size unspecified.
+                 * Recover it for mixed-mode ADDR arguments as well as varargs. */
+                if (opnd.Ofssize == USE_EMPTY && opnd.sym) {
+                    uint_8 address_size = GetSymOfssize(opnd.sym);
+                    if (curr->sym.is_vararg || CurrWordSize != (2 << address_size))
+                        opnd.Ofssize = address_size;
+                }
 				/* v2.04: expand 16-bit offset to 32
 				* v2.11: also expand if there's an explicit near32 ptr requested in 16-bit
 				*/
 				//if ( opnd.Ofssize == USE16 && CurrWordSize > 2 ) {
-				if ((opnd.Ofssize == USE16 && CurrWordSize > 2) ||
+				if ((opnd.Ofssize == USE16 && CurrWordSize == 4) ||
 					(curr->sym.Ofssize == USE32 && CurrWordSize == 2)) {
 					AddLineQueueX(" pushd %r %s", T_OFFSET, fullparam);
 				}
@@ -3612,6 +3623,9 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 					(curr->sym.isfar || Ofssize == USE16)) { /* v2.11: added */
 					AddLineQueueX(" pushw %r %s", T_OFFSET, fullparam);
 				}
+                else if (CurrWordSize == 2 && opnd.Ofssize == USE32 && !curr->sym.is_vararg) {
+                    AddLineQueueX(" pushw %r %s", T_OFFSET, fullparam);
+                }
 				else {
 #if AMD64_SUPPORT
                     /* PUSH has no imm64 form. Materialize legacy 64-bit
@@ -3631,7 +3645,7 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 			}
 		}
 		if (curr->sym.is_vararg) {
-			size_vararg += CurrWordSize + (curr->sym.isfar ? CurrWordSize : 0);
+			size_vararg += CurrWordSize;
 			DebugMsg1(("PushInvokeParm(%u): new value of size_vararg=%u [CurrWordSize=%u]\n", reqParam, size_vararg, CurrWordSize));
 		}
 	}
@@ -3685,7 +3699,12 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 				//} else if ( opnd.mem_type == MT_EMPTY ) { /* v2.10: a TYPE may return mem_type != MT_EMPTY! */
 			}
 			else if (opnd.kind == EXPR_CONST || opnd.mem_type == MT_EMPTY) {
-				asize = psize;
+                /* OFFSET retains the referenced segment's address width;
+                 * unlike ADDR, it must not silently adopt the parameter size. */
+                if (opnd.kind == EXPR_ADDR && opnd.instr == T_OFFSET && opnd.sym)
+                    asize = 2 << GetSymOfssize(opnd.sym);
+                else
+                    asize = psize;
 				/* v2.04: added, to catch 0-size params ( STRUCT without members ) */
 				if (psize == 0) {
 					if (curr->sym.is_vararg == FALSE) {
@@ -3705,9 +3724,23 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 					opnd.instr == EMPTY &&
 					(opnd.mem_type == MT_NEAR || opnd.mem_type == MT_FAR))
 					goto push_address;
-				if (opnd.Ofssize == USE_EMPTY)
-					opnd.Ofssize = ModuleInfo.Ofssize;
-				asize = SizeFromMemtype(opnd.mem_type, opnd.Ofssize, opnd.type);
+                /* Pointer distance is declaration-specific, not the model default.
+                 * Internal symbols store their size; external pointers retain
+                 * distance/offset-size metadata. Members and arrays need one element. */
+                if (opnd.kind == EXPR_ADDR && opnd.mem_type == MT_PTR && opnd.sym) {
+                    if (opnd.sym->state == SYM_EXTERNAL)
+                        asize = SizeFromMemtype(opnd.sym->isfar ? MT_FAR : MT_NEAR,
+                            opnd.Ofssize != USE_EMPTY ? opnd.Ofssize : opnd.sym->Ofssize, NULL);
+                    else {
+                        struct asym *item = opnd.mbr ? opnd.mbr : opnd.sym;
+                        asize = item->isarray && item->total_length
+                            ? item->total_size / item->total_length : item->total_size;
+                    }
+                } else {
+                    if (opnd.Ofssize == USE_EMPTY)
+                        opnd.Ofssize = ModuleInfo.Ofssize;
+                    asize = SizeFromMemtype(opnd.mem_type, opnd.Ofssize, opnd.type);
+                }
 			}
 			else {
 				if (opnd.sym != NULL)
@@ -3798,7 +3831,7 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 				}
 
 				/* UASM 2.49 32bit struct size for invoke fix */
-				if (ModuleInfo.Ofssize != USE32)
+				if (ModuleInfo.Ofssize != USE32 || opnd.mem_type == MT_PTR)
 					goto only64;
 				if (asize == 5) {
 					if (pushsize == 4) {
@@ -4184,6 +4217,11 @@ static int PushInvokeParam(int i, struct asm_tok tokenarray[], struct dsym *proc
 
 			}
 			else { /* constant value */
+
+                /* A pointer cast on an immediate describes the argument, not
+                 * a memory operand for the generated PUSH instruction. */
+                if (opnd.kind == EXPR_CONST && opnd.mem_type == MT_PTR)
+                    sprintf(fullparam, "0%" I64_SPEC "Xh", opnd.value64);
 
 				   /* v2.06: size check */
 				if (psize) {

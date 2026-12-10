@@ -1,0 +1,15 @@
+JW-216-08 / DSIZE.ASM: default data-pointer distance
+
+Original failed with A2071 on LDS BX,stringptrs (line 28). GetQualifiedType
+left LABEL PTR BYTE near under compact model. When pointer distance is
+not explicit and the pointee is not special/code, inherit SIZE_DATAPTR
+for the current model before computing pointer size.
+
+Original source promoted unchanged. Its MZ executable matches upstream
+DSIZE.EXP byte-for-byte. Six additional BIN fixtures check LABEL PTR BYTE,
+TYPEDEF PTR BYTE and explicit NEAR/FAR: tiny/small/medium emit 02 02 02 04;
+compact/large/huge emit 04 04 02 04. These expected sizes were independently
+asserted before promoting outputs. Existing EXP baselines unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites on each:
+1057 passed, 0 failed, 0 incomplete.

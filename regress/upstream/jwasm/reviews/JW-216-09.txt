@@ -1,0 +1,23 @@
+JW-216-09 / PE11.ASM: PE data/BSS section merging
+
+Original produced four sections: .text/.data/.bss/.reloc. Raw BSS was
+already omitted, so file-bloat behavior was not reproduced. Reuse the
+initialized DATA section grouping index for following BSS when nonempty
+initialized data exists. Preserve standalone BSS otherwise. Merged section
+retains initialized-data characteristics rather than adding CNT_UNINITIALIZED_DATA.
+Count actually emitted sections rather than preallocated table slots.
+
+Original PE11 promoted unchanged. Additional variants use a 16-byte BSS
+tail and no initialized data. Independently parsed PE headers, sections,
+code operand and base-relocation block before accepting expected files:
+- PE11: three sections; .data RVA 2000h, virtual size 404h, raw size 200h;
+  data begins AA 55 AA 55, var2 address imagebase+2004h; .reloc RVA 3000h.
+- Small tail: virtual size 14h, same raw size; no added BSS file payload.
+- BSS-only: .bss virtual size 400h, zero raw size/pointer; .reloc follows
+  initialized code in file without a BSS gap.
+All cases retain relocation type HIGHLOW at code RVA 1001h, and file size
+ends at the last section's raw boundary. Original and small file size
+2048; BSS-only 1536. Existing EXP baselines unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites on both:
+1060 passed, 0 failed, 0 incomplete.

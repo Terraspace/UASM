@@ -302,40 +302,42 @@ For each row: reproduce â†’ inspect output and upstream source â†’ est
 
 ### JW-216-01
 
-- [ ] format mz: in the binary map of listings, the RVA of segments belonging to a group may have been incorrect, since the group's align adjustment was ignored; see grpalign.asm.
+- [x] format mz: in the binary map of listings, the RVA of segments belonging to a group may have been incorrect, since the group's align adjustment was ignored; see grpalign.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L231).
 - [listmz/GRPALIGN.ASM](snapshot/listmz/GRPALIGN.ASM) Â· [EXP](snapshot/listmz/GRPALIGN.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-216-02
 
-- [ ] symbol $ is internally marked as assembly-time variable - this caused fixup problems in OMF format; see fixup6.asm.
+- [x] symbol $ is internally marked as assembly-time variable - this caused fixup problems in OMF format; see fixup6.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L234).
 - [omf/FIXUP6.ASM](snapshot/omf/FIXUP6.ASM) Â· [EXP](snapshot/omf/FIXUP6.EXP) Â· **not_run** Â· no same-name UASM source.
 
+- Skipped: OMF-only; see [review](reviews/JW-216-02.txt).
+
 ### JW-216-03
 
-- [ ] invoke directive, 32-bit code, "ADDR": if the address of a symbol in a 16-bit segment was to be pushed, just a WORD was pushed ( Masm is buggy, pushes a DWORD, then a WORD ); see invoke41.asm. In the "reverse" case, that is, if the address of a symbol in a 32-bit segment was to be pushed as a WORD in a 16-bit code segment, a DWORD was pushed instead; see invoke43.asm.
+- [x] invoke directive, 32-bit code, "ADDR": if the address of a symbol in a 16-bit segment was to be pushed, just a WORD was pushed ( Masm is buggy, pushes a DWORD, then a WORD ); see invoke41.asm. In the "reverse" case, that is, if the address of a symbol in a 32-bit segment was to be pushed as a WORD in a 16-bit code segment, a DWORD was pushed instead; see invoke43.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L236).
 - [mz/INVOKE41.ASM](snapshot/mz/INVOKE41.ASM) Â· [EXP](snapshot/mz/INVOKE41.EXP) Â· **output_differs** Â· no same-name UASM source.
 - [error/INVOKE43.ASM](snapshot/error/INVOKE43.ASM) Â· [EXP](snapshot/error/INVOKE43.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-216-04
 
-- [ ] invoke directive, 32-bit code, "OFFSET": if the address of a symbol in a 16-bit segment was to be pushed, just a WORD was pushed ( Masm emits an error in this case - this is now done as well ); see invoke42.asm. The "reverse" case ( 16-bit code, address of a symbol in a 32-bit segment to be pushed ) must also be rejected; see invoke44.asm.
+- [x] invoke directive, 32-bit code, "OFFSET": if the address of a symbol in a 16-bit segment was to be pushed, just a WORD was pushed ( Masm emits an error in this case - this is now done as well ); see invoke42.asm. The "reverse" case ( 16-bit code, address of a symbol in a 32-bit segment to be pushed ) must also be rejected; see invoke44.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L242).
 - [error/INVOKE42.ASM](snapshot/error/INVOKE42.ASM) Â· [EXP](snapshot/error/INVOKE42.EXP) Â· **not_run** Â· no same-name UASM source.
 - [error/INVOKE44.ASM](snapshot/error/INVOKE44.ASM) Â· [EXP](snapshot/error/INVOKE44.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-216-05
 
-- [ ] invoke directive, "ADDR", "far ptr" modifier for vararg arguments: the modifier was ignored, so that no segment part was pushed; see invoke45.asm & invoke46.asm.
+- [x] invoke directive, "ADDR", "far ptr" modifier for vararg arguments: the modifier was ignored, so that no segment part was pushed; see invoke45.asm & invoke46.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L247).
 - [mz/INVOKE45.ASM](snapshot/mz/INVOKE45.ASM) Â· [EXP](snapshot/mz/INVOKE45.EXP) Â· **output_differs** Â· no same-name UASM source.
 - [mz/INVOKE46.ASM](snapshot/mz/INVOKE46.ASM) Â· [EXP](snapshot/mz/INVOKE46.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-216-06
 
-- [ ] invoke directive, ptr types: invoke might have emitted error "argument type mismatch" for arguments of type MT_PTR if their distance didn't match the one from the memory model; see invoke47.asm - invoke52.asm.
+- [x] invoke directive, ptr types: invoke might have emitted error "argument type mismatch" for arguments of type MT_PTR if their distance didn't match the one from the memory model; see invoke47.asm - invoke52.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L250).
 - [bin/INVOKE47.ASM](snapshot/bin/INVOKE47.ASM) Â· [EXP](snapshot/bin/INVOKE47.EXP) Â· **assembly_error** Â· no same-name UASM source.
 - [error/INVOKE48.ASM](snapshot/error/INVOKE48.ASM) Â· [EXP](snapshot/error/INVOKE48.EXP) Â· **not_run** Â· no same-name UASM source.
@@ -346,37 +348,39 @@ For each row: reproduce â†’ inspect output and upstream source â†’ est
 
 ### JW-216-07
 
-- [ ] externdef directive: if the symbol was already defined but neither internal nor external, no error was emitted; see extern16.asm.
+- [x] externdef directive: if the symbol was already defined but neither internal nor external, no error was emitted; see extern16.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L253).
 - [error/EXTERN16.ASM](snapshot/error/EXTERN16.ASM) Â· [EXP](snapshot/error/EXTERN16.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-216-08
 
-- [ ] pointer to data did ignore default distance of memory model; see dsize.asm.
+- [x] pointer to data did ignore default distance of memory model; see dsize.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L255).
 - [mz/DSIZE.ASM](snapshot/mz/DSIZE.ASM) Â· [EXP](snapshot/mz/DSIZE.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-216-09
 
-- [ ] option -pe: .data and .data? sections weren't merged; see pe11.asm.
+- [x] option -pe: .data and .data? sections weren't merged; see pe11.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L257).
 - [pe/PE11.ASM](snapshot/pe/PE11.ASM) Â· [EXP](snapshot/pe/PE11.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-216-10
 
-- [ ] option -pe: if a section with initialized data (.reloc) followed a .data? section, space for the .data? section was reserved in the binary; see pe11.asm.
+- [x] option -pe: if a section with initialized data (.reloc) followed a .data? section, space for the .data? section was reserved in the binary; see pe11.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L258).
 - [pe/PE11.ASM](snapshot/pe/PE11.ASM) Â· [EXP](snapshot/pe/PE11.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-216-11
 
-- [ ] if the difference of 2 labels ( at least one is a forward reference ) is used as operand for another op ( shift ), error 'constant is expected' may have occured; see forward9.asm.
+- [x] if the difference of 2 labels ( at least one is a forward reference ) is used as operand for another op ( shift ), error 'constant is expected' may have occured; see forward9.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L261).
 - [error/FORWARD9.ASM](snapshot/error/FORWARD9.ASM) Â· [EXP](snapshot/error/FORWARD9.EXP) Â· **not_run** Â· no same-name UASM source.
 
+Review: already working; three active regression cases. See [evidence](reviews/JW-216-11.txt).
+
 ### JW-216-12
 
-- [ ] option -pe: binary without relocations got too long because the (empty) .reloc section wasn't removed; see pe12.asm.
+- [x] option -pe: binary without relocations got too long because the (empty) .reloc section wasn't removed; see pe12.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L264).
 - [pe/PE12.ASM](snapshot/pe/PE12.ASM) Â· [EXP](snapshot/pe/PE12.EXP) Â· **not_run** Â· no same-name UASM source.
 

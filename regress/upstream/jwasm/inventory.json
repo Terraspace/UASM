@@ -1560,8 +1560,16 @@
     ],
     "missing_references": [],
     "id": "JW-216-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L231"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L231",
+    "review": {
+      "outcome": "MZ map now includes group image offset when displaying segment RVA; executable unchanged.",
+      "active_tests": [
+        "mz_listing/jw216_01_grpalign.asm",
+        "mz_listing/jw216_01_aligned.asm"
+      ],
+      "evidence": "reviews/JW-216-01.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1582,8 +1590,13 @@
     ],
     "missing_references": [],
     "id": "JW-216-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L234"
+    "review_status": "not_applicable",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L234",
+    "review": {
+      "outcome": "Skipped by user policy: OMF-only target/frame record selection; no shared-path change required for BIN/MZ, COFF or ELF.",
+      "active_tests": [],
+      "evidence": "reviews/JW-216-02.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1622,8 +1635,16 @@
     ],
     "missing_references": [],
     "id": "JW-216-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L236"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L236",
+    "review": {
+      "outcome": "Recover ADDR symbol offset size for fixed parameters; emit explicit pushd/pushw for mixed 16/32-bit calls without regressing 64-bit materialisation.",
+      "active_tests": [
+        "mz/jw216_03_invoke41.asm",
+        "mz/jw216_03_invoke43.asm"
+      ],
+      "evidence": "reviews/JW-216-03.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1653,8 +1674,17 @@
     ],
     "missing_references": [],
     "id": "JW-216-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L242"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L242",
+    "review": {
+      "outcome": "OFFSET arguments retain symbol address width for INVOKE type checking rather than silently adopting the parameter size.",
+      "active_tests": [
+        "mz/jw216_04_invoke42.asm",
+        "mz/jw216_04_invoke44.asm",
+        "mz/jw216_04_matching.asm"
+      ],
+      "evidence": "reviews/JW-216-04.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1702,8 +1732,19 @@
     ],
     "missing_references": [],
     "id": "JW-216-05",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L247"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L247",
+    "review": {
+      "outcome": "Explicit FAR PTR ADDR varargs now push a segment for direct and indirect operands and account for it in cleanup.",
+      "active_tests": [
+        "mz/jw216_05_invoke45.asm",
+        "mz/jw216_05_invoke46.asm",
+        "plain_bin/jw216_group_gap.asm",
+        "mz/jw216_group_gap.asm"
+      ],
+      "evidence": "reviews/JW-216-05.txt",
+      "follow_up": "Grouped-segment gap fixed; original INVOKE46 restored. See reviews/group-gap.txt."
+    }
   },
   {
     "version": "2.16",
@@ -1794,8 +1835,20 @@
     ],
     "missing_references": [],
     "id": "JW-216-06",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L250"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L250",
+    "review": {
+      "outcome": "Pointer argument sizes now come from declaration metadata or individual member/array element sizes; corrected typed immediate and far32 copy emission.",
+      "active_tests": [
+        "plain_bin/jw216_06_invoke47.asm",
+        "plain_bin/jw216_06_invoke48.asm",
+        "plain_bin/jw216_06_invoke49.asm",
+        "coff/jw216_06_invoke50.asm",
+        "plain_bin/jw216_06_invoke51.asm",
+        "coff/jw216_06_invoke52.asm"
+      ],
+      "evidence": "reviews/JW-216-06.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1816,8 +1869,17 @@
     ],
     "missing_references": [],
     "id": "JW-216-07",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L253"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L253",
+    "review": {
+      "outcome": "EXTERNDEF rejects existing symbols other than internal/external instead of accepting type or segment collisions.",
+      "active_tests": [
+        "coff/jw216_07_extern16.asm",
+        "coff/jw216_07_types.asm",
+        "coff/jw216_07_valid.asm"
+      ],
+      "evidence": "reviews/JW-216-07.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1846,8 +1908,21 @@
     ],
     "missing_references": [],
     "id": "JW-216-08",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L255"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L255",
+    "review": {
+      "outcome": "Unqualified data pointers inherit memory-model distance; explicit distance and special/code pointer handling preserved.",
+      "active_tests": [
+        "mz/jw216_08_dsize.asm",
+        "plain_bin/jw216_08_tiny.asm",
+        "plain_bin/jw216_08_small.asm",
+        "plain_bin/jw216_08_medium.asm",
+        "plain_bin/jw216_08_compact.asm",
+        "plain_bin/jw216_08_large.asm",
+        "plain_bin/jw216_08_huge.asm"
+      ],
+      "evidence": "reviews/JW-216-08.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1868,8 +1943,17 @@
     ],
     "missing_references": [],
     "id": "JW-216-09",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L257"
+    "review_status": "confirmed_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L257",
+    "review": {
+      "outcome": "Merge initialized PE data and its BSS tail, retaining initialized characteristics and accurate section count; standalone BSS preserved.",
+      "active_tests": [
+        "pe/jw216_09_pe11.asm",
+        "pe/jw216_09_small.asm",
+        "pe/jw216_09_bss_only.asm"
+      ],
+      "evidence": "reviews/JW-216-09.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1890,8 +1974,16 @@
     ],
     "missing_references": [],
     "id": "JW-216-10",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L258"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L258",
+    "review": {
+      "outcome": "Current PE layout already omits BSS file payload even when initialized relocations follow; added 1 MiB controls.",
+      "active_tests": [
+        "pe/jw216_10_large.asm",
+        "pe/jw216_10_bss_only.asm"
+      ],
+      "evidence": "reviews/JW-216-10.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1912,8 +2004,17 @@
     ],
     "missing_references": [],
     "id": "JW-216-11",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L261"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L261",
+    "review": {
+      "outcome": "Forward label differences already work as shift, AND and division operands, including EQU and assignment expressions. Pinned FORWARD9 tests a different negative scenario and also passes.",
+      "active_tests": [
+        "plain_bin/jw216_11_forward9.asm",
+        "plain_bin/jw216_11_shifts.asm",
+        "plain_bin/jw216_11_equates.asm"
+      ],
+      "evidence": "reviews/JW-216-11.txt"
+    }
   },
   {
     "version": "2.16",
@@ -1934,8 +2035,16 @@
     ],
     "missing_references": [],
     "id": "JW-216-12",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L264"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L264",
+    "review": {
+      "outcome": "Current PE output omits the empty relocation section and its file payload; original PE12 and a PE32+ counterpart verified.",
+      "active_tests": [
+        "pe/jw216_12_pe12.asm",
+        "pe/jw216_12_pe64.asm"
+      ],
+      "evidence": "reviews/JW-216-12.txt"
+    }
   },
   {
     "version": "2.17",

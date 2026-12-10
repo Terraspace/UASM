@@ -1,0 +1,21 @@
+JW-216-02 / FIXUP6.ASM: OMF current-location fixup target
+
+Reviewed original snapshot/omf/FIXUP6.ASM and pinned upstream omffixup.c.
+The test uses push $+4 in grouped 16-bit code. Its comment notes many OMF
+linkers resolved the fixup incorrectly, while Microsoft OMF LINK worked.
+
+UASM omffixup.c selects a group/segment target from the frame whenever
+sym->variable is set. This includes $. Upstream v2.16 narrowed this OMF
+branch to isvariable && isequate; v2.19 disabled it altogether (LABEL9).
+The relevant logical-reference construction is used by OMF fixup and
+MODEND record generation; its callers are in omf.c, not other writers.
+
+Shared fixup.c captures the current variable offset and segment_var.
+BIN/MZ DoFixup uses that saved segment and offset; ELF uses a section
+reference; COFF uses its section/helper-symbol handling. None calls the
+OMF logical-reference builder. No change to shared symbol flags is needed.
+
+Disposition: not applicable to the active suite; skipped per user's OMF
+exclusion. Original snapshot retained. No assembler changes, promoted
+fixtures or full-suite rerun for this source-review-only item. This does
+not claim the legacy OMF bug is fixed in UASM.

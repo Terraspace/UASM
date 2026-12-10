@@ -1,0 +1,24 @@
+JW-216-11 / FORWARD9: already working
+
+The reported bug rejects a forward label difference used as an operand
+of another operator (for example SHR), with "constant is expected".
+Current UASM handles SHR, SHL, AND and division correctly, both directly
+and through EQU / assembly-time assignments. No evaluator change needed.
+MakeConst permits unresolved address operands during pass one; later
+passes resolve the differences. Do not transplant the upstream change
+solely because minus_op differs after years of divergence.
+
+The pinned upstream error/FORWARD9.ASM does not match the changelog's
+positive scenario. It tests a forward constant in critical expressions:
+SUBSTR, IF, DUP, REPEAT, FIELDALIGN and PROCALIGN. UASM emits the six
+expected A2102 errors at lines 11, 13, 16, 18, 21 and 22. Preserve the
+original source unchanged as jw216_11_forward9.asm.
+
+Added two positive binary fixtures. Independently calculated bytes:
+shifts: DWORDs 8,32,16,8 followed by 90h (label distance 16).
+equates: DWORDs 4,16,4,16; eight 90h bytes; DWORD 4 (distance 8).
+Existing EXP files unchanged.
+
+Reused current Windows MSVC and Linux GCC builds (no C changes).
+Go tests pass. Full suites on Windows and Linux:
+1065 passed, 0 failed, 0 incomplete.

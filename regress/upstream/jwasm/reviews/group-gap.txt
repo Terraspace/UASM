@@ -1,0 +1,25 @@
+BIN/MZ grouped segments separated by nonmembers
+
+CalcOffset accumulated only group-member sizes and current alignment,
+omitting physical space occupied by intervening ungrouped segments.
+Keep per-output group_layout records of the physical end of the latest
+processed member, and add the intervening physical gap to the existing
+logical group size. Records are module-local allocations, owned by the
+assembler's local allocator, and rooted in the newly initialized calc_param
+for each output. DOSSEG traversal order, rather than symbol-list order,
+determines the saved end. PE retains its existing RVA branch.
+
+Using image position alone was rejected: it lost address space reserved
+by ORG without file bytes (BINTEST and BINTEST2). Final implementation
+preserves those tests unchanged, including pe64_bin/bin64.asm.
+
+Restored original INVOKE46 (including USE16 startup) unchanged. Loaded
+image matches upstream except the equivalent local allocation instruction.
+String addresses now match image offsets 78h/98h. New BIN/MZ fixtures
+place a group at offset 3 with an intervening nonmember; independently
+verified load bytes: 90 90 90 08 00 CC CC CC 03 00. MZ no-stack/no-entry
+warnings expected. Existing JW-213-05 MZ fixture needed SS=4 instead of 3:
+stack begins at image offset 40h. Only byte 0Eh changes; code/data unchanged.
+
+Windows MSVC and Linux GCC rebuilt. Go tests pass. Full suites on each:
+1041 passed, 0 failed, 0 incomplete.

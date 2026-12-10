@@ -1,0 +1,3 @@
+../src/coff/jw216_07_types.asm(7) : Error A2175: Cannot define as public or external: Thing
+../src/coff/jw216_07_types.asm(9) : Error A2175: Cannot define as public or external: Bits
+../src/coff/jw216_07_types.asm(12) : Error A2175: Cannot define as public or external: NamedSegment

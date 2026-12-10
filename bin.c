@@ -70,6 +70,14 @@ static const char szSegLine[]  = { "%-24s %8" I32_SPEC "X %8" I32_SPEC "X %9" I3
 static const char szTotal[]    = { "%-42s %9" I32_SPEC "X %9" I32_SPEC "X" };
 #endif
 
+/* Per-output layout state: traversal may use DOSSEG order rather than the
+ * symbol-list order. Keep the physical end of each group's latest member. */
+struct group_layout {
+    struct group_layout *next;
+    struct dsym *group;
+    uint_32 file_end;
+};
+
 struct calc_param {
     uint_8 first;          /* 1=first call of CalcOffset() */
     uint_8 alignment;      /* current aligment */
@@ -77,6 +85,7 @@ struct calc_param {
     uint_32 sizehdr;       /* -mz: size of MZ header, else 0 */
     uint_32 entryoffset;   /* -bin only: offset of first segment */
     struct asym *entryseg; /* -bin only: segment of first segment */
+    struct group_layout *groups;
     uint_32 imagestart;    /* -bin: start offset (of first segment), else 0 */
 #if PE_SUPPORT
     uint_32 rva;           /* -pe: current RVA */
@@ -213,6 +222,7 @@ static void CalcOffset( struct dsym *curr, struct calc_param *cp )
     uint_32 alignbytes;
     uint_32 offset;
     struct dsym *grp;
+    struct group_layout *layout = NULL;
 
     if ( curr->e.seginfo->segtype == SEGTYPE_ABS ) {
         curr->e.seginfo->start_offset = curr->e.seginfo->abs_frame << 4;
@@ -223,6 +233,17 @@ static void CalcOffset( struct dsym *curr, struct calc_param *cp )
         return;
 
     grp = (struct dsym *)curr->e.seginfo->group;
+    if (grp) {
+        for (layout = cp->groups; layout && layout->group != grp; layout = layout->next)
+            ;
+        if (!layout) {
+            layout = LclAlloc(sizeof(*layout));
+            layout->group = grp;
+            layout->file_end = cp->fileoffset;
+            layout->next = cp->groups;
+            cp->groups = layout;
+        }
+    }
     if ( cp->alignment > curr->e.seginfo->alignment )
         align = 1 << cp->alignment;
     else
@@ -242,8 +263,11 @@ static void CalcOffset( struct dsym *curr, struct calc_param *cp )
             if ( grp->sym.total_size == 0 ) {
                 grp->sym.offset = cp->fileoffset - cp->sizehdr;
                 offset = 0;
-            } else
-                offset = grp->sym.total_size + alignbytes;
+            } else {
+                /* Preserve logical ORG space while including intervening
+                 * physical segments and alignment between group members. */
+                offset = grp->sym.total_size + cp->fileoffset - layout->file_end;
+            }
         DebugMsg(("CalcOffset(%s): fileofs=%" I32_SPEC "Xh, alignbytes=%" I32_SPEC "u, ofs=%" I32_SPEC "Xh, group=%s, grp.ofs=%" I32_SPEC "Xh\n",
                   curr->sym.name, cp->fileoffset, alignbytes, offset, grp->sym.name, grp->sym.offset ));
     }
@@ -292,6 +316,9 @@ static void CalcOffset( struct dsym *curr, struct calc_param *cp )
 #endif
         cp->fileoffset += curr->sym.max_offset - curr->e.seginfo->start_loc;
     }
+
+    if (layout)
+        layout->file_end = cp->fileoffset;
 
     //offset += curr->sym.max_offset - curr->e.seginfo->start_loc;
     offset += curr->sym.max_offset;
@@ -1348,6 +1375,14 @@ static void pe_set_values( struct calc_param *cp )
     falign = get_bit( GHF( OptionalHeader.FileAlignment ) );
     malign = GHF( OptionalHeader.SectionAlignment );
 
+    /* Initialized data and its zero-filled tail share one PE section. */
+    for ( curr = SymTables[TAB_SEG].head, i = -1; curr; curr = curr->next ) {
+        if ( curr->e.seginfo->segtype == SEGTYPE_DATA && curr->sym.max_offset )
+            i = curr->e.seginfo->lname_idx;
+        else if ( curr->e.seginfo->segtype == SEGTYPE_BSS && i != -1 )
+            curr->e.seginfo->lname_idx = i;
+    }
+
     /* assign RVAs to sections */
 
     for ( curr = SymTables[TAB_SEG].head, i = -1; curr; curr = curr->next ) {
@@ -1384,6 +1419,8 @@ static void pe_set_values( struct calc_param *cp )
     cp->rawpagesize = ( ModuleInfo.defOfssize == USE64 ? ph64->OptionalHeader.FileAlignment : ph32->OptionalHeader.FileAlignment );
 #endif
 
+    /* Count the sections actually emitted, rather than the allocated slots. */
+    fh->NumberOfSections = 0;
     /* fill object table values */
     section = (struct IMAGE_SECTION_HEADER *)objtab->e.seginfo->CodeBuffer;
     for( curr = SymTables[TAB_SEG].head, i = -1; curr; curr = curr->next ) {
@@ -1393,6 +1430,7 @@ static void pe_set_values( struct calc_param *cp )
             continue;
         if ( curr->e.seginfo->lname_idx != i ) {
             i = curr->e.seginfo->lname_idx;
+            fh->NumberOfSections++;
             secname = ( curr->e.seginfo->aliasname ? curr->e.seginfo->aliasname : ConvertSectionName( &curr->sym, NULL, buffer ) );
             strncpy( section->Name, secname, sizeof ( section->Name ) );
             if ( curr->e.seginfo->segtype != SEGTYPE_BSS )
@@ -1402,7 +1440,9 @@ static void pe_set_values( struct calc_param *cp )
             if ( sizehdr == 0 )
                 sizehdr = curr->e.seginfo->fileoffset;
         }
-        section->Characteristics |= pe_get_characteristics( curr );
+        if ( curr->e.seginfo->segtype != SEGTYPE_BSS ||
+             !(section->Characteristics & IMAGE_SCN_CNT_INITIALIZED_DATA) )
+            section->Characteristics |= pe_get_characteristics( curr );
         if ( curr->e.seginfo->segtype != SEGTYPE_BSS ) {
             section->SizeOfRawData += curr->sym.max_offset;
         }
@@ -1802,7 +1842,10 @@ static ret_code bin_write_module( struct module_info *modinfo )
         /* v2.05: changed
          * print name, fileoffset, objoffset, filesize, memsize
          */
-        LstPrintf( szSegLine, curr->sym.name, curr->e.seginfo->fileoffset, first ? curr->e.seginfo->start_offset + curr->e.seginfo->start_loc : curr->e.seginfo->start_offset, size, sizemem );
+        LstPrintf( szSegLine, curr->sym.name, curr->e.seginfo->fileoffset,
+                   (first ? curr->e.seginfo->start_offset + curr->e.seginfo->start_loc : curr->e.seginfo->start_offset)
+                   + ((ModuleInfo.sub_format == SFORMAT_MZ && curr->e.seginfo->group)
+                      ? curr->e.seginfo->group->offset : 0), size, sizemem );
         LstNL();
 #endif
 		if (size != 0 && curr->e.seginfo->CodeBuffer) {
