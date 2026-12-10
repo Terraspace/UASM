@@ -1,0 +1,27 @@
+JW-219-01 / STACK1: reproduced; narrow MZ stack fix
+
+Before the fix STACK1 produced only 37 bytes: 32-byte MZ header plus the
+five-byte exit program. CS:IP was 0000:0000 and SS:SP was 0000:0100.
+The ORG 100h reservation in the first stack segment was subtracted from
+its size, overlapping the code and stack instead of reserving 256 bytes.
+
+Earlier UASM fixes already removed blanket omission of internal BSS/
+stack gaps. The remaining STACK1 problem is initial start_loc trimming.
+Normalize start_loc to zero for an MZ stack with no initialized bytes,
+before calculating segment layouts. This represents the entire reserved
+stack extent without moving any initialized buffer data. Other formats,
+initialized stacks and general non-stack ORG handling remain unchanged;
+the broader initial-ORG issue is JW-219-02.
+
+Four fixtures: original STACK1, equivalent DB 100h DUP (?) reservation,
+stack between code and data, and trailing stack. Independently checked
+MZ file-size fields, CS:IP instruction target, SS:SP and memory allocation,
+zero-filled internal stack gap and following data marker placement.
+Original and DUP versions both exactly match the 293-byte upstream EXP:
+header 20h, stack 100h, code at file 120h, CS:IP=0010:0000.
+Middle-stack file is 308 bytes with data marker at file 130h; trailing
+stack file stays 37 bytes, with SS=1, SP=100h and sufficient minalloc.
+Existing EXP files unchanged.
+
+Rebuilt Windows MSVC and Linux GCC. Go tests pass on both hosts.
+Full suites on both: 1113 passed, 0 failed, 0 incomplete.

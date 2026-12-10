@@ -630,15 +630,14 @@ next_item:  /* <--- continue scan if a comma has been detected */
     /* handle DUP operator */
 
     if ( tokenarray[i].token == T_RES_ID && tokenarray[i].tokval == T_DUP ) {
+        /* A constant expression may still carry an unresolved symbol. */
+        if ( opndx.sym && opndx.sym->state == SYM_UNDEFINED )
+            return( EmitErr( SYMBOL_NOT_DEFINED, opndx.sym->name ) );
         /* v2.03: db 'AB' dup (0) is valid syntax! */
         //if ( opndx.kind != EXPR_CONST || opndx.string != NULL ) {
         if ( opndx.kind != EXPR_CONST ) {
             DebugMsg(("data_item, error, unexpected kind=%u of DUP's first operand\n", opndx.kind ));
-            /* v2.09: emit a better error msg if a forward ref was used */
-            if ( opndx.sym && opndx.sym->state == SYM_UNDEFINED )
-                EmitErr( SYMBOL_NOT_DEFINED, opndx.sym->name );
-            else
-                EmitError( CONSTANT_EXPECTED );
+            EmitError( CONSTANT_EXPECTED );
             return( ERROR );
         }
         /* Check the full count before narrowing it; max DUP is 0x7fffffff. */
@@ -963,6 +962,12 @@ next_item:  /* <--- continue scan if a comma has been detected */
                 }
                 break;
             case 2:
+                /* A WORD cannot hold a 32/64-bit OFFSET relocation. */
+                if ( opndx.sym ) {
+                    int ofssize = GetSymOfssize( opndx.sym );
+                    if ( ofssize != USE_EMPTY && ofssize > USE16 )
+                        EmitError( OFFSET_MAGNITUDE_TOO_LARGE );
+                }
                 fixup_type = FIX_OFF16;
                 break;
 #if AMD64_SUPPORT

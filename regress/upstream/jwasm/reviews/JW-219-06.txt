@@ -1,0 +1,20 @@
+JW-219-06: latent full-width arithmetic bug reproduced and fixed
+
+Original MINUS1.ASM already assembles and matches the upstream EXP exactly:
+BE0100 FF4681 B44C CD21. Its 16-bit operands hide the erroneous high bits.
+
+In minus_op, the first label offset was added through value (32 bits),
+whereas the constant and second-label subtraction use value64. With
+here=3 and base=0, here-2-base produced FFFFFFFF00000001h rather than 1.
+The equivalent here-base-2 correctly produced 1. A larger constant also
+exposed the stale high half: here-100000002h-base was -8589934591 instead
+of -4294967295. The narrow upstream correction (value64 += sym->offset)
+fixes both without changing undefined-symbol or segment checks.
+
+Added original MINUS1 plus a full-width QWORD fixture with independently
+calculated expected results: 1, -1, 1, -4294967295. The negative control
+and reordered subtraction protect existing signed arithmetic behaviour.
+Existing EXP files unchanged by this item.
+
+Rebuilt Windows MSVC and Linux GCC. Go runner tests passed on both hosts.
+Full suites on both: 1127 passed, 0 failed, 0 incomplete.

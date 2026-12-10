@@ -1,0 +1,24 @@
+JW-219-10 / LABEL9.ASM: OMF-only; skipped
+
+Reviewed snapshot/omf/LABEL9.ASM and pinned upstream omffixup.c. The test
+places optlist = $ in CONST, the second segment of DGROUP. The old OMF
+logical-reference builder chooses TARGET_GRP from the fixup frame for
+assembly-time variables, instead of targeting the containing segment.
+That loses the segment contribution when the linker resolves the offset.
+Upstream v2.19 disables this special branch and uses the ordinary segment
+target, following its earlier v2.16 narrowing reviewed in JW-216-02.
+
+UASM retains the old branch in omf_fill_logref. The routine is static in
+omffixup.c and called by OmfFixGenFix; the caller of that public routine
+is the OMF writer in omf.c. This correction does not require changing
+shared expression flags or fixup construction. store_fixup separates
+OMF handling from the other formats and preserves offset/segment_var
+for assembly-time variables in non-OMF formats. BIN/MZ, COFF and ELF
+writers do not call the affected OMF logical-reference builder.
+
+Skipped under the user's OMF exclusion. The upstream snapshot remains
+available. No assembler changes or active regression fixtures added;
+no full-suite rerun for this source-review-only item. This disposition
+does not claim the legacy OMF defect has been fixed in UASM.
+Last verified suites (JW-219-09): 1139 passed, 0 failed, 0 incomplete
+on Windows and Linux.

@@ -2666,8 +2666,18 @@
     ],
     "missing_references": [],
     "id": "JW-219-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L100"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L100",
+    "review": {
+      "outcome": "Preserve initial ORG reservation in uninitialized MZ stack segments. Original STACK1 matches upstream; reserve, middle and trailing stack layouts covered.",
+      "active_tests": [
+        "mz/jw219_01_stack1.asm",
+        "mz/jw219_01_reserve.asm",
+        "mz/jw219_01_middle.asm",
+        "mz/jw219_01_trailing.asm"
+      ],
+      "evidence": "reviews/JW-219-01.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2706,8 +2716,19 @@
     ],
     "missing_references": [],
     "id": "JW-219-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L102"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L102",
+    "review": {
+      "outcome": "MZ/PE retain initial ORG prefixes in layout and output while preserving compact buffer indexing. MZ relative fixups use full image coordinates. Raw BIN and OPTION FLAT behaviour unchanged.",
+      "active_tests": [
+        "mz/jw219_02_org1.asm",
+        "mz/jw219_02_grouped.asm",
+        "pe/jw219_02_org2.asm",
+        "flat/jw219_02_compact.asm",
+        "plain_bin/jw219_02_origin.asm"
+      ],
+      "evidence": "reviews/JW-219-02.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2717,8 +2738,16 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-219-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L104"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L104",
+    "review": {
+      "outcome": "Original float-register exclusion already exists. Fixed adjacent 32-bit MS fastcall RET cleanup to subtract actual register slots, not a fixed two. Verified against MSVC x86.",
+      "active_tests": [
+        "fastcall_msc/jw219_03_float.asm",
+        "fastcall_msc/jw219_03_control.asm"
+      ],
+      "evidence": "reviews/JW-219-03.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2747,8 +2776,18 @@
     ],
     "missing_references": [],
     "id": "JW-219-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L105"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L105",
+    "review": {
+      "outcome": "Defer implicit-far-to-near membership diagnostic until after pass one so later GROUP declarations can resolve membership. Invalid ungrouped/different-group transfers still fail.",
+      "active_tests": [
+        "mz/jw219_04_group7.asm",
+        "mz/jw219_04_calls.asm",
+        "mz/jw219_04_ungrouped.asm",
+        "mz/jw219_04_different.asm"
+      ],
+      "evidence": "reviews/JW-219-04.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2758,8 +2797,15 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-219-05",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L107"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L107",
+    "review": {
+      "outcome": "Preserve whitespace within argv -D definitions and support whole-option quoting in response/environment text without mutating those buffers.",
+      "active_tests": [
+        "cmdline_define/jw219_05_spaces.asm"
+      ],
+      "evidence": "reviews/JW-219-05.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2789,8 +2835,16 @@
     ],
     "missing_references": [],
     "id": "JW-219-06",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L109"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L109",
+    "review": {
+      "outcome": "Original instruction test already matches, but full-width label differences retain stale upper bits. Use 64-bit addition consistently in minus_op.",
+      "active_tests": [
+        "plain_bin/jw219_06_minus1.asm",
+        "plain_bin/jw219_06_width.asm"
+      ],
+      "evidence": "reviews/JW-219-06.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2800,8 +2854,17 @@
     "tests": [],
     "missing_references": [],
     "id": "JW-219-07",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L111"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L111",
+    "review": {
+      "outcome": "Preserve the module-lifetime FLAT group pointer across FASTPASS restore so late-created FLAT segments appear in the listing.",
+      "active_tests": [
+        "equate_listing/jw219_07_late.asm",
+        "equate_listing/jw219_07_early.asm",
+        "equate_listing/jw219_07_model.asm"
+      ],
+      "evidence": "reviews/JW-219-07.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2822,8 +2885,17 @@
     ],
     "missing_references": [],
     "id": "JW-219-08",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L113"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L113",
+    "review": {
+      "outcome": "Reject unresolved symbols in DUP counts even when expression kind is EXPR_CONST.",
+      "active_tests": [
+        "plain_bin/jw219_08_struct43.asm",
+        "plain_bin/jw219_08_undefined.asm",
+        "plain_bin/jw219_08_valid.asm"
+      ],
+      "evidence": "reviews/JW-219-08.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2844,8 +2916,20 @@
     ],
     "missing_references": [],
     "id": "JW-219-09",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L116"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L116",
+    "review": {
+      "outcome": "Keep PUBLIC symbols in global/namespace scope when declaring procedure-local labels outside M510 mode.",
+      "active_tests": [
+        "plain_bin/jw219_09_public3.asm",
+        "plain_bin/jw219_09_global.asm",
+        "plain_bin/jw219_09_compat.asm",
+        "plain_bin/jw219_09_after.asm",
+        "plain_bin/jw219_09_namespace.asm",
+        "plain_bin/jw219_09_distinct.asm"
+      ],
+      "evidence": "reviews/JW-219-09.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2866,8 +2950,13 @@
     ],
     "missing_references": [],
     "id": "JW-219-10",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L118"
+    "review_status": "not_applicable",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L118",
+    "review": {
+      "outcome": "OMF-only logical-reference target correction; skipped under the agreed OMF exclusion. Shared BIN/MZ, COFF and ELF paths do not call this routine.",
+      "active_tests": [],
+      "evidence": "reviews/JW-219-10.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2888,8 +2977,19 @@
     ],
     "missing_references": [],
     "id": "JW-219-11",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L120"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L120",
+    "review": {
+      "outcome": "Reject WORD initialisers with OFFSET targets requiring 32/64-bit offsets; preserve valid 16-bit targets and unknown-size handling.",
+      "active_tests": [
+        "plain_bin/jw219_11_data11.asm",
+        "plain_bin/jw219_11_forward.asm",
+        "plain_bin/jw219_11_wide.asm",
+        "plain_bin/jw219_11_forward64.asm",
+        "plain_bin/jw219_11_valid.asm"
+      ],
+      "evidence": "reviews/JW-219-11.txt"
+    }
   },
   {
     "version": "2.19",
@@ -2919,8 +3019,17 @@
     ],
     "missing_references": [],
     "id": "JW-219-12",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L122"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L122",
+    "review": {
+      "outcome": "Preserve register-selected address size when applying named segment/group overrides; remove the stale prefix recalculation.",
+      "active_tests": [
+        "plain_bin/jw219_12_pref67a.asm",
+        "plain_bin/jw219_12_es.asm",
+        "plain_bin/jw219_12_64.asm"
+      ],
+      "evidence": "reviews/JW-219-12.txt"
+    }
   },
   {
     "version": "2.20",

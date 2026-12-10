@@ -1,0 +1,26 @@
+JW-219-12 / PREF67A.ASM: reproduced and fixed
+
+The named segment/group branch of seg_override recomputed the address-size
+prefix from code and override segment sizes, overwriting register-selected
+address size. In USE32 code, mov ax,_DATA:[bx] became 66 8B 07 rather than
+67 66 8B 07, changing the runtime address to EDI. The inverse USE16 case
+could gain a spurious prefix, or lose the prefix required by EBX.
+
+Removed that stale recalculation, matching upstream v2.19. Segment ASSUME
+selection and direct numeric-address handling remain in their existing
+paths. This generalizes the earlier FLAT-override exception: the override
+must not replace the operand's address-size choice.
+
+Three fixtures: original PREF67A (exact match to upstream EXP), ES variant
+requiring actual segment prefixes, and a USE64 control with RBX/EBX and
+named USE32 segment overrides. Independently constructed expected bytes
+from address-size/operand-size/ES prefixes and ModRM encodings. Original
+covers USE16/USE32 code crossed with USE16/USE32 target segments, BX/EBX,
+and unqualified controls. The word-aligned second code segment adds one
+padding byte in the two mixed-mode fixtures.
+
+Rebuilt Windows MSVC and Linux GCC. Go runner tests passed on both.
+Full suites: 1147 passed, 0 failed, 0 incomplete on both hosts.
+Linux debug -nfp verified identical bytes for all three new fixtures.
+Existing EXP files unchanged by this item. All twelve 2.19 items reviewed;
+JW-219-10 remains intentionally skipped as OMF-only. No commit performed.

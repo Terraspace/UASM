@@ -182,7 +182,7 @@ void UpdateCurrSegVars( void )
         /* fixme: OPTION OFFSET:SEGMENT? */
         if( CurrSeg->e.seginfo->group != NULL ) {
             info->symbol = CurrSeg->e.seginfo->group;
-            if ( info->symbol == &ModuleInfo.flat_grp->sym )
+            if ( info->symbol == &ModuleInfo.g.flat_grp->sym )
                 info->is_flat = TRUE;
         } else {
             info->symbol = &CurrSeg->sym;
@@ -359,7 +359,7 @@ ret_code GrpDir( int i, struct asm_tok tokenarray[] )
                 return( EmitErr( SEGMENT_EXPECTED, name ) );
             } else if( seg->e.seginfo->group != NULL &&
                       /* v2.09: allow segments in FLAT magic group be moved to a "real" group */
-                      seg->e.seginfo->group != &ModuleInfo.flat_grp->sym &&
+                      seg->e.seginfo->group != &ModuleInfo.g.flat_grp->sym &&
                       seg->e.seginfo->group != &grp->sym ) {
                 /* segment is in another group */
                 return( EmitErr( SEGMENT_IN_ANOTHER_GROUP, name ) );
@@ -465,13 +465,13 @@ static ret_code CloseSeg( const char *name )
 void DefineFlatGroup( void )
 /**************************/
 {
-    if( ModuleInfo.flat_grp == NULL ) {
+    if( ModuleInfo.g.flat_grp == NULL ) {
         /* can't fail because <FLAT> is a reserved word */
-        ModuleInfo.flat_grp = CreateGroup( "FLAT" );
+        ModuleInfo.g.flat_grp = CreateGroup( "FLAT" );
         /* FLAT must allow 32-bit addresses even in a USE16 module. */
-        ModuleInfo.flat_grp->sym.Ofssize = ModuleInfo.defOfssize > USE16 ? ModuleInfo.defOfssize : USE32;
+        ModuleInfo.g.flat_grp->sym.Ofssize = ModuleInfo.defOfssize > USE16 ? ModuleInfo.defOfssize : USE32;
     }
-    ModuleInfo.flat_grp->sym.isdefined = TRUE; /* v2.09 */
+    ModuleInfo.g.flat_grp->sym.isdefined = TRUE; /* v2.09 */
 }
 
 unsigned GetSegIdx( const struct asym *sym )
@@ -663,7 +663,7 @@ struct dsym *GetLiteralSegment(void)
         if (data && data->sym.state == SYM_SEG && data->e.seginfo->group) {
             struct dsym *group = (struct dsym *)data->e.seginfo->group;
             seg->e.seginfo->group = &group->sym;
-            if (group != ModuleInfo.flat_grp) {
+            if (group != ModuleInfo.g.flat_grp) {
                 struct seg_item *item = LclAlloc(sizeof(*item)), **tail;
                 item->seg = seg;
                 item->next = NULL;
@@ -1016,7 +1016,7 @@ ret_code SegmentDir( int i, struct asm_tok tokenarray[] )
                  * this is not quite Masm-compatible, because trying to put
                  * the segment into another group will cause an error.
                  */
-                dir->e.seginfo->group = &ModuleInfo.flat_grp->sym;
+                dir->e.seginfo->group = &ModuleInfo.g.flat_grp->sym;
             } else
                 dir->e.seginfo->Ofssize = type->value;
             break;
@@ -1110,7 +1110,7 @@ ret_code SegmentDir( int i, struct asm_tok tokenarray[] )
          * Keep the magic FLAT group and OPTION FLAT mixed-mode behavior intact.
          */
         if (dir->e.seginfo->group &&
-            dir->e.seginfo->group != &ModuleInfo.flat_grp->sym && !ModuleInfo.flat) {
+            dir->e.seginfo->group != &ModuleInfo.g.flat_grp->sym && !ModuleInfo.flat) {
             struct dsym *grp = (struct dsym *)dir->e.seginfo->group;
             struct seg_item *member;
             for (member = grp->e.grpinfo->seglist; member; member = member->next) {

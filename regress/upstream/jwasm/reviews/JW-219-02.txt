@@ -1,0 +1,31 @@
+JW-219-02 / ORG1 and ORG2: reproduced and fixed
+
+MZ/PE layout and writing subtracted start_loc even though executable
+addresses/entry points included initial ORG space. Executable layout now
+uses max_offset, retains start_loc for indexing the compact CodeBuffer,
+and writes zero prefix bytes separately. Grouped executable segments no
+longer have start_loc cleared during layout, which would invalidate the
+buffer-relative indexing. Image size and listing map use the same full
+extent. MZ relative fixup source/target bases include restored prefixes.
+
+Raw BIN/SFORMAT_NONE retains its previous start_loc arithmetic and writer.
+OPTION FLAT mixed-mode processing and ORG-range filtering are unchanged.
+Added raw BIN and OPTION FLAT 16/32/64 controls and compared their binaries
+to the pre-fix executable: both are byte-identical. Existing flat ORG
+absolute/equate/relative/label/range tests remain unchanged and pass.
+The added mixed-mode control deliberately records existing behaviour;
+it does not impose new gap-removal semantics on ORG across mode switches.
+
+Original ORG1 now exactly matches the upstream 201-byte MZ EXP.
+ORG2 has correct PE entry RVA 1100h at file offset 300h, a zero-filled
+100h prefix and a MOV EDX immediate resolving to hello/CR/LF/$ in the
+following merged text subsection. Compared with upstream EXP, only the
+COFF timestamp and pre-existing DOS stub e_cblp value differ (128 vs104).
+The actual section/code/data content matches.
+Grouped MZ control has entry image offset 20h, CALL reaching target 60h,
+and a DW OFFSET target also equal to 60h. This exercises initial ORGs in
+both source and target segments and preserves separate buffer origins.
+Existing EXP files unchanged.
+
+Rebuilt Windows MSVC and Linux GCC; Go tests pass on both hosts.
+Full suites on both: 1118 passed, 0 failed, 0 incomplete.

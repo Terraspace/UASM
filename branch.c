@@ -247,8 +247,8 @@ ret_code process_branch( struct code_info *CodeInfo, unsigned CurrOpnd, const st
              report an error */
             //if ( ModuleInfo.flatgrp_idx != 0 )
             /* v2.09: make sure there's no near jmp/call between 32- and 64-bit */
-            //if ( ModuleInfo.flat_grp )
-            if ( ModuleInfo.flat_grp
+            //if ( ModuleInfo.g.flat_grp )
+            if ( ModuleInfo.g.flat_grp
 #if AMD64_SUPPORT
                 && ( symseg == NULL || symseg->e.seginfo->Ofssize == ModuleInfo.Ofssize )
 #endif
@@ -258,9 +258,9 @@ ret_code process_branch( struct code_info *CodeInfo, unsigned CurrOpnd, const st
                 if ( symseg->e.seginfo->group != NULL &&
                     symseg->e.seginfo->group == CurrSeg->e.seginfo->group )
                     ;
-                /* v2.05: added SegOverride condition */
-                //else if ( opndx->mem_type == MT_NEAR ) {
-                else if ( opndx->mem_type == MT_NEAR && SegOverride == NULL ) {
+                /* A later GROUP can make this near transfer valid. Defer
+                 * the segment-membership error until pass two or later. */
+                else if ( Parse_Pass > PASS_1 && opndx->mem_type == MT_NEAR && SegOverride == NULL ) {
                     DebugMsg(("process_branch: error, opndx.mem_type is MT_NEAR\n" ));
                     return( EmitError( CANNOT_HAVE_IMPLICIT_FAR_JUMP_OR_CALL_TO_NEAR_LABEL ) );
                 }

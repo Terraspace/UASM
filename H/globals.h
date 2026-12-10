@@ -765,6 +765,7 @@ struct module_vars {
     unsigned            anonymous_label; /* "anonymous label" counter */
     struct asym         *StackBase;
     struct asym         *ProcStatus;
+    struct dsym         *flat_grp;       /* module lifetime; not restored by FASTPASS */
     ret_code (* WriteModule)( struct module_info * );
     ret_code (* EndDirHook)( struct module_info * );
     ret_code (* Pass1Checks)( struct module_info * );
@@ -866,7 +867,6 @@ struct module_info {
 #endif
     unsigned            srcfile;         /* main source file - is an index for FNames[] */
     struct dsym         *currseg;        /* currently active segment */
-    struct dsym         *flat_grp;       /* magic FLAT group */
     uint_8              *pCodeBuff;
     unsigned int        GeneratedCode;   /* nesting level generated code */
     /* input members */

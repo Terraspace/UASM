@@ -456,6 +456,18 @@ static int ms32_pcheck(struct dsym *proc, struct dsym *paranode, int *used)
 static void ms32_return(struct dsym *proc, char *buffer)
 /********************************************************/
 {
+	if (GetSymOfssize(&proc->sym) == USE32) {
+		struct dsym *param;
+		unsigned regbytes = 0;
+		/* Float and oversized arguments do not consume ECX/EDX slots.
+		 * Pop only the bytes actually passed on the stack. */
+		for (param = proc->e.procinfo->paralist; param; param = param->nextparam)
+			if (param->sym.state == SYM_TMACRO)
+				regbytes += 4;
+		if (proc->e.procinfo->parasize > regbytes)
+			sprintf(buffer + strlen(buffer), "%d%c", proc->e.procinfo->parasize - regbytes, ModuleInfo.radix != 10 ? 't' : NULLC);
+		return;
+	}
 	/* v2.07: changed */
 	//if( proc->e.procinfo->parasize > ( 2 * CurrWordSize ) )
 	//    sprintf( buffer + strlen( buffer ), "%d%c", proc->e.procinfo->parasize - (2 * CurrWordSize), ModuleInfo.radix != 10 ? 't' : NULLC );

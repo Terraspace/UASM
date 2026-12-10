@@ -686,7 +686,8 @@ struct asym *SymLookupLocal( const char *name )
 {
     struct asym *sym;
     sym = SymFind( name );
-    if ( sym == NULL ) {
+    /* A PUBLIC declaration must not be moved into procedure-local scope. */
+    if ( sym == NULL || ( sym->ispublic && !ModuleInfo.m510 ) ) {
         sym = SymAlloc( name );
         sym->scoped = TRUE;
         /* add the label to the local hash table */

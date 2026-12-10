@@ -1,0 +1,25 @@
+JW-219-11 / DATA11.ASM: reproduced and fixed
+
+Original DATA11 was accepted without errors, although both a direct WORD
+and a WORD structure member are initialized with OFFSET of a USE32 label.
+The OFFSET/WORD branch created FIX_OFF16 without checking target size.
+Added GetSymOfssize check, rejecting known sizes above USE16 with A2057,
+and retaining upstream v2.20's USE_EMPTY exception. No change to other
+operators or relocation sizes. Forward references are diagnosed once
+the target is known; a first-pass error can prevent that later pass.
+
+Original now emits two A2057 errors at lines 15 and 16, matching upstream.
+Five fixtures cover original direct/structure cases, forward USE32,
+backward USE64 with constant addend, forward USE64, and valid controls.
+The control uses backward/forward USE16 targets, a WORD structure field,
+a USE16 target referenced from USE32, and a DWORD/USE32 initializer.
+Its independently checked bytes are unchanged from the pre-fix build:
+90 C3 01 00 08 00 01 00 C3 01 00 C3 0B 00 00 00.
+Existing EXP files unchanged by this item.
+
+Windows MSVC and Linux GCC rebuilt; Go runner tests passed on both.
+Final full suites: 1144 passed, 0 failed, 0 incomplete on both hosts.
+Linux debug -nfp verified all five cases, exact error counts and valid
+bytes. An initial new-test expectation incorrectly expected a forward
+reference diagnostic after another error stopped pass one; the cases
+were separated and the complete suites rerun successfully.

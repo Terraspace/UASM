@@ -1,0 +1,19 @@
+JW-219-04 / GROUP7: reproduced and fixed
+
+Original source failed with A2170 at line 24 during pass one: a backward
+near jump crosses segments, but a later GROUP joins them. Guard only
+this implicit-far-to-near diagnostic with Parse_Pass > PASS_1, matching
+upstream. Other branch checks, distance selection and explicit far or
+segment-override handling are unchanged.
+
+Promoted original GROUP7 plus CALL variant; each produces 43 bytes.
+GROUP7 exactly matches upstream EXP. Independently decoded both forward
+and backward transfers: first instruction reaches code offset 8, final
+instruction reaches offset 3. MZ entry remains 0000:0004.
+Negative controls with no group and with separate groups both retain
+A2170 at lines 14 and 24 once membership is known. No existing EXP changed.
+Linux debug -nfp full-pass output matches release FASTPASS output byte
+for byte for both valid cases.
+
+Rebuilt Windows MSVC and Linux GCC; Go runner tests pass on both hosts.
+Full suites: 1124 passed, 0 failed, 0 incomplete on each host.

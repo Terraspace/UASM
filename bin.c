@@ -277,13 +277,13 @@ static void CalcOffset( struct dsym *curr, struct calc_param *cp )
      * "empty" alignment sections are now added to <fileoffset>.
      * todo: VA in binary map is displayed wrong.
      */
-    if ( cp->first == FALSE ) {
+    if ( cp->first == FALSE && ModuleInfo.sub_format == SFORMAT_NONE ) {
         /* v2.05: do the reset more carefully.
          * Do reset start_loc only if
          * - segment is in a group and
          * - group isn't FLAT or segment's name contains '$'
          */
-        if ( grp && ( grp != ModuleInfo.flat_grp || strchr( curr->sym.name, '$' ) ) )
+        if ( grp && ( grp != ModuleInfo.g.flat_grp || strchr( curr->sym.name, '$' ) ) )
             curr->e.seginfo->start_loc = 0;
     }
 
@@ -306,7 +306,7 @@ static void CalcOffset( struct dsym *curr, struct calc_param *cp )
         //curr->e.seginfo->fileoffset += curr->e.seginfo->start_loc;
         //fileoffset += curr->sym.max_offset;
 #if PE_SUPPORT
-        cp->rva += curr->sym.max_offset - curr->e.seginfo->start_loc;
+        cp->rva += curr->sym.max_offset;
         /* Only PE omits BSS from the file layout. MZ needs the gap
          * when initialized data follows an uninitialized segment. */
         if ( ( ModuleInfo.sub_format == SFORMAT_PE || ModuleInfo.sub_format == SFORMAT_64BIT ) &&
@@ -314,7 +314,8 @@ static void CalcOffset( struct dsym *curr, struct calc_param *cp )
             ;
         else
 #endif
-        cp->fileoffset += curr->sym.max_offset - curr->e.seginfo->start_loc;
+        /* Executables retain initial ORG space in the load image. */
+        cp->fileoffset += curr->sym.max_offset;
     }
 
     if (layout)
@@ -428,9 +429,12 @@ static uint_32 GetImageSize( bool memimage )
                     break; /* done, skip rest of segments! */
             }
         }
-        tmp = curr->e.seginfo->fileoffset + (curr->sym.max_offset - curr->e.seginfo->start_loc );
-        if ( first == FALSE )
-            vsize += curr->e.seginfo->start_loc;
+        tmp = curr->e.seginfo->fileoffset + curr->sym.max_offset;
+        if ( ModuleInfo.sub_format == SFORMAT_NONE ) {
+            tmp -= curr->e.seginfo->start_loc;
+            if ( first == FALSE )
+                vsize += curr->e.seginfo->start_loc;
+        }
         if ( memimage )
             tmp += vsize;
         DebugMsg(("GetImageSize(%s): fileofs=%" I32_SPEC "Xh, max_offs=%" I32_SPEC "Xh start=%" I32_SPEC "Xh\n",
@@ -477,7 +481,7 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
     /* BIN/MZ segment offsets may be relative to different groups.
      * Relative displacements need both ends in image coordinates. */
     if ( ModuleInfo.sub_format == SFORMAT_MZ )
-        source_base = curr->e.seginfo->fileoffset - cp->sizehdr - curr->e.seginfo->start_loc;
+        source_base = curr->e.seginfo->fileoffset - cp->sizehdr;
     else if ( ModuleInfo.sub_format == SFORMAT_NONE && curr->e.seginfo->group )
         source_base += curr->e.seginfo->group->offset;
 
@@ -538,7 +542,7 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
                 /* The addend is already encoded at the fixup location. */
                 value = seg->e.seginfo->start_offset + offset;
                 if ( ModuleInfo.sub_format == SFORMAT_MZ )
-                    value = seg->e.seginfo->fileoffset - cp->sizehdr - seg->e.seginfo->start_loc + offset;
+                    value = seg->e.seginfo->fileoffset - cp->sizehdr + offset;
                 else if ( ModuleInfo.sub_format == SFORMAT_NONE && seg->e.seginfo->group )
                     value += seg->e.seginfo->group->offset;
                 DebugMsg(("DoFixup(%s): RELOFFx, loc=%" I32_SPEC "X, sym=%s, [start_offset=%" I32_SPEC "Xh, fixup->offset=%" I32_SPEC "Xh, fixup->sym->offset=%" I32_SPEC "Xh\n",
@@ -847,7 +851,7 @@ void pe_create_PE_header( void )
         pehdr = ( struct dsym *)SymSearch( hdrname "2" );
         if ( pehdr == NULL ) {
             pehdr = (struct dsym *)CreateIntSegment( hdrname "2", "HDR", 2, ModuleInfo.defOfssize, TRUE );
-            pehdr->e.seginfo->group = &ModuleInfo.flat_grp->sym;
+            pehdr->e.seginfo->group = &ModuleInfo.g.flat_grp->sym;
             pehdr->e.seginfo->combine = COMB_ADDOFF;  /* PUBLIC */
             pehdr->e.seginfo->characteristics = (IMAGE_SCN_MEM_READ >> 24);
             pehdr->e.seginfo->readonly = 1;
@@ -889,7 +893,7 @@ static void pe_create_section_table( void )
         if ( !objtab ) {
             bCreated = TRUE;
             objtab = (struct dsym *)CreateIntSegment( hdrname "3", "HDR", 2, ModuleInfo.defOfssize, TRUE );
-            objtab->e.seginfo->group = &ModuleInfo.flat_grp->sym;
+            objtab->e.seginfo->group = &ModuleInfo.g.flat_grp->sym;
             objtab->e.seginfo->combine = COMB_ADDOFF;  /* PUBLIC */
         }
         objtab->e.seginfo->segtype = SEGTYPE_HDR;
@@ -1331,7 +1335,7 @@ static void pe_set_values( struct calc_param *cp )
     objtab = ( struct dsym *)SymSearch( hdrname "3" );
 
     /* make sure all header objects are in FLAT group */
-    mzhdr->e.seginfo->group = &ModuleInfo.flat_grp->sym;
+    mzhdr->e.seginfo->group = &ModuleInfo.g.flat_grp->sym;
 #if AMD64_SUPPORT
     if ( ModuleInfo.defOfssize == USE64 ) {
         ph64 = ( struct IMAGE_PE_HEADER64 *)pehdr->e.seginfo->CodeBuffer;
@@ -1347,7 +1351,7 @@ static void pe_set_values( struct calc_param *cp )
         DebugMsg(("pe_set_values: .reloc section required\n" ));
         reloc = (struct dsym *)CreateIntSegment( ".reloc", "RELOC", 2, ModuleInfo.defOfssize, TRUE );
         if ( reloc ) {
-            reloc->e.seginfo->group = &ModuleInfo.flat_grp->sym;
+            reloc->e.seginfo->group = &ModuleInfo.g.flat_grp->sym;
             reloc->e.seginfo->combine = COMB_ADDOFF;  /* PUBLIC */
             reloc->e.seginfo->segtype = SEGTYPE_RELOC;
             reloc->e.seginfo->characteristics = ((IMAGE_SCN_MEM_DISCARDABLE | IMAGE_SCN_MEM_READ) >> 24 );
@@ -1620,8 +1624,14 @@ static ret_code bin_write_module( struct module_info *modinfo )
         /* it was used to store the size in there */
         curr->e.seginfo->start_offset = 0;
         /* set STACK segment type */
-        if ( curr->e.seginfo->combine == COMB_STACK )
+        if ( curr->e.seginfo->combine == COMB_STACK ) {
             curr->e.seginfo->segtype = SEGTYPE_STACK;
+            /* An uninitialized MZ stack's initial ORG reserves memory;
+             * it is not a prefix to omit from the load image. Keep the
+             * gap when another initialized segment follows it. */
+            if ( modinfo->sub_format == SFORMAT_MZ && curr->e.seginfo->bytes_written == 0 )
+                curr->e.seginfo->start_loc = 0;
+        }
     }
 
     /* calculate size of header */
@@ -1821,8 +1831,8 @@ static ret_code bin_write_module( struct module_info *modinfo )
             size = 0;
         else
 #endif
-            /* v2.05: changed */
-            size = curr->sym.max_offset - curr->e.seginfo->start_loc;
+            size = curr->sym.max_offset -
+                (modinfo->sub_format == SFORMAT_NONE ? curr->e.seginfo->start_loc : 0);
         //size = sizemem;
         sizemem = first ? size : curr->sym.max_offset;
         /* if no bytes have been written to the segment, check if there's
@@ -1843,15 +1853,32 @@ static ret_code bin_write_module( struct module_info *modinfo )
          * print name, fileoffset, objoffset, filesize, memsize
          */
         LstPrintf( szSegLine, curr->sym.name, curr->e.seginfo->fileoffset,
-                   (first ? curr->e.seginfo->start_offset + curr->e.seginfo->start_loc : curr->e.seginfo->start_offset)
+                   (first && modinfo->sub_format == SFORMAT_NONE ? curr->e.seginfo->start_offset + curr->e.seginfo->start_loc : curr->e.seginfo->start_offset)
                    + ((ModuleInfo.sub_format == SFORMAT_MZ && curr->e.seginfo->group)
                       ? curr->e.seginfo->group->offset : 0), size, sizemem );
         LstNL();
 #endif
+        /* CodeBuffer begins at start_loc, whereas an executable segment
+         * begins at offset zero. Materialize its reserved prefix separately.
+         * Raw BIN/OPTION FLAT retain their existing compact ORG handling. */
+        if ( size && modinfo->sub_format != SFORMAT_NONE ) {
+            uint_32 padding = curr->e.seginfo->CodeBuffer ? curr->e.seginfo->start_loc : size;
+            static const uint_8 zeros[256] = { 0 };
+            fseek( CurrFile[OBJ], curr->e.seginfo->fileoffset, SEEK_SET );
+            while ( padding ) {
+                uint_32 count = padding > sizeof(zeros) ? sizeof(zeros) : padding;
+                if ( fwrite( zeros, 1, count, CurrFile[OBJ] ) != count )
+                    WriteError();
+                padding -= count;
+            }
+            if ( curr->e.seginfo->CodeBuffer )
+                size -= curr->e.seginfo->start_loc;
+        }
 		if (size != 0 && curr->e.seginfo->CodeBuffer) {
 			DebugMsg(("bin_write_module(%s): write %" I32_SPEC "Xh bytes at offset %" I32_SPEC "Xh, initialized bytes=%" I32_SPEC "u, buffer=%p\n",
 				curr->sym.name, size, curr->e.seginfo->fileoffset, curr->e.seginfo->bytes_written, curr->e.seginfo->CodeBuffer));
-			fseek(CurrFile[OBJ], curr->e.seginfo->fileoffset, SEEK_SET);
+			fseek(CurrFile[OBJ], curr->e.seginfo->fileoffset +
+                (modinfo->sub_format == SFORMAT_NONE ? 0 : curr->e.seginfo->start_loc), SEEK_SET);
 #ifdef __I86__
 			if (hfwrite(curr->e.seginfo->CodeBuffer, 1, size, CurrFile[OBJ]) != size)
 				WriteError();

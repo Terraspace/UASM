@@ -1,0 +1,28 @@
+JW-219-07: reproduced and fixed
+
+With .model small, emitting a data byte starts FASTPASS before a later
+SEGMENT FLAT creates the magic FLAT group. Restoring the saved module
+state then replaces flat_grp with its earlier NULL value. The segment
+symbols still belong to FLAT, but log_group cannot identify that group
+and scans its empty ordinary membership list instead of all segments.
+The listing shows FLAT with no members; code/data bytes remain intact.
+
+Moved flat_grp into module_vars (ModuleInfo.g), matching upstream's
+v2.19 lifetime correction. Updated all references mechanically. This
+pointer now survives FASTPASS restore, while AssembleInit's complete
+ModuleInfo reset still clears it for each new input module. No changes
+to segment layout, grouping rules, or listing format.
+
+Three fixtures cover late-created FLAT code/data segments, an early
+FLAT segment before FASTPASS starts, and ordinary .model flat. Listing
+EXP tables checked for correct group membership and lengths. Binary
+output was compared against the pre-fix assembler and is unchanged.
+No existing EXP files changed by this item.
+
+check_flat_group_listing.py independently checks exact membership and
+sizes, rejecting missing/duplicate segments. Passed on Windows release,
+Linux release, and Linux debug with -nfp (full-pass processing).
+
+Rebuilt all Windows MSVC and Linux GCC objects after the header change.
+Go runner tests passed on both. Full suites: 1130 passed, 0 failed,
+0 incomplete on Windows and Linux.

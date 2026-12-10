@@ -341,5 +341,13 @@
     "-coff",
     "-Gr",
     "-zf0"
+  ],
+  "cmdline_define": [
+    "-q",
+    "-bin",
+    "-DVALUE=1 + 2",
+    "-DTEXT='hello world'",
+    "-DFLAG",
+    "-DZERO=0"
   ]
 }

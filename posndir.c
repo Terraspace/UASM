@@ -258,7 +258,7 @@ ret_code AlignDirective( int i, struct asm_tok tokenarray[] )
     if( align_value > seg_align ) {
         /* Non-flat models need not have a FLAT group. */
         if ( Parse_Pass == PASS_1 && ModuleInfo.Ofssize != USE64 &&
-             (ModuleInfo.flat_grp == NULL || !ModuleInfo.flat_grp->sym.isdefined) )
+             (ModuleInfo.g.flat_grp == NULL || !ModuleInfo.g.flat_grp->sym.isdefined) )
             EmitWarn( 1, ALIGN_TOO_HIGH, myltoa( align_value, buffer, 10, FALSE, FALSE ) );
         //return( ERROR ); /* v2.0: don't exit */
     }

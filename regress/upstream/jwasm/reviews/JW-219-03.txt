@@ -1,0 +1,35 @@
+JW-219-03: float exclusion already present; related RET cleanup fixed
+
+UASM ms32_pcheck and ms32_param already exclude REAL4/REAL8. Tested
+REAL4/REAL8 aliases, all-float and mixed float/integer signatures:
+floats occupy stack locations, integers use ECX/EDX without floats
+consuming those slots. No change to parameter classification required.
+
+However ms32_return subtracted two register slots unconditionally.
+OnlyFloats(float,double) emitted RET 4 instead of RET 12; a float and
+one DWORD emitted plain RET instead of RET 4. Count actual SYM_TMACRO
+register parameters for USE32 and subtract their four-byte slots from
+parasize. Original USE16 behaviour and other ABI handlers are untouched.
+This also fixes a QWORD-only signature (RET 8 instead of plain RET).
+
+Two fixtures cover typedef floats, float/integer mixtures, zero/one/two
+register slots, integer-only, BYTE/WORD, QWORD, single REAL4, no-argument
+procedures and INVOKE generation. Disassembly confirms argument pushes,
+ECX/EDX assignment, stack offsets, decorated names and RET byte counts.
+MSVC x86 /O2 reference C compilation independently emits RET 12, RET 4,
+and RET 16 for OnlyFloats, OneInt and Mixed, matching corrected UASM.
+Reference: https://learn.microsoft.com/en-us/cpp/cpp/fastcall
+
+Separate follow-up discovered (not changed here): wrapping the fixture's
+Caller label in a parameterless Caller PROC/ENDP causes A2102 for rsp on
+the third INVOKE (OneInt). Reproduced before the RET change; caller-label
+fixtures isolate the float ABI issue. Investigate parameterless 32-bit
+caller prologue generation separately before treating this as resolved.
+
+Existing coffdbg/DBGCV EXP corrected at byte E4h only (04 -> 08).
+Its private fastcall proc takes DWORD in ECX plus QWORD on stack, so
+RET 8 is required. Before adjustment both suites had this sole failure;
+all other bytes except COFF timestamp, including CodeView data, matched.
+
+Rebuilt Windows MSVC and Linux GCC; Go runner tests pass on both.
+Final full suites: 1120 passed, 0 failed, 0 incomplete on each host.

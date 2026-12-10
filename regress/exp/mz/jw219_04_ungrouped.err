@@ -1,0 +1,2 @@
+../src/mz/jw219_04_ungrouped.asm(14) : Error A2170: Cannot have implicit far jump or call to near label
+../src/mz/jw219_04_ungrouped.asm(24) : Error A2170: Cannot have implicit far jump or call to near label

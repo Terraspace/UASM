@@ -512,74 +512,74 @@ Review: already working; three active regression cases. See [evidence](reviews/J
 
 ### JW-219-01
 
-- [ ] format mz: stack segment was never written - a fault if it isn't located at the end of the binary; see stack1.asm.
+- [x] format mz: stack segment was never written - a fault if it isn't located at the end of the binary; see stack1.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L100).
 - [mz/STACK1.ASM](snapshot/mz/STACK1.ASM) Â· [EXP](snapshot/mz/STACK1.EXP) Â· **output_differs** Â· no same-name UASM source.
 
 ### JW-219-02
 
-- [ ] format mz,pe: start offset for first segment may have resulted in an invalid binary; see org1.asm & org2.asm.
+- [x] format mz,pe: start offset for first segment may have resulted in an invalid binary; see org1.asm & org2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L102).
 - [mz/ORG1.ASM](snapshot/mz/ORG1.ASM) Â· [EXP](snapshot/mz/ORG1.EXP) Â· **output_differs** Â· no same-name UASM source.
 - [pe/ORG2.ASM](snapshot/pe/ORG2.ASM) Â· [EXP](snapshot/pe/ORG2.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-219-03
 
-- [ ] fastcall 32-bit (MS style): registers may have hold float arguments.
+- [x] fastcall 32-bit (MS style): registers may have hold float arguments.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L104).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-219-04
 
-- [ ] no 'implicit far jmp/call to near label' error in pass one; see group7.asm.
+- [x] no 'implicit far jmp/call to near label' error in pass one; see group7.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L105).
 - [mz/GROUP7.ASM](snapshot/mz/GROUP7.ASM) Â· [EXP](snapshot/mz/GROUP7.EXP) Â· **assembly_error** Â· no same-name UASM source.
 
 ### JW-219-05
 
-- [ ] option -D: accept white spaces if option is enclosed in double quotes ( Masm compatible ).
+- [x] option -D: accept white spaces if option is enclosed in double quotes ( Masm compatible ).
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L107).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-219-06
 
-- [ ] subtraction of 2 labels may have caused error "constant value too large"; see minus1.asm.
+- [x] subtraction of 2 labels may have caused error "constant value too large"; see minus1.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L109).
 - [bin/MINUS1.ASM](snapshot/bin/MINUS1.ASM) Â· [EXP](snapshot/bin/MINUS1.EXP) Â· **exact_match** Â· no same-name UASM source.
 
 ### JW-219-07
 
-- [ ] if .model wasn't flat, but segments with flat attribute existed, they may not have been listed in symbol table.
+- [x] if .model wasn't flat, but segments with flat attribute existed, they may not have been listed in symbol table.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L111).
 - No test named upstream: locate or create a reproducer before deciding.
 
 ### JW-219-08
 
-- [ ] regression in v2.05-v2.18, DUP operator: if an undefined symbol was contained in first operand, error message may have been omitted; see struct43.asm.
+- [x] regression in v2.05-v2.18, DUP operator: if an undefined symbol was contained in first operand, error message may have been omitted; see struct43.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L113).
 - [error/STRUCT43.ASM](snapshot/error/STRUCT43.ASM) Â· [EXP](snapshot/error/STRUCT43.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-219-09
 
-- [ ] local labels were accepted by PUBLIC directive without -Zm being set; see public3.asm.
+- [x] local labels were accepted by PUBLIC directive without -Zm being set; see public3.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L116).
 - [error/PUBLIC3.ASM](snapshot/error/PUBLIC3.ASM) Â· [EXP](snapshot/error/PUBLIC3.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-219-10
 
-- [ ] omf format: incorrect special handling of assembly-time variable fixups removed; see label9.asm.
+- [x] omf format: incorrect special handling of assembly-time variable fixups removed; see label9.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L118).
 - [omf/LABEL9.ASM](snapshot/omf/LABEL9.ASM) Â· [EXP](snapshot/omf/LABEL9.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-219-11
 
-- [ ] if a 32-bit offset was to initialize a WORD variable, no error was emitted; see data11.asm.
+- [x] if a 32-bit offset was to initialize a WORD variable, no error was emitted; see data11.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L120).
 - [error/DATA11.ASM](snapshot/error/DATA11.ASM) Â· [EXP](snapshot/error/DATA11.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-219-12
 
-- [ ] address size prefix was missing for indirect addressing if a segment prefix was used and both the prefix and the current code segment were 32-bit (but not flat); see pref67a.asm.
+- [x] address size prefix was missing for indirect addressing if a segment prefix was used and both the prefix and the current code segment were 32-bit (but not flat); see pref67a.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L122).
 - [bin/PREF67A.ASM](snapshot/bin/PREF67A.ASM) Â· [EXP](snapshot/bin/PREF67A.EXP) Â· **output_differs** Â· no same-name UASM source.
 

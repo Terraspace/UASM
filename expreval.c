@@ -1325,7 +1325,7 @@ static ret_code get_operand( struct expr *opnd, int *idx, struct asm_tok tokenar
                 }
                 DefineFlatGroup();
             }
-            if ( !( opnd->sym = &ModuleInfo.flat_grp->sym ) )
+            if ( !( opnd->sym = &ModuleInfo.g.flat_grp->sym ) )
                 return( ERROR );
 
             opnd->label_tok = &tokenarray[i];
@@ -2713,7 +2713,7 @@ static ret_code minus_op( struct expr *opnd1, struct expr *opnd2 )
             }
             /* handle first operand */
             sym = opnd1->sym;
-            opnd1->value += sym->offset;
+            opnd1->value64 += sym->offset;
 
             /* handle second operand */
             sym = opnd2->sym;

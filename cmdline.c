@@ -792,8 +792,8 @@ is_quote:
             //if ( *str == NULLC || *str == ' ' || *str == '\t' )
             if ( *str == NULLC )
                 break;
-            /* v2.10: don't stop for white spaces if filename is expected and true cmdline is parsed */
-            if ( ( *str == ' ' || *str == '\t' ) && ( rspidx || type != '@' ) )
+            /* argv preserves argument boundaries for filenames and -D values. */
+            if ( ( *str == ' ' || *str == '\t' ) && ( rspidx || type == 0 ) )
                 break;
             if ( type == 0 )
                 if ( *str == '-'
@@ -1119,6 +1119,26 @@ char * EXPQUAL ParseCmdline( const char **cmdline, int *pCntArgs )
             }
             rspidx++;
             break;
+        case '"':
+            /* Treat a quoted response/environment option like one argv entry.
+             * Parse a copy; do not modify the environment or response buffer. */
+            if ( rspidx && ( str[1] == '-'
+#if SWITCHCHAR
+                             || str[1] == '/'
+#endif
+                           ) ) {
+                char quoted[FILENAME_MAX];
+                const char *option;
+                int saved_rspidx = rspidx;
+                str = GetNameToken( quoted, str, sizeof(quoted) - 1, '@' );
+                option = quoted + 1;
+                rspidx = 0;
+                ProcessOption( &option, paramfile );
+                rspidx = saved_rspidx;
+                (*pCntArgs)++;
+                break;
+            }
+            /* fall through: quoted source filename */
         default: /* collect  file name */
 #if BUILD_TARGET
             set_default_build_target();

@@ -1,0 +1,24 @@
+JW-219-09: reproduced and fixed
+
+Original PUBLIC3.ASM was silently accepted. SymLookupLocal moved the
+unresolved symbol created by PUBLIC from global into procedure-local
+scope. It retained its public flag, incorrectly satisfying the export.
+
+Outside M510 compatibility mode, allocate a distinct local symbol when
+the lookup finds a public symbol, matching upstream's narrow fix. The
+public declaration remains unresolved unless a genuine global definition
+exists. Existing namespace ownership handling and local/global hash-table
+logic are otherwise unchanged.
+
+Original test now reports A2102 at line 7, matching upstream. Six active
+fixtures cover PUBLIC before a local definition, PUBLIC after a local
+(A2181), explicit global double-colon labels, OPTION M510, namespace
+scope, and a real global sharing its name with a procedure-local label.
+The latter verifies its local jump and both definitions: EB0011C322.
+Global and compatibility controls produce B80100C3. -Zm was also tested
+explicitly against the original source on Windows and Linux.
+
+Windows MSVC and Linux GCC rebuilt. Go runner tests passed on both.
+Full suites: 1139 passed, 0 failed, 0 incomplete on both hosts.
+Linux debug -nfp verified all six fixtures plus explicit -Zm, including
+error counts and exact valid output bytes. Existing EXP files unchanged.

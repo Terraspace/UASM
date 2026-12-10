@@ -1,0 +1,23 @@
+JW-219-08: reproduced and fixed
+
+Original STRUCT43.ASM was silently accepted (exit 0). Its field v3 uses
+32-v3 as its own DUP count before v3 has been declared. EvalOperand can
+return EXPR_CONST while retaining the unresolved symbol. data_item only
+checked for that symbol inside the non-constant expression branch, so
+the invalid count escaped the intended diagnostic.
+
+Moved the undefined-symbol check ahead of the expression-kind check,
+matching upstream's narrow correction. Original test now reports exactly
+A2102: Symbol not defined : v3 at line 10. DUP count range checks and
+valid constant expression evaluation are unchanged.
+
+Added the original source, direct/compound/nested unresolved counts and
+a forward-count rejection control, plus valid constants, a known member
+offset from a completed structure, nested DUP and zero DUP. Independent
+valid expected bytes: 11 11 11 22 22 22 22 09 01. These match the pre-fix
+assembler. Existing EXP files unchanged by this item.
+
+Windows MSVC and Linux GCC rebuilt. Go runner tests passed on both.
+Full suites on both: 1133 passed, 0 failed, 0 incomplete.
+Linux debug -nfp also verified all three cases, error counts and valid
+output bytes with full-pass processing.

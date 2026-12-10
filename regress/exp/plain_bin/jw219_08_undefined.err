@@ -1,0 +1,4 @@
+../src/plain_bin/jw219_08_undefined.asm(5) : Error A2102: Symbol not defined : missing_direct
+../src/plain_bin/jw219_08_undefined.asm(6) : Error A2102: Symbol not defined : missing_expr
+../src/plain_bin/jw219_08_undefined.asm(7) : Error A2102: Symbol not defined : missing_nested
+../src/plain_bin/jw219_08_undefined.asm(8) : Error A2102: Symbol not defined : forward_count

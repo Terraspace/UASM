@@ -1,0 +1,24 @@
+JW-219-05: reproduced and fixed
+
+A single argv argument -DVALUE=1 + 2 was truncated to VALUE=1, with the
+remainder treated as input filename "+ 2" (A2106). GetNameToken now keeps
+spaces/tabs for non-simple argv argument types, including definitions;
+response/environment text retains whitespace separators unless quoted.
+
+Whole quoted options in response/environment text are recognized and
+parsed as a single argument. Unlike upstream's in-place temporary quote
+replacement, UASM parses a bounded copy so environment and response
+strings are not mutated. Quoted source filenames retain normal handling.
+No change to macro expansion or symbol evaluation.
+
+Added cmdline_define fixture with expression 1 + 2, string 'hello world',
+bare -DFLAG tested through IFDEF, and -DZERO=0. Independent expected bytes:
+03, ASCII hello world, 01,00. No upstream named test supplied.
+validation/check_cmdline_defines.py tests direct argv spaces/tabs,
+nested response files with whole quoted options, quoted definition
+values, environment-supplied options, source/response paths containing
+spaces and unquoted adjacent control options. Passed on Windows/Linux.
+Existing EXP files unchanged.
+
+Rebuilt Windows MSVC and Linux GCC. Go runner tests passed on both hosts.
+Full suites on both: 1125 passed, 0 failed, 0 incomplete.

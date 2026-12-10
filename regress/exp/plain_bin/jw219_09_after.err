@@ -1,0 +1,1 @@
+../src/plain_bin/jw219_09_after.asm(6) : Error A2181: Cannot declare scoped code label as PUBLIC: local_label

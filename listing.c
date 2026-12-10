@@ -758,7 +758,7 @@ static void log_group( const struct asym *grp, const struct dsym *segs )
     LstNL();
 
     /* the FLAT groups is always empty */
-    if ( grp == (struct asym *)ModuleInfo.flat_grp ) {
+    if ( grp == (struct asym *)ModuleInfo.g.flat_grp ) {
         for( ; segs; segs = segs->next ) {
             log_segment( (struct asym *)segs, grp );
         }

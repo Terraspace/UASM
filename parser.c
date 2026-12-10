@@ -627,10 +627,7 @@ static void seg_override( struct code_info *CodeInfo, int seg_reg, const struct 
     } else {
         if ( sym || SegOverride )
             check_assume( CodeInfo, sym, default_seg );
-        /* FLAT must retain the address size selected by the operand. */
-        if ( sym == NULL && SegOverride && SegOverride != (struct asym *)ModuleInfo.flat_grp ) {
-            CodeInfo->prefix.adrsiz = ADDRSIZE( CodeInfo->Ofssize, GetSymOfssize( SegOverride ) );
-        }
+        /* Segment/group overrides must retain the operand's address size. */
     }
 
     if( CodeInfo->prefix.RegOverride == default_seg ) {
@@ -1915,7 +1912,7 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
             /* RIP displacement width follows the instruction, not its target segment. */
             if ( Ofssize == USE64 || CodeInfo->Ofssize == USE64 )
                 /* v2.03: override with a segment assumed != FLAT? */
-                if ( opndx->override != NULL && SegOverride != &ModuleInfo.flat_grp->sym )
+                if ( opndx->override != NULL && SegOverride != &ModuleInfo.g.flat_grp->sym )
                     fixup_type = FIX_OFF32;
                 else
                     fixup_type = FIX_RELOFF32;
