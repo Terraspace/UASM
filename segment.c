@@ -1266,12 +1266,12 @@ void SegmentInit( int pass )
             if ( curr->e.seginfo->bytes_written ) {
                 i = curr->sym.max_offset - curr->e.seginfo->start_loc;
                 /* the segment can grow in step 2-n due to forward references.
-                 * for a quick solution just add 25% to the size if segment
-                 * is a code segment. (v2.02: previously if was added only if
-                 * code segment contained labels, but this isn't sufficient.)
+                 * Reserve three times the size of pass one for a code segment:
+                 * a short Jcc (2 bytes) can become a near one (6 bytes).
+                 * Adding only 25% let the output run past the end of the buffer.
                  */
                 if ( curr->e.seginfo->segtype == SEGTYPE_CODE )
-                    i = i + (i >> 2);
+                    i = i * 3 + 64;
                 buffer_size += i;
             }
         }
