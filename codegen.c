@@ -415,6 +415,23 @@ static void output_opc(struct code_info *CodeInfo)
       /* these are only EVEX instructions, v2.46 */
   if ((CodeInfo->pinstr->prefix & 0xF00) == IZSZ || (evexflag == TRUE))
 	  CodeInfo->evex_flag = TRUE;
+  /* A compare into a mask register exists only with the EVEX prefix; as VEX it
+   * would write the vector register with the same number. */
+  if (CodeInfo->r1type == OP_K) {
+    switch (CodeInfo->token) {
+    case T_VCMPPS: case T_VCMPPD: case T_VCMPSS: case T_VCMPSD:
+    case T_VPCMPEQB: case T_VPCMPEQW: case T_VPCMPEQD: case T_VPCMPEQQ:
+    case T_VPCMPGTB: case T_VPCMPGTW: case T_VPCMPGTD: case T_VPCMPGTQ:
+    case T_VPCMPB: case T_VPCMPW: case T_VPCMPD: case T_VPCMPQ:
+    case T_VPCMPUB: case T_VPCMPUW: case T_VPCMPUD: case T_VPCMPUQ:
+      CodeInfo->evex_flag = TRUE;
+      if (!evex)
+        EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);
+      break;
+    default:
+      break;
+    }
+  }
   if (!evex){
 	  CodeInfo->evex_flag = FALSE;
     if (ResWordTable[CodeInfo->token].flags & RWF_VEX) {

@@ -3880,6 +3880,29 @@ dataInProc:
 		return(EmitErr(SYNTAX_ERROR_EX, tokenarray[i].tokpos));
 	}
 
+	/* vpcmp<predicate>{d,q,w,b} is vpcmp[u]{d,q,w,b} with the predicate as an
+	 * immediate. The tokens VPCMPLTD..VPCMPTRUEUB are four blocks (d, q, w, b)
+	 * of 15: LT..TRUE are predicates 1..7, EQU..TRUEU are 0..7. */
+	if (CodeInfo.token >= T_VPCMPLTD && CodeInfo.token <= T_VPCMPTRUEUB && j == 3)
+	{
+		static const struct { enum instr_token token; const char *name; } base[8] = {
+			{ T_VPCMPD, "vpcmpd" }, { T_VPCMPUD, "vpcmpud" }, { T_VPCMPQ, "vpcmpq" }, { T_VPCMPUQ, "vpcmpuq" },
+			{ T_VPCMPW, "vpcmpw" }, { T_VPCMPUW, "vpcmpuw" }, { T_VPCMPB, "vpcmpb" }, { T_VPCMPUB, "vpcmpub" } };
+		int k = (CodeInfo.token - T_VPCMPLTD) % 15;
+		int n = (CodeInfo.token - T_VPCMPLTD) / 15 * 2 + (k >= 7);
+
+		memset(&opndx[3], 0, sizeof(opndx[3]));
+		opndx[3].kind     = EXPR_CONST;
+		opndx[3].value    = (k < 7) ? k + 1 : k - 7;
+		opndx[3].instr    = (enum special_token)EMPTY;
+		opndx[3].mem_type = MT_EMPTY;
+		opndx[3].Ofssize  = USE_EMPTY;
+		j = opndCount = 4;
+		CodeInfo.token  = base[n].token;
+		CodeInfo.pinstr = &InstrTable[IndexFromToken(CodeInfo.token)];
+		opcodePtr       = base[n].name;
+	}
+
 	/* ********************************************************* */
 	/* UASM 2.36 SIMD aligned check                              */
 	/* ********************************************************* */
