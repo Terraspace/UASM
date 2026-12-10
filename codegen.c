@@ -1127,8 +1127,9 @@ static void output_opc(struct code_info *CodeInfo)
             else if ((CodeInfo->token >= T_KMOVB) && (CodeInfo->token <= T_KMOVW)) {
               /*  1 1111 0pp */
               /*  R vvvv Lpp */
-              if ((CodeInfo->token == T_KMOVD || CodeInfo->token == T_KMOVQ))
-                lbyte |= 0x80;                                  /* W bit has to be set for KMOVD and KMOVQ v2.38*/
+              if (CodeInfo->token == T_KMOVQ ||
+                  (CodeInfo->token == T_KMOVD && ins->byte1_info != F_F20F))
+                lbyte |= 0x80;                                  /* W bit set for KMOVQ and KMOVD, but KMOVD with a GPR is W0 */
               if (ins->byte1_info == F_660F) lbyte |= 0x01;     /* set PP to 01 for 66.0F */
               else if (ins->byte1_info == F_0F) lbyte &= ~0x03; /* set PP t0 00 for 0F */
               else  lbyte |= 0x3;                               /* set PP to 11 for F2.0F */
@@ -3219,6 +3220,14 @@ static ret_code match_phase_3( struct code_info *CodeInfo, enum operand_type opn
         default:
             /* v2.06: condition made more restrictive */
             if (CodeInfo->token < T_VBROADCASTSS)(CodeInfo->evex_flag = 0);
+            /* KMOV from a general register must use its own table row: its prefix
+             * and VEX.W differ from those of the K,K row, which the condition
+             * below would accept for any second operand.
+             */
+            if (CodeInfo->token >= T_KMOVB && CodeInfo->token <= T_KMOVW &&
+                CodeInfo->opnd[OPND1].type == OP_K &&
+                (opnd2 & (CodeInfo->token == T_KMOVQ ? OP_R64 : OP_R32)) && !(opnd2 & tbl_op2))
+                break;
             //if( ( opnd2 & tbl_op2 ) || (CodeInfo->mem_type == MT_EMPTY && (opnd2 & OP_M_ANY) || (tbl_op2 & OP_M_ANY) )) {
               if ((opnd2 & tbl_op2) || (CodeInfo->mem_type == MT_EMPTY && opnd2 == OP_I8 && CodeInfo->opnd[OPND1].type == OP_XMM) ||
                   ((CodeInfo->evex_flag)&&(CodeInfo->token < T_VPBROADCASTB) || (CodeInfo->token > T_VPBROADCASTQ))) {     // 
