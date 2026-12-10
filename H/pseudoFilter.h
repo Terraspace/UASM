@@ -1,6 +1,9 @@
 #pragma once
 
-extern int get_pseudoCMPXX(char* , char* , int );
-extern int get_pseudoVCMPXX(char*, char*, int);
-extern int get_pseudoPCLMULXX(char*, char*, int);
-extern int get_pseudoVPCLMULXX(char*, char*, int);
+struct pseudo_instr {
+	int         token;   /* the instruction that is really meant */
+	const char* name;
+	int         imm;     /* its immediate, or -1: the name does not exist */
+};
+
+extern bool get_pseudo_instr(int token, struct pseudo_instr* p);
