@@ -1,0 +1,6 @@
+../src/new_instructions/evex_followup_invalid_noevex.asm(4) : Error A2280: EVEX encoding not enabled. Use option evex directive?
+../src/new_instructions/evex_followup_invalid_noevex.asm(5) : Error A2280: EVEX encoding not enabled. Use option evex directive?
+../src/new_instructions/evex_followup_invalid_noevex.asm(6) : Error A2022: Use of zmm register not allowed
+../src/new_instructions/evex_followup_invalid_noevex.asm(7) : Error A2280: EVEX encoding not enabled. Use option evex directive?
+../src/new_instructions/evex_followup_invalid_noevex.asm(8) : Error A2280: EVEX encoding not enabled. Use option evex directive?
+../src/new_instructions/evex_followup_invalid_noevex.asm(9) : Error A2022: Use of zmm register not allowed

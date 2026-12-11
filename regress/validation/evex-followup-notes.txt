@@ -1,0 +1,33 @@
+PR250 / PR253 follow-up: register shifts/rotates and VCVTPS2PD
+
+Implementation: codegen.c (legacy encoder). No CodeGenV2 or parser changes.
+
+- VPROLD/VPROLQ/VPRORD/VPRORQ immediate register forms: derive inverted
+  B/X from the source register, with R/R' reserved for the opcode extension.
+- VPSRAQ: require EVEX for every vector width, including XMM/YMM register
+  counts. Correct immediate-register and no-base memory-count extensions.
+- VCVTPS2PD: separate destination R/R' from address B/X; emit W0 for EVEX;
+  validate FP32 broadcasts by destination width; use the memory operand's
+  data type rather than its base register's type. Preserve address-size
+  overrides for memory and inverted R for VEX XMM8-15/YMM8-15 destinations.
+
+The reporter's exact examples now emit:
+  vprold zmm1,zmm2,5                      62 F1 75 48 72 CA 05
+  vpsraq xmm1,xmm2,xmm3                   62 F1 ED 08 E2 CB
+  vcvtps2pd zmm1,ymmword ptr [r12]         62 D1 7C 48 5A 0C 24
+  vcvtps2pd xmm17,qword ptr [rax+64]       62 E1 7C 08 5A 48 08
+
+Validation:
+  python3 regress/validation/evex_followup.py --uasm GccUnixR/uasm
+Requires llvm-mc-23 and llvm-objcopy-23. Compares 92,452 encodings directly
+against LLVM and verifies checked-in sources/expected binaries. Use
+--write-fixtures only to regenerate LLVM-derived fixtures after comparison.
+
+Coverage includes all vector registers and widths, masking/zeroing, VEX
+and EVEX conversions, all memory base registers, SIB/index-only/absolute
+addressing, 32-bit address-size overrides, displacement boundaries, and
+FP32 broadcasts. Separate error fixtures reject six EVEX-disabled VPSRAQ
+forms and six invalid conversion broadcast count/size combinations.
+
+The previous PR253 LLVM matrix also passes: 8,829 encodings, 246 rejections.
+Existing expected files were not changed.

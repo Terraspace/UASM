@@ -179,6 +179,41 @@ static uint_8 compare_address_prefix(const struct code_info *CodeInfo, uint_8 pr
     return prefix;
 }
 
+/* These forms use different extension roles: immediate rotates encode the
+ * destination in vvvv and an opcode extension in ModRM.reg; conversion
+ * destinations use R/R', independently of the memory base/index. */
+static uint_8 fixed_evex_extensions(const struct code_info *info, uint_8 p0)
+{
+    if ((info->token == T_VPROLD || info->token == T_VPROLQ ||
+         info->token == T_VPRORD || info->token == T_VPRORQ ||
+         (info->token == T_VPSRAQ && (info->opnd[OPND2].type & OP_I))) &&
+        !(info->opnd[OPND1].type & OP_M_ANY)) {
+        p0 = (p0 & 0x0f) | EVEX_P0RMASK | EVEX_P0R1MASK;
+        if (!(info->reg2 & 8)) p0 |= EVEX_P0BMASK;
+        if (!(info->reg2 & 16)) p0 |= EVEX_P0XMASK;
+    } else if (info->token == T_VPSRAQ && (info->opnd[OPND2].type & OP_M_ANY)) {
+        p0 &= ~(EVEX_P0BMASK | EVEX_P0XMASK);
+        if (info->basereg == 0xff || info->basereg <= 7 || info->basetype == T_RIP)
+            p0 |= EVEX_P0BMASK;
+        if (info->indexreg == 0xff || info->indexreg <= 7)
+            p0 |= EVEX_P0XMASK;
+    } else if (info->token == T_VCVTPS2PD) {
+        p0 &= 0x0f;
+        if (!(info->reg1 & 8)) p0 |= EVEX_P0RMASK;
+        if (!(info->reg1 & 16)) p0 |= EVEX_P0R1MASK;
+        if (info->opnd[OPND2].type & OP_M_ANY) {
+            if (info->basereg == 0xff || info->basereg <= 7 || info->basetype == T_RIP)
+                p0 |= EVEX_P0BMASK;
+            if (info->indexreg == 0xff || info->indexreg <= 7)
+                p0 |= EVEX_P0XMASK;
+        } else {
+            if (!(info->reg2 & 8)) p0 |= EVEX_P0BMASK;
+            if (!(info->reg2 & 16)) p0 |= EVEX_P0XMASK;
+        }
+    }
+    return p0;
+}
+
 static void output_opc(struct code_info *CodeInfo)
 /**************************************************/
 /*
@@ -205,6 +240,10 @@ static void output_opc(struct code_info *CodeInfo)
   int_8            comprdsp = 0;
 
   DebugMsg1(("output_opc enter, ins.opc/rm=%X/%X, byte1_info=%X CodeInfo->rm=%X opsiz=%u\n", ins->opcode, ins->rm_byte, ins->byte1_info, CodeInfo->rm_byte, CodeInfo->prefix.opsiz));
+  /* A conversion memory operand has a data width, not its base GPR's type. */
+  if (CodeInfo->token == T_VCVTPS2PD && (CodeInfo->opnd[OPND2].type & OP_M_ANY))
+      CodeInfo->r2type = broadflags ? OP_M : CodeInfo->opnd[OPND2].type;
+
   /*
    * Output debug info - line numbers
    */
@@ -505,7 +544,8 @@ static void output_opc(struct code_info *CodeInfo)
    */
   
   if (CodeInfo->prefix.adrsiz == TRUE && (CodeInfo->token < T_VPGATHERDD || CodeInfo->token > T_VSCATTERQPD)&&
-      CodeInfo->token != T_VCVTPH2PS && CodeInfo->token != T_VCVTPS2PD && CodeInfo->token != T_VCVTPS2PH) {
+      CodeInfo->token != T_VCVTPH2PS && CodeInfo->token != T_VCVTPS2PH &&
+      (CodeInfo->token != T_VCVTPS2PD || (CodeInfo->opnd[OPND2].type & OP_M_ANY))) {
 
 	  if (CodeInfo->basereg == 0x10) /* RIP used for relative addressing v2.36 */
 		  ;/* don't output 0x67 */
@@ -1098,7 +1138,7 @@ static void output_opc(struct code_info *CodeInfo)
 					      }
 				      }
               if (CodeInfo->evex_flag)
-                  byte1 = compare_address_prefix(CodeInfo, byte1);
+                  byte1 = fixed_evex_extensions(CodeInfo, compare_address_prefix(CodeInfo, byte1));
               OutputCodeByte( byte1 );
               if (CodeInfo->opnd[OPND2].type & OP_I8_U){
                 /* prevent immediate data for KMOV instruction v2.38 */
@@ -1384,7 +1424,10 @@ static void output_opc(struct code_info *CodeInfo)
                 else
                     CodeInfo->evex_p2 &= ~EVEX_P2VMASK;
                 }
-            CodeInfo->evex_p1 = lbyte;
+            /* VCVTPS2PD is W0 even when its memory source is a qword. */
+          if (CodeInfo->evex_flag && CodeInfo->token == T_VCVTPS2PD)
+              lbyte &= ~EVEX_P1WMASK;
+          CodeInfo->evex_p1 = lbyte;
             OutputCodeByte( lbyte );
             if (CodeInfo->evex_flag  ){
               CodeInfo->evex_p2 |= decoflags;
@@ -1859,7 +1902,7 @@ static void output_opc(struct code_info *CodeInfo)
               CodeInfo->opnd[OPND1].type == OP_ZMM)
           CodeInfo->evex_p0 |= EVEX_P0XMASK;
           }
-        CodeInfo->evex_p0 = compare_address_prefix(CodeInfo, CodeInfo->evex_p0);
+        CodeInfo->evex_p0 = fixed_evex_extensions(CodeInfo, compare_address_prefix(CodeInfo, CodeInfo->evex_p0));
         OutputCodeByte(CodeInfo->evex_p0);
 			}
 			else {
@@ -2002,9 +2045,8 @@ static void output_opc(struct code_info *CodeInfo)
 					CodeInfo->evex_p1 |= 0xf0;    // EVEX.vvvv is reserved and must be 1111b
           }
         else{
-          /* AVX are both WIG */
-          lbyte &= ~EVEX_P1WMASK;
-          lbyte |= 0xf0;               // VEX.vvvv is reserved and must be 1111b
+          /* C5 bit 7 is inverted R, not W; preserve the destination. */
+          lbyte |= 0x78;               /* VEX.vvvv is reserved. */
           if ((CodeInfo->opnd[OPND2].type == OP_XMM)|| (CodeInfo->opnd[OPND2].type & OP_M_ANY))
               ;
             else EmitError(INVALID_INSTRUCTION_OPERANDS);
@@ -2040,6 +2082,9 @@ static void output_opc(struct code_info *CodeInfo)
             (CodeInfo->r2type == OP_XMM ))
             lbyte |= 0x01;
           }
+          /* VCVTPS2PD is W0 even when its memory source is a qword. */
+          if (CodeInfo->evex_flag && CodeInfo->token == T_VCVTPS2PD)
+              lbyte &= ~EVEX_P1WMASK;
           CodeInfo->evex_p1 = lbyte;
           OutputCodeByte( lbyte );
           if (CodeInfo->evex_flag) {
@@ -2050,7 +2095,11 @@ static void output_opc(struct code_info *CodeInfo)
                 else CodeInfo->evex_p2 &= ~EVEX_P2VMASK;
               }
               else CodeInfo->evex_p2 |= EVEX_P2VMASK;
-              if ((CodeInfo->r2type == OP_XMM || CodeInfo->r1type == OP_XMM) && 
+              if (CodeInfo->token == T_VCVTPS2PD) {
+                  /* Two/four/eight FP64 results consume broadcast FP32 data. */
+                  CodeInfo->mem_type = MT_DWORD;
+              }
+              else if ((CodeInfo->r2type == OP_XMM || CodeInfo->r1type == OP_XMM) &&
                   (broadflags & ~EVEX_P2AAAMASK) == 0x10){   //{1to2}
                   if ((CodeInfo->mem_type != MT_QWORD) && (CodeInfo->mem_type != MT_EMPTY))
                     EmitError( INVALID_OPERAND_SIZE );
@@ -3408,6 +3457,20 @@ ret_code codegen( struct code_info *CodeInfo, uint_32 oldofs )
     if( ( CodeInfo->pinstr->cpu & P_PM ) > ( ModuleInfo.curr_cpu & P_PM ) ) {
         EmitError( INSTRUCTION_OR_REGISTER_NOT_ACCEPTED_IN_CURRENT_CPU_MODE );
         return( ERROR );
+    }
+    /* VPSRAQ has no VEX encoding, including XMM/YMM vector-count forms. */
+    if (CodeInfo->token == T_VPSRAQ) {
+        if (!evex)
+            return EmitError(UNAUTHORISED_USE_OF_EVEX_ENCODING);
+        CodeInfo->evex_flag = TRUE;
+    }
+    if (CodeInfo->token == T_VCVTPS2PD && broadflags) {
+        unsigned count = CodeInfo->r1type == OP_ZMM ? 0x30 :
+            (CodeInfo->r1type == OP_YMM ? 0x20 : 0x10);
+        if (!(CodeInfo->opnd[OPND2].type & OP_M_ANY) || broadflags != count)
+            return EmitError(MISMATCH_IN_THE_NUMBER_OF_BROADCASTING_ELEMENTS);
+        if (CodeInfo->mem_type != MT_EMPTY && CodeInfo->mem_type != MT_DWORD)
+            return EmitError(INVALID_OPERAND_SIZE);
     }
     opnd1 = CodeInfo->opnd[OPND1].type;
     /* if first operand is immediate data, set compatible flags */
