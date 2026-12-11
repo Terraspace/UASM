@@ -1,0 +1,25 @@
+EA03 verification -- 2026-12-11
+==============================
+
+All 28 original EA03 vector-extract encoding failures now match independent
+expected bytes. Added 115,776 generated forms checked against NASM 3.02 AND
+LLVM 23, covering every register pair and all eight related mnemonics.
+17 new Go-suite fixtures. No existing EXP changes.
+
+Legacy codegen.c only: correct reversed ModRM extension roles and infer the
+fixed 256-bit destination size for unsized memory stores. Parser and
+CodeGenV2 unchanged. See ../validation/ea03_extracts.txt for details.
+
+Full 22,245-case audit compared with EA02-fixed baseline:
+  Exact:                    21,527 -> 21,555
+  Raw semantic mismatches:       89 -> 61
+  Rejected:                    497 -> 497
+  Encoding-form differences:    80 -> 80
+  Decoded equivalents:          52 -> 52
+Only the 28 EA03 cases changed status/actual bytes. All other cases unchanged.
+The same five original review cases remain, leaving 56 confirmed semantic
+mismatches for the subsequent EA groups.
+Original REPORT.txt/results.json remain the historical baseline.
+
+Final Windows x64 and Linux x64 full suites: 1,497 passed, 0 failed, 0 incomplete each.
+Go unit tests passed on both hosts. Windows x64/Release/UASM.exe refreshed.

@@ -1,0 +1,196 @@
+UASM 2.62 upstream instruction encoding audit
+===========================================
+Date: 2026-12-11
+Status: audit only; no assembler code or existing EXP fixtures changed.
+
+Assembler: D:\uasm\UASM\x64\Release\UASM.exe
+SHA256: 3528864667976af34dfd66ccf7a00e8479f7931e3f34b9de52642966f4016c13
+Independent dynamic oracle: NASM version 3.02 compiled on Jun 28 2026
+Decoder for classification: iced-x86 1.22.0
+
+Imported 22,245 cases from 52 file/mode groups (51 upstream files).
+NASM: 21 files; LLVM Intel syntax: 30 files. 14 downloaded AT&T files excluded.
+Unique normalized mode/instruction/reference combinations: 20,413.
+Counts below are test instances, not unique bugs.
+
+Raw results:
+  exact: 21,197
+  decoded_equivalent: 55
+  encoding_form_difference: 80
+  encoding_mismatch: 416
+  rejected: 497
+
+Confirmed semantic/invalid-encoding mismatches: 411.
+Every one reproduces individually and NASM 3.02 matches its upstream expected bytes.
+Five other decoder-reported operand-width differences are kept for review below.
+
+Mismatch families (priority/order proposed):
+
+EA01: VSIB gather/scatter -- 271 cases
+  Explicit memory-size qualifiers lose high vector-index bits or select the wrong index/vector width.
+  Mnemonics: vgatherdpd, vgatherqpd, vgatherqps, vpgatherdd, vpgatherdq, vpgatherqd, vpgatherqq, vpscatterdd, vpscatterdq, vpscatterqd, vpscatterqq, vscatterdpd, vscatterdps, vscatterqpd, vscatterqps
+  Example: vgatherdpd zmm6 {k1},QWORD PTR [r14+ymm16*8+0x7b]
+  Expected: 62D2FD4192B4C67B000000
+  Actual:   62D2FD4992B4C67B000000
+  Decoded expected: vgatherdpd zmm6,k1,[r14+ymm16*8+7Bh]
+  Decoded actual:   vgatherdpd zmm6,k1,[r14+ymm0*8+7Bh]
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37905
+
+EA02: Conversions -- 56 cases
+  Wrong vector width, register extension, rounding mode, W bit, or compressed displacement.
+  Mnemonics: vcvtdq2pd, vcvtpd2dq, vcvtpd2ps, vcvtph2ps, vcvtps2ph, vcvttpd2dq, vcvttpd2udq, vcvttps2udq, vcvttps2uqq, vcvtudq2pd
+  Example: vcvtdq2pd zmm22, dword ptr [rdx + 512]{1to8}
+  Expected: 62E17E58E6B200020000
+  Actual:   62E17E58E67240
+  Decoded expected: vcvtdq2pd zmm22,[rdx+200h]{1to8}
+  Decoded actual:   vcvtdq2pd zmm22,[rdx+100h]{1to8}
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L1402
+
+EA03: Vector extracts -- 28 cases
+  Register extension bits select the wrong source/destination registers.
+  Mnemonics: vextractf32x4, vextractf64x4, vextracti32x4, vextracti64x4
+  Example: vextractf32x4 xmm15, zmm21, 171
+  Expected: 62C37D4819EFAB
+  Actual:   62337D4819EFAB
+  Decoded expected: vextractf32x4 xmm15,zmm21,0ABh
+  Decoded actual:   vextractf32x4 xmm23,zmm13,0ABh
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L3094
+
+EA04: Compress -- 15 cases
+  Register extension bits select the wrong source/destination registers.
+  Mnemonics: vcompresspd, vcompressps, vpcompressd
+  Example: vcompresspd zmm8, zmm4
+  Expected: 62D2FD488AE0
+  Actual:   6272FD488AE0
+  Decoded expected: vcompresspd zmm8,zmm4
+  Decoded actual:   vcompresspd zmm0,zmm12
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L1306
+
+EA05: Scalar exponent -- 14 cases
+  VGETEXPSD emits an invalid VEX encoding where EVEX is required.
+  Mnemonics: vgetexpsd
+  Example: vgetexpsd xmm2, xmm7, xmm2
+  Expected: 62F2C50843D2
+  Actual:   C4E2C143D2
+  Decoded expected: vgetexpsd xmm2,xmm7,xmm2
+  Decoded actual:   (bad)
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L7154
+
+EA06: Scalar unsigned conversion -- 12 cases
+  VCVTSS2USI selects the wrong source XMM register.
+  Mnemonics: vcvtss2usi
+  Example: vcvtss2usi rax, xmm23
+  Expected: 62B1FE0879C7
+  Actual:   6291FE0879C7
+  Decoded expected: vcvtss2usi rax,xmm23
+  Decoded actual:   vcvtss2usi rax,xmm31
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L15841
+
+EA07: BF16 -- 4 cases
+  Unscaled disp8 is used where EVEX requires scaled displacement.
+  Mnemonics: vcvtne2ps2bf16, vdpbf16ps
+  Example: vcvtne2ps2bf16 ymm1, ymm2, [rcx+1]
+  Expected: 62F26F28728901000000
+  Actual:   62F26F28724901
+  Decoded expected: vcvtne2ps2bf16 ymm1,ymm2,[rcx+1]
+  Decoded actual:   vcvtne2ps2bf16 ymm1,ymm2,[rcx+20h]
+  Source: https://github.com/netwide-assembler/nasm/blob/fbdc88565ccccfa0e8c69b21b1953d1eded02e89/test/avx512bf16-64.asm#L15
+
+EA08: FP class -- 4 cases
+  Broadcast count/vector length is reduced incorrectly.
+  Mnemonics: vfpclasspd, vfpclassps
+  Example: vfpclasspd	k2, qword ptr [rcx]{1to4}, 123
+  Expected: 62F3FD3866117B
+  Actual:   62F3FD1866117B
+  Decoded expected: vfpclasspd k2,[rcx]{1to4},7Bh
+  Decoded actual:   vfpclasspd k2,[rcx]{1to2},7Bh
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512dq_vl-intel.s#L125
+
+EA09: Permute -- 4 cases
+  VPERMQ selects the wrong source register.
+  Mnemonics: vpermq
+  Example: vpermq zmm24, zmm23, 171
+  Expected: 6223FD4800C7AB
+  Actual:   6203FD4800C7AB
+  Decoded expected: vpermq zmm24,zmm23,0ABh
+  Decoded actual:   vpermq zmm24,zmm31,0ABh
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L29473
+
+EA10: Half-vector stores -- 2 cases
+  VMOVHPS/VMOVLPS select the wrong source XMM register.
+  Mnemonics: vmovhps, vmovlps
+  Example: vmovhps qword ptr [rax + 8*r14 + 291], xmm18
+  Expected: 62A17C081794F023010000
+  Actual:   62217C081794F023010000
+  Decoded expected: vmovhps [rax+r14*8+123h],xmm18
+  Decoded actual:   vmovhps [rax+r14*8+123h],xmm26
+  Source: https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L8449
+
+EA11: Word extraction -- 1 cases
+  VPEXTRW rax form emits an invalid encoding.
+  Mnemonics: vpextrw
+  Example: vpextrw rax,xmm1,0x33
+  Expected: C5F9C5C133
+  Actual:   C4E1F8C5C133
+  Decoded expected: vpextrw eax,xmm1,33h
+  Decoded actual:   (bad)
+  Source: https://github.com/netwide-assembler/nasm/blob/fbdc88565ccccfa0e8c69b21b1953d1eded02e89/test/avx.asm#L19
+
+Rejected forms (separate from wrong bytes):
+  38: Unsupported newer AVX512 BMM
+  12: FP16 comparison predicate aliases
+  8: Prefetch explicit memory-size rejection
+  240: Unsupported/deferred VP2INTERSECT
+  4: NASM VBCSTNEBF16PS alias (UASM uses VBCSTNEBF162PS)
+  2: NASM three-operand implicit-mask spelling
+  1: NASM accepts rax spelling for 32-bit extraction
+  192: NASM relaxed FMA operand-order aliases
+
+The eight prefetch size-qualified cases assemble to the expected bytes when the
+DWORD/QWORD PTR qualifier is omitted; adaptation-probes.json records the check.
+These are valid LLVM/NASM spellings rejected by UASM, not missing prefetch opcodes.
+
+Do not count these as established encoding bugs:
+  80 encoding-form choices: VEX versus EVEX with matching decoded operands.
+      Different ISA requirements remain relevant; this is not a blanket claim
+      of interchangeability on CPUs that support only one encoding.
+  55 same-encoding decoded equivalents: e.g. ignored bits, displacement sizing,
+      or [rdx*2] versus [rdx+rdx]. Retained in mismatches.csv for inspection.
+  3 VEXTRACTPS historical NASM expected-byte disputes: current NASM and UASM
+      agree on W=0; old upstream pairs use W=1. Not filed as UASM defects.
+  2 PEXTRW/VPEXTRB GPR-width spellings: same formatted result, W-bit/register
+      width differs internally in the decoder. Review ISA semantics before changing.
+
+Coverage and limitations:
+  - First pass covers the selected NASM AVX/AVX512 tests and LLVM AVX-family
+    Intel-syntax positive encoding tests. It is not an exhaustive ISA/form matrix.
+  - New unsupported instruction families and NASM aliases remain visible.
+  - Separate upstream negative/error tests, AT&T-only families, relocations,
+    directives, macros, instruction execution and CPU exception behaviour are
+    outside this pass. NASM preprocessing is used only to extract instruction rows.
+  - LLVM expected bytes are copied from pinned upstream checks, not generated
+    by UASM. NASM paired tests likewise retain their independent expected bytes.
+  - Plain NASM tests use NASM 3.02 and preserve CPU LATEVEX state. This keeps
+    AVX-VNNI INT8/INT16 tests on VEX rather than newer AVX10 EVEX forms.
+  - LLVM {vex} spelling is removed for UASM (which has {evex}); any resulting
+    VEX/EVEX choice is reported separately rather than called a semantic defect.
+  - RIP-relative displacements and equivalent base/index arithmetic are normalized
+    only for classification, never for the original byte-for-byte result.
+  - All 416 initial semantic candidates were separately reassembled; none relied
+    on earlier instructions in the audit batch. 413 also match current NASM bytes;
+    three are the historical VEXTRACTPS reference disputes listed above.
+
+Existing-suite overlap:
+  4,462 / 6,978 NASM AVX512F rows match existing UASM source instructions after
+  whitespace/case/size-spelling normalization. This confirms the shared ancestry;
+  it does not prove the old expected binaries independently checked each encoding.
+
+Files:
+  mismatches.csv: every non-exact observation, source link, expected/actual bytes.
+  assessed-results.json: all cases and classifications.
+  repro/: one assembly file per failing family/mode, with expected-byte comments.
+  cases/: adapted upstream instruction sources and per-case expected hex.
+  upstream/: pinned originals with attribution; sources.json records hashes.
+  audit.py / confirm.py / report.py: rerunnable audit, isolation and report.
+  skipped.json: excluded files and unsupported importer constructs.
+  README.txt: setup, reproduction and classification cautions.

@@ -1,0 +1,58 @@
+[
+  {
+    "file": "llvm/AVX-32.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVX-64.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVX2-32.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVX2-64.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVX512F_512-32.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVX512F_512-64.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVX512F_SCALAR-32.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVX512F_SCALAR-64.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVXAES-32.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/AVXAES-64.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/F16C-32.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/F16C-64.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/FMA-32.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  },
+  {
+    "file": "llvm/FMA-64.s",
+    "reason": "AT&T source, outside Intel-syntax import"
+  }
+]

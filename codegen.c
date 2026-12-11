@@ -166,9 +166,10 @@ bool IsVectorCompare(enum instr_token token)
 
 /* EVEX B/X describe the address, never the NDS vector source. In particular,
  * a base-less SIB still has an index and a mandatory disp32. */
-static uint_8 compare_address_prefix(const struct code_info *CodeInfo, uint_8 prefix)
+static uint_8 memory_evex_extensions(const struct code_info *CodeInfo, uint_8 prefix)
 {
-    if (CodeInfo->r1type == OP_K && IsVectorCompare(CodeInfo->token) &&
+    if (((CodeInfo->r1type == OP_K && IsVectorCompare(CodeInfo->token)) ||
+         CodeInfo->token == T_VGETEXPSD || CodeInfo->token == T_VGETEXPSS) &&
         (CodeInfo->opnd[OPND2].type & OP_M_ANY)) {
         prefix &= ~(EVEX_P0BMASK | EVEX_P0XMASK);
         if (CodeInfo->basereg == 0xff || CodeInfo->basereg <= 7 || CodeInfo->basetype == T_RIP)
@@ -184,6 +185,15 @@ static uint_8 compare_address_prefix(const struct code_info *CodeInfo, uint_8 pr
  * destinations use R/R', independently of the memory base/index. */
 static uint_8 fixed_evex_extensions(const struct code_info *info, uint_8 p0)
 {
+    /* Extracts, compresses and PS->PH stores encode the source in ModRM.reg and
+     * the destination in ModRM.r/m, including register destinations. */
+    bool reverse = info->token == T_VCVTPS2PH ||
+        info->token == T_VEXTRACTF32x4 || info->token == T_VEXTRACTF64x2 ||
+        info->token == T_VEXTRACTF32x8 || info->token == T_VEXTRACTF64x4 ||
+        info->token == T_VEXTRACTI32x4 || info->token == T_VEXTRACTI64x2 ||
+        info->token == T_VEXTRACTI32x8 || info->token == T_VEXTRACTI64x4 ||
+        info->token == T_VCOMPRESSPD || info->token == T_VCOMPRESSPS ||
+        info->token == T_VPCOMPRESSD || info->token == T_VPCOMPRESSQ;
     if ((info->token == T_VPROLD || info->token == T_VPROLQ ||
          info->token == T_VPRORD || info->token == T_VPRORQ ||
          (info->token == T_VPSRAQ && (info->opnd[OPND2].type & OP_I))) &&
@@ -197,18 +207,26 @@ static uint_8 fixed_evex_extensions(const struct code_info *info, uint_8 p0)
             p0 |= EVEX_P0BMASK;
         if (info->indexreg == 0xff || info->indexreg <= 7)
             p0 |= EVEX_P0XMASK;
-    } else if (info->token == T_VCVTPS2PD) {
+    } else if (info->token == T_VCVTPS2PD || info->token == T_VCVTPH2PS ||
+               info->token == T_VCVTTPD2UDQ || info->token == T_VCVTTPS2UDQ ||
+               reverse || info->token == T_VCVTTPS2UQQ ||
+               info->token == T_VCVTUDQ2PD || info->token == T_VCVTSS2USI ||
+               info->token == T_VCVTSD2USI || info->token == T_VCVTTSS2USI ||
+               info->token == T_VCVTTSD2USI) {
+        unsigned reg = reverse ? info->reg2 : info->reg1;
+        unsigned rm = reverse ? info->reg1 : info->reg2;
+        unsigned mem = reverse ? OPND1 : OPND2;
         p0 &= 0x0f;
-        if (!(info->reg1 & 8)) p0 |= EVEX_P0RMASK;
-        if (!(info->reg1 & 16)) p0 |= EVEX_P0R1MASK;
-        if (info->opnd[OPND2].type & OP_M_ANY) {
+        if (!(reg & 8)) p0 |= EVEX_P0RMASK;
+        if (!(reg & 16)) p0 |= EVEX_P0R1MASK;
+        if (info->opnd[mem].type & OP_M_ANY) {
             if (info->basereg == 0xff || info->basereg <= 7 || info->basetype == T_RIP)
                 p0 |= EVEX_P0BMASK;
             if (info->indexreg == 0xff || info->indexreg <= 7)
                 p0 |= EVEX_P0XMASK;
         } else {
-            if (!(info->reg2 & 8)) p0 |= EVEX_P0BMASK;
-            if (!(info->reg2 & 16)) p0 |= EVEX_P0XMASK;
+            if (!(rm & 8)) p0 |= EVEX_P0BMASK;
+            if (!(rm & 16)) p0 |= EVEX_P0XMASK;
         }
     }
     if (info->token >= T_VPGATHERDD && info->token <= T_VSCATTERQPD) {
@@ -218,6 +236,30 @@ static uint_8 fixed_evex_extensions(const struct code_info *info, uint_8 p0)
         if (!(info->indexreg & 8)) p0 |= EVEX_P0XMASK;
     }
     return p0;
+}
+
+/* Narrowing conversions encode the source vector length, not the destination.
+ * Embedded rounding uses the same bits, and must survive length selection. */
+static uint_8 conversion_evex_p2(const struct code_info *info, uint_8 p2)
+{
+    if (info->token == T_VCVTPD2DQ || info->token == T_VCVTTPD2DQ ||
+        info->token == T_VCVTPD2PS || info->token == T_VCVTTPD2UDQ) {
+        if (info->evex_sae) {
+            unsigned rounding = info->evex_sae - 0x10;
+            p2 = (p2 & ~0x70) | (rounding ? rounding : 0x10);
+        } else if (info->opnd[OPND2].type & (OP_M128 | OP_M256 | OP_M512)) {
+            p2 &= ~EVEX_P2LLMASK;
+            if (info->opnd[OPND2].type == OP_M512) p2 |= EVEX_P2L1MASK;
+            else if (info->opnd[OPND2].type == OP_M256) p2 |= EVEX_P2LMASK;
+        }
+    }
+    if (info->token == T_VCVTTPS2UQQ || info->token == T_VCVTUDQ2PD) {
+        p2 &= ~EVEX_P2LLMASK;
+        if (info->evex_sae) p2 |= EVEX_P2BMASK;
+        else if (info->r1type == OP_ZMM) p2 |= EVEX_P2L1MASK;
+        else if (info->r1type == OP_YMM) p2 |= EVEX_P2LMASK;
+    }
+    return p2;
 }
 
 static void output_opc(struct code_info *CodeInfo)
@@ -496,6 +538,10 @@ static void output_opc(struct code_info *CodeInfo)
       if (!evex)
           EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);
   }
+  /* Narrowing a 512-bit memory source still requires EVEX with a YMM result. */
+  if ((CodeInfo->token == T_VCVTPD2DQ || CodeInfo->token == T_VCVTTPD2DQ ||
+       CodeInfo->token == T_VCVTPD2PS) && CodeInfo->opnd[OPND2].type == OP_M512)
+      CodeInfo->evex_flag = TRUE;
   if (!evex){
 	  CodeInfo->evex_flag = FALSE;
     if (ResWordTable[CodeInfo->token].flags & RWF_VEX) {
@@ -1150,7 +1196,7 @@ static void output_opc(struct code_info *CodeInfo)
                   CodeInfo->token == T_BLSMSK)
                   byte1 |= 0x80;
               if (CodeInfo->evex_flag)
-                  byte1 = fixed_evex_extensions(CodeInfo, compare_address_prefix(CodeInfo, byte1));
+                  byte1 = fixed_evex_extensions(CodeInfo, memory_evex_extensions(CodeInfo, byte1));
               OutputCodeByte( byte1 );
               if (CodeInfo->opnd[OPND2].type & OP_I8_U){
                 /* prevent immediate data for KMOV instruction v2.38 */
@@ -1437,8 +1483,9 @@ static void output_opc(struct code_info *CodeInfo)
                 else
                     CodeInfo->evex_p2 &= ~EVEX_P2VMASK;
                 }
-            /* VCVTPS2PD is W0 even when its memory source is a qword. */
-          if (CodeInfo->evex_flag && CodeInfo->token == T_VCVTPS2PD)
+            /* Widening 32-bit elements remains W0 even for a qword memory operand. */
+          if (CodeInfo->evex_flag && (CodeInfo->token == T_VCVTPS2PD ||
+              CodeInfo->token == T_VCVTUDQ2PD || CodeInfo->token == T_VCVTTPS2UQQ))
               lbyte &= ~EVEX_P1WMASK;
           CodeInfo->evex_p1 = lbyte;
             OutputCodeByte( lbyte );
@@ -1624,6 +1671,11 @@ static void output_opc(struct code_info *CodeInfo)
                     if (CodeInfo->token >= T_VPSLLVD && CodeInfo->token <= T_VPSRLVW);
                     else if (CodeInfo->token >= T_VPSLLW && CodeInfo->token <= T_VPSRLDQ);
                     else if (CodeInfo->token >= T_VPSLLDQ && CodeInfo->token <= T_VPSRLQ);
+                    else if (CodeInfo->token >= T_VPGATHERDD && CodeInfo->token <= T_VSCATTERQPD) {
+                      /* VSIB V' extends the index, including explicitly sized memory. */
+                      if (CodeInfo->indexreg & 16) CodeInfo->evex_p2 &= ~EVEX_P2VMASK;
+                      else CodeInfo->evex_p2 |= EVEX_P2VMASK;
+                    }
                     else if (CodeInfo->vexregop){
                       if (CodeInfo->reg2 <= 15) CodeInfo->evex_p2 |= EVEX_P2VMASK;
                       else CodeInfo->evex_p2 &= ~EVEX_P2VMASK;
@@ -1708,6 +1760,7 @@ static void output_opc(struct code_info *CodeInfo)
                 else if (CodeInfo->mem_type == MT_YMMWORD)
                   CodeInfo->evex_p2 |= EVEX_P2LMASK;
                 }
+               CodeInfo->evex_p2 = conversion_evex_p2(CodeInfo, CodeInfo->evex_p2);
                OutputCodeByte(CodeInfo->evex_p2);
               }
            }
@@ -1915,7 +1968,7 @@ static void output_opc(struct code_info *CodeInfo)
               CodeInfo->opnd[OPND1].type == OP_ZMM)
           CodeInfo->evex_p0 |= EVEX_P0XMASK;
           }
-        CodeInfo->evex_p0 = fixed_evex_extensions(CodeInfo, compare_address_prefix(CodeInfo, CodeInfo->evex_p0));
+        CodeInfo->evex_p0 = fixed_evex_extensions(CodeInfo, memory_evex_extensions(CodeInfo, CodeInfo->evex_p0));
         OutputCodeByte(CodeInfo->evex_p0);
 			}
 			else {
@@ -2095,8 +2148,9 @@ static void output_opc(struct code_info *CodeInfo)
             (CodeInfo->r2type == OP_XMM ))
             lbyte |= 0x01;
           }
-          /* VCVTPS2PD is W0 even when its memory source is a qword. */
-          if (CodeInfo->evex_flag && CodeInfo->token == T_VCVTPS2PD)
+          /* Widening 32-bit elements remains W0 even for a qword memory operand. */
+          if (CodeInfo->evex_flag && (CodeInfo->token == T_VCVTPS2PD ||
+              CodeInfo->token == T_VCVTUDQ2PD || CodeInfo->token == T_VCVTTPS2UQQ))
               lbyte &= ~EVEX_P1WMASK;
           CodeInfo->evex_p1 = lbyte;
           OutputCodeByte( lbyte );
@@ -2108,8 +2162,9 @@ static void output_opc(struct code_info *CodeInfo)
                 else CodeInfo->evex_p2 &= ~EVEX_P2VMASK;
               }
               else CodeInfo->evex_p2 |= EVEX_P2VMASK;
-              if (CodeInfo->token == T_VCVTPS2PD) {
-                  /* Two/four/eight FP64 results consume broadcast FP32 data. */
+              if (CodeInfo->token == T_VCVTPS2PD || CodeInfo->token == T_VCVTUDQ2PD ||
+                  CodeInfo->token == T_VCVTTPS2UQQ) {
+                  /* Widening conversions consume one broadcast 32-bit element. */
                   CodeInfo->mem_type = MT_DWORD;
               }
               else if ((CodeInfo->r2type == OP_XMM || CodeInfo->r1type == OP_XMM) &&
@@ -2384,6 +2439,7 @@ static void output_opc(struct code_info *CodeInfo)
                       }
 
                   }
+                  CodeInfo->evex_p2 = conversion_evex_p2(CodeInfo, CodeInfo->evex_p2);
                   OutputCodeByte(CodeInfo->evex_p2);
                 }
             }
@@ -3478,19 +3534,33 @@ ret_code codegen( struct code_info *CodeInfo, uint_32 oldofs )
         EmitError( INSTRUCTION_OR_REGISTER_NOT_ACCEPTED_IN_CURRENT_CPU_MODE );
         return( ERROR );
     }
+    /* These scalar instructions have no VEX fallback when EVEX is disabled. */
+    if ((CodeInfo->token == T_VGETEXPSD || CodeInfo->token == T_VGETEXPSS ||
+         CodeInfo->token == T_VCVTSS2USI || CodeInfo->token == T_VCVTSD2USI ||
+         CodeInfo->token == T_VCVTTSS2USI || CodeInfo->token == T_VCVTTSD2USI) && !evex)
+        return EmitError(UNAUTHORISED_USE_OF_EVEX_ENCODING);
     /* VPSRAQ has no VEX encoding, including XMM/YMM vector-count forms. */
     if (CodeInfo->token == T_VPSRAQ) {
         if (!evex)
             return EmitError(UNAUTHORISED_USE_OF_EVEX_ENCODING);
         CodeInfo->evex_flag = TRUE;
     }
-    if (CodeInfo->token == T_VCVTPS2PD && broadflags) {
+    if ((CodeInfo->token == T_VCVTPS2PD || CodeInfo->token == T_VCVTUDQ2PD ||
+         CodeInfo->token == T_VCVTTPS2UQQ) && broadflags) {
         unsigned count = CodeInfo->r1type == OP_ZMM ? 0x30 :
             (CodeInfo->r1type == OP_YMM ? 0x20 : 0x10);
         if (!(CodeInfo->opnd[OPND2].type & OP_M_ANY) || broadflags != count)
             return EmitError(MISMATCH_IN_THE_NUMBER_OF_BROADCASTING_ELEMENTS);
         if (CodeInfo->mem_type != MT_EMPTY && CodeInfo->mem_type != MT_DWORD)
             return EmitError(INVALID_OPERAND_SIZE);
+    }
+    /* These extracts always write 256 bits; unsized OP_M does not include
+     * OP_M256, so infer the fixed width before matching instruction rows. */
+    if ((CodeInfo->token == T_VEXTRACTF32x8 || CodeInfo->token == T_VEXTRACTF64x4 ||
+         CodeInfo->token == T_VEXTRACTI32x8 || CodeInfo->token == T_VEXTRACTI64x4) &&
+        CodeInfo->opnd[OPND1].type == OP_M && CodeInfo->mem_type == MT_EMPTY) {
+        CodeInfo->opnd[OPND1].type = OP_M256;
+        CodeInfo->mem_type = MT_YMMWORD;
     }
     opnd1 = CodeInfo->opnd[OPND1].type;
     /* if first operand is immediate data, set compatible flags */

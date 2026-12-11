@@ -1648,7 +1648,7 @@ insx(VFNMSUB231SS, vfnmsub231ss,   OpCls( XMM, XMM_M32, NONE  ), F_660F38, 1,  n
 
 insx(VGETEXPPD, vgetexppd,         OpCls( XMM, XMM_M128_M64, NONE ), F_660F38, 1,no_WDS,0x42,  0x00,     P_686|P_AVX ,W1|IZSZ|QSIZE|FV ,RWF_VEX)
 insx(VGETEXPPS, vgetexpps,         OpCls( XMM, XMM_M128_M32, NONE ), F_660F38, 1,no_WDS,0x42,  0x00,     P_686|P_AVX ,IZSZ|DSIZE|FV ,RWF_VEX)
-insx(VGETEXPSD, vgetexpsd,         OpCls( XMM, XMM_M64, NONE ), F_660F38, 1,  no_WDS,0x43,     0x00,     P_686|P_AVX ,W1|QSIZE|T1S ,RWF_VEX)
+insx(VGETEXPSD, vgetexpsd,         OpCls( XMM, XMM_M64, NONE ), F_660F38, 1,  no_WDS,0x43,     0x00,     P_686|P_AVX ,W1|IZSZ|QSIZE|T1S ,RWF_VEX)
 insx(VGETEXPSS, vgetexpss,         OpCls( XMM, XMM_M32, NONE ), F_660F38, 1,  no_WDS,0x43,     0x00,     P_686|P_AVX ,IZSZ|DSIZE|T1S ,RWF_VEX)
 insx(VCVTPH2PS, vcvtph2ps,         OpCls( XMM, XMM_M64, NONE ), F_660F38, 1,  no_WDS, 0x13,    0x00,     P_686|P_AVX,  DSIZE|HVM, RWF_EVEX|RWF_VEX )
 insx(VCVTPS2PH, vcvtps2ph,         OpCls(XMM,  XMM_M128, I8_U), F_660F3A, 0,  no_WDS, 0x1D,    0x00,     P_686|P_AVX, DSIZE|HVM, RWF_EVEX|RWF_VEX )
@@ -1872,9 +1872,9 @@ insx(VPERMT2PS, vpermt2ps,      OpCls( XMM,    XMM_M128,  NONE ), F_660F38, 1,  
 insx(VPERMT2PD, vpermt2pd,      OpCls( XMM,    XMM_M128,  NONE ), F_660F38, 1,  no_WDS,0x7F,     0x00,     P_686|P_AVX,W1|IZSZ|QSIZE|FV,RWF_EVEX|RWF_VEX)
 
 insx(VCVTSD2USI, vcvtsd2usi,    OpCls( R32,    XMM_M64,  NONE ), F_F20F, 1,  no_WDS, 0x79,     0x00,       P_686|P_AVX,IZSZ|QSIZE|T1F64,RWF_EVEX|RWF_VEX)
-insn(VCVTSD2USI, 1,             OpCls( R64,    XMM_M64,  NONE ), F_F20F, 1,  no_WDS, 0x79,     0x00,       P_686|P_AVX,W1|QSIZE|T1F64)
+insn(VCVTSD2USI, 1,             OpCls( R64,    XMM_M64,  NONE ), F_F20F, 1,  no_WDS, 0x79,     0x00,       P_686|P_AVX,W1|IZSZ|QSIZE|T1F64)
 insx(VCVTSS2USI, vcvtss2usi,    OpCls( R32,    XMM_M32,  NONE ), F_F30F, 1,  no_WDS, 0x79,     0x00,       P_686|P_AVX,IZSZ|DSIZE|T1F32,RWF_EVEX|RWF_VEX)
-insn(VCVTSS2USI, 1,             OpCls( R64,    XMM_M32,  NONE ), F_F30F, 1,  no_WDS, 0x79,     0x00,       P_686|P_AVX,W1|DSIZE|T1F32)
+insn(VCVTSS2USI, 1,             OpCls( R64,    XMM_M32,  NONE ), F_F30F, 1,  no_WDS, 0x79,     0x00,       P_686|P_AVX,W1|IZSZ|DSIZE|T1F32)
 insx(VCVTUSI2SD, vcvtusi2sd,    OpCls( XMM,    R32_M32,  NONE ), F_F20F, 1,  no_WDS, 0x7B,     0x00,       P_686|P_AVX,IZSZ|DSIZE|T1S,RWF_EVEX|RWF_VEX)
 insn(VCVTUSI2SD, 1,             OpCls( XMM,    R64_M64,  NONE ), F_F20F, 1,  no_WDS, 0x7B,     0x00,       P_686|P_AVX,W1|QSIZE|T1S)
 insx(VCVTUSI2SS, vcvtusi2ss,    OpCls( XMM,    R32_M32,  NONE ), F_F30F, 1,  no_WDS, 0x7B,     0x00,       P_686|P_AVX,IZSZ|DSIZE|T1S,RWF_EVEX|RWF_VEX)
@@ -1898,7 +1898,7 @@ insx (VCVTTPD2UDQ, vcvttpd2udq,OpCls( XMM,     XMM_M128,  NONE ), F_0F,     1,  
 insx (VCVTTPD2UQQ, vcvttpd2uqq,OpCls( XMM,     XMM_M128,  NONE ), F_660F,   1,  no_WDS, 0x78,    0x00,     P_686|P_AVX,W1|IZSZ|QSIZE|FV,RWF_EVEX|RWF_VEX)
 
 insx (VCVTTPS2UDQ, vcvttps2udq,OpCls( XMM,     XMM_M128,  NONE ), F_0F,     1,  no_WDS, 0x78,    0x00,     P_686|P_AVX,IZSZ|DSIZE|FV,RWF_EVEX|RWF_VEX)
-insx (VCVTTPS2UQQ, vcvttps2uqq,OpCls( XMM,     XMM_M128,  NONE ), F_660F,   1,  no_WDS, 0x78,    0x00,     P_686|P_AVX,IZSZ|DSIZE|FV,RWF_EVEX|RWF_VEX)
+insx (VCVTTPS2UQQ, vcvttps2uqq,OpCls( XMM,     XMM_M128,  NONE ), F_660F,   1,  no_WDS, 0x78,    0x00,     P_686|P_AVX,IZSZ|DSIZE|HV,RWF_EVEX|RWF_VEX)
 
 insx (VCVTTSD2USI, vcvttsd2usi,OpCls( R32,     XMM_M64,  NONE ), F_F20F,    1,  no_WDS, 0x78,    0x00,     P_686|P_AVX,W1|IZSZ|QSIZE|T1F64,RWF_EVEX|RWF_VEX)
 insn (VCVTTSD2USI, 1,          OpCls( R64,     XMM_M64,  NONE ), F_F20F,    1,  no_WDS, 0x78,    0x00,     P_686|P_AVX,W1|IZSZ|QSIZE|T1F64)

@@ -1,0 +1,63 @@
+EA05: scalar exponent extraction -- 2026-12-11
+=============================================
+
+Ownership: legacy H/instruct.h and codegen.c. Parser and CodeGenV2 unchanged.
+
+Original defect
+---------------
+VGETEXPSD lacked IZSZ (the legacy EVEX-only marker), although VGETEXPSS and
+the packed forms already had it. Low-register, unmasked VGETEXPSD forms
+could therefore select VEX, which has no valid encoding for this instruction.
+Add IZSZ to the VGETEXPSD table row.
+
+Example:
+  vgetexpsd xmm2,xmm7,xmm2
+  old: C4 E2 C1 43 D2 -- invalid VEX instruction
+  new: 62 F2 C5 08 43 D2 -- correct EVEX instruction
+
+Additional cases found by the matrix
+------------------------------------
+Both scalar forms could inherit EVEX.B/X from the NDS merge register on
+base-less memory operands. With xmm8, this produced a noncanonical ignored
+B bit. With xmm16, it could change [rax*4+64] into [r8*4+64].
+Extend the existing memory-prefix helper to VGETEXPSD/SS so address B/X
+bits always come from the actual base/index, independently of the merge
+register. Other instruction families retain their existing handling.
+
+Both scalar instructions now explicitly reject OPTION EVEX:0 rather than
+silently falling back to invalid VEX bytes. Two negative fixtures cover
+register and memory operands in 32/64-bit code (eight diagnostics total).
+
+Coverage
+--------
+14 original reproducers: ea05_upstream.json and ea05_upstream.asm/.bin.
+160,832 additional forms independently match NASM 3.02 and LLVM 23.
+35 new Go-suite fixtures: 32 generated matrices, one upstream fixture,
+and two EVEX-disabled error fixtures.
+
+VGETEXPSD and VGETEXPSS; all destination/data-source register pairs (0-31
+in 64-bit mode; 0-7 in 32-bit mode), independent merge-register extension
+classes 0/7/8/15/16/23/24/31 in 64-bit code and all eight merge registers
+in 32-bit code. Masking, zeroing, SAE, typed/untyped scalar memory, high
+base/index registers, base-less low/high indices, address-size overrides,
+positive/negative disp8*N boundaries, and non-multiple offsets.
+Generated machine code is compared, not executed.
+
+Regeneration / independent verification
+--------------------------------------
+From the repository root:
+  python regress/validation/ea05_getexp.py --uasm x64/Release/UASM.exe --nasm /path/to/nasm --out /path/to/temporary-matrix
+Optional --filter limits generated groups by name. The script exits nonzero
+on any mismatch. Expected bytes come from NASM, not UASM. Review generated
+files before promoting fixtures; the script does not replace committed EXPs.
+
+Cross-check the generated directory on Linux with LLVM 23:
+  python3 regress/validation/ea02_llvm.py /path/to/temporary-matrix
+The shared checker reads bitness from the source's segment declaration,
+including filenames with a merge-register suffix. It requires llvm-mc-23
+and llvm-objcopy-23. Normal Go suite runs require neither NASM nor LLVM.
+
+No existing EXP files changed for EA05.
+
+Final full suites: 1,547 passed, 0 failed, 0 incomplete on Windows and Linux.
+Go unit tests passed on both hosts.

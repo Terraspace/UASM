@@ -1,0 +1,4 @@
+../src/new_instructions/ea05_evex_off_32.asm(4) : Error A2280: EVEX encoding not enabled. Use option evex directive?
+../src/new_instructions/ea05_evex_off_32.asm(5) : Error A2280: EVEX encoding not enabled. Use option evex directive?
+../src/new_instructions/ea05_evex_off_32.asm(6) : Error A2280: EVEX encoding not enabled. Use option evex directive?
+../src/new_instructions/ea05_evex_off_32.asm(7) : Error A2280: EVEX encoding not enabled. Use option evex directive?

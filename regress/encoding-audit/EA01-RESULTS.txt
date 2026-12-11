@@ -1,0 +1,28 @@
+EA01 verification -- 2026-12-11
+==============================
+
+Fixed in legacy codegen.c only (5 added lines). Parser and CodeGenV2 unchanged.
+EVEX.V' is now derived from the VSIB index independently of operand-size qualifiers.
+
+All 271 EA01 upstream cases now match their independent expected bytes.
+The old release executable still fails the fixture at byte 3; the rebuilt
+Windows and Linux assemblers pass.
+
+Expanded LLVM verification: 85,327 encodings in 49 new Go-suite fixtures.
+See ../validation/ea01_vsib.py, ea01_vsib.txt and ea01_upstream.json.
+
+Full upstream audit rerun: 22,245 cases.
+  Exact matches:             21,197 -> 21,468
+  Raw semantic mismatches:      416 -> 145
+  Rejected spellings:           497 -> 497
+  Encoding-form differences:     80 -> 80
+  Decoded equivalents:           55 -> 55
+Only the 271 EA01 cases changed status/actual bytes; all other cases unchanged.
+The remaining 145 raw semantic candidates include the same five review cases
+from the original report, leaving 140 confirmed mismatching instances for EA02-EA11.
+
+Original REPORT.txt/results.json remain the historical baseline.
+The separate eight typed prefetch rejections are unchanged and remain open.
+
+Full suites: Windows x64 1,458 passed; Linux GCC x64 1,458 passed.
+Zero failures/incomplete cases; Go unit tests passed on both platforms.

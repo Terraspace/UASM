@@ -1,0 +1,67 @@
+EA04: vector compression -- 2026-12-11
+=====================================
+
+Ownership
+---------
+Legacy codegen.c: VCOMPRESSPS/PD and VPCOMPRESSD/Q register extensions.
+CodeGenV2 codegenv2.c: shared EVEX-only compressed-displacement selection.
+Parser and instruction-table definitions are unchanged by EA04.
+
+Original EA04 defect
+--------------------
+Compress instructions encode the source in ModRM.reg and the destination
+in ModRM.r/m. EVEX R/R' must extend the source; B/X extend the register
+destination or the destination address. Extend the existing reversed-role
+helper to the four legacy compress mnemonics.
+
+Example:
+  vcompresspd zmm8,zmm4
+  old: 62 72 FD 48 8A E0 -- decoded zmm0,zmm12
+  new: 62 D2 FD 48 8A E0 -- correct zmm8,zmm4
+
+Additional defect exposed by V2 controls
+---------------------------------------
+Unmasked, low-register VPCOMPRESSW forms may leave CodeInfo.evex_flag clear.
+Prefix emission correctly uses EVEX_ONLY, but CompDisp previously checked
+only evex_flag and treated such displacements as ordinary unscaled disp8.
+For example, [eax+ecx*4+64] accessed +128 instead of +64.
+CompDisp now also recognises the matched instruction's EVEX_ONLY flag,
+consistent with CodeGenV2's prefix selection. Word compression uses scale 2.
+The table metadata was already correct; no table changes were needed.
+
+The shared fix also resolves all four original EA07 BF16 mismatches and
+makes three formerly equivalent BF16 disp32 forms match the short reference
+encoding. Those seven cases are preserved in separate regression fixtures
+and ea04_evex_only.json. No other upstream audit cases change.
+
+Coverage
+--------
+15 pinned upstream EA04 failures: ea04_upstream.json and fixture.
+115,272 generated encodings: all six compress mnemonics, checked against
+NASM 3.02 and LLVM 23. Includes VPCOMPRESSB/W as CodeGenV2 controls.
+Every source/destination register pair (0-31 in 64-bit mode; 0-7 in 32-bit
+mode), XMM/YMM/ZMM, unmasked/masked/zeroing register forms, mask-register
+selection, typed/untyped and masked memory destinations, extended base and
+index registers, base-less SIB, 32-bit address overrides, positive/negative
+scalar-element disp8*N boundaries, and non-multiple displacements.
+Seven additional EVEX-only BF16 controls checked against upstream bytes and
+LLVM 23. Total: 15 new fixtures in the normal Go suite. AVX-512 machine code
+is compared, not executed.
+
+Regeneration / independent verification
+--------------------------------------
+From the repository root:
+  python regress/validation/ea04_compress.py --uasm x64/Release/UASM.exe --nasm /path/to/nasm --out /path/to/temporary-matrix
+Optional --filter limits generated groups by name. The script exits nonzero
+on a mismatch. Expected bytes come from NASM, never from UASM. Outputs go
+to the requested temporary directory; review before promoting fixtures.
+
+Cross-check that directory on Linux with LLVM 23:
+  python3 regress/validation/ea02_llvm.py /path/to/temporary-matrix
+The shared checker requires llvm-mc-23 and llvm-objcopy-23.
+Neither NASM nor LLVM is required for normal Go regression runs.
+
+No existing EXP files changed for EA04.
+
+Final full suites: 1,512 passed, 0 failed, 0 incomplete on Windows and Linux.
+Go unit tests passed on both hosts.

@@ -1,0 +1,62 @@
+EA03: AVX-512 vector extracts -- 2026-12-11
+==========================================
+
+Ownership: legacy codegen.c only. Parser, CodeGenV2 and instruction tables
+are unchanged by EA03.
+
+Cause and fix
+-------------
+Extract instructions encode their source vector in ModRM.reg and their
+register/memory destination in ModRM.r/m. Generic EVEX extension handling
+mixed these roles, selecting incorrect source and/or destination registers.
+The existing fixed_evex_extensions helper now handles all eight vector
+extract mnemonics with the same reversed operand mapping as VCVTPS2PH.
+R/R' follow the source; B/X follow the register destination or memory address.
+
+Example:
+  vextractf32x4 xmm15,zmm21,171
+  old: 62 33 7D 48 19 EF AB -- decoded xmm23,zmm13
+  new: 62 C3 7D 48 19 EF AB -- correct xmm15,zmm21
+
+Related inference gap found by the expanded tests:
+  vextractf32x8 [rax],zmm0,255
+was rejected although the instruction unambiguously writes 256 bits.
+Unsized OP_M does not include OP_M256. Legacy codegen now infers M256 only
+for unsized memory destinations of VEXTRACTF32x8/F64x4/I32x8/I64x4 before
+instruction-table matching. Explicitly sized operands are not rewritten.
+
+Coverage
+--------
+28 pinned upstream failures: ea03_upstream.json and ea03_upstream.asm/.bin.
+115,776 additional encodings in 16 fixtures, independently matched against
+NASM 3.02 and LLVM 23. Seventeen new Go-suite fixtures in total.
+
+All eight mnemonics:
+  VEXTRACTF32x4, VEXTRACTF64x2, VEXTRACTF32x8, VEXTRACTF64x4,
+  VEXTRACTI32x4, VEXTRACTI64x2, VEXTRACTI32x8, VEXTRACTI64x4.
+
+Every source/destination register pair (0-31 in 64-bit mode, 0-7 in 32-bit
+mode), all valid source vector widths, unmasked/masked/zeroing register
+forms, typed/untyped and masked memory destinations, immediate values
+0/171/255, R12/R13 addressing, base/index and base-less SIB addresses,
+32-bit address overrides, and positive/negative disp8*N boundaries.
+No generated AVX-512 instructions are executed; validation compares bytes.
+
+Regeneration / independent verification
+--------------------------------------
+From the repository root:
+  python regress/validation/ea03_extracts.py --uasm x64/Release/UASM.exe --nasm /path/to/nasm --out /path/to/temporary-matrix
+Optional --filter limits generated groups by name. The script exits nonzero
+on a mismatch. Expected bytes come from NASM, not UASM. The output directory
+must be reviewed before promoting fixtures; committed EXPs are not rewritten.
+
+Cross-check the generated directory on Linux with LLVM 23:
+  python3 regress/validation/ea02_llvm.py /path/to/temporary-matrix
+The shared cross-check script requires llvm-mc-23 and llvm-objcopy-23.
+NASM and LLVM are not required for normal Go regression runs.
+
+Full upstream audit: exactly the 28 EA03 cases change, all to exact matches.
+No existing EXP files changed for EA03.
+
+Final full suites: 1,497 passed, 0 failed, 0 incomplete on Windows and Linux.
+Go unit tests passed on both hosts.

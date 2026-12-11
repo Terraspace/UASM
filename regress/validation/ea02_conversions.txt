@@ -1,0 +1,61 @@
+EA02: packed conversions -- 2026-12-11
+=====================================
+
+Affected components
+-------------------
+CodeGenV2 table: H/InstrTableV2.h, VCVTDQ2PD memory rows.
+The source occupies half the result width and broadcasts consume 4 bytes.
+The fallback op_size/op_elements calculation used the 8-byte result element
+for broadcast displacement compression. Explicit tuple_bytes/broadcast_bytes
+now describe the actual source. CodeGenV2's shared encoder logic is unchanged.
+
+Legacy encoder: codegen.c and H/instruct.h.
+- VCVTPH2PS, VCVTPS2PH, VCVTTPD2UDQ, VCVTTPS2UDQ,
+  VCVTTPS2UQQ and VCVTUDQ2PD: derive EVEX register extensions from their
+  ModRM operand roles. VCVTPS2PH reverses the source/destination roles.
+- VCVTPD2DQ, VCVTTPD2DQ and VCVTPD2PS: a 512-bit memory input requires
+  EVEX even with a YMM result. Preserve the input memory vector length.
+- Preserve embedded rounding/SAE when finalizing conversion length bits.
+- VCVTUDQ2PD and VCVTTPS2UQQ: W0 describes the 32-bit elements, even when
+  the whole memory operand occupies a qword; length follows the result.
+- VCVTTPS2UQQ uses a half-vector tuple, not a full-vector tuple.
+- Widening unsigned conversions accept the corresponding dword broadcasts;
+  wrong broadcast widths/counts still fail explicitly.
+
+No parser changes. No unrelated instruction families migrated between encoders.
+
+Coverage
+--------
+56 pinned upstream failures: ea02_upstream.json and ea02_upstream.asm/.bin.
+27,630 additional forms in 20 fixtures, checked against NASM 3.02 AND LLVM 23.
+32/64-bit addressing, independent register-extension classes (0/1/7/8/15/
+16/23/24/31), XMM/YMM/ZMM widths, masks/zeroing, embedded rounding/SAE,
+base/index addressing, base-less SIB, address overrides, positive/negative
+compressed-displacement boundaries, and broadcasts.
+12 invalid broadcast width/count cases: ea02_invalid.asm/.err.
+All fixtures run in the normal Go suite without NASM or LLVM installed.
+
+Regeneration / independent verification
+--------------------------------------
+From the repo root, with NASM 3.02 available:
+  python regress/validation/ea02_conversions.py --uasm x64/Release/UASM.exe --nasm /path/to/nasm --out /path/to/temporary-matrix
+The script checks UASM against NASM and exits nonzero on any mismatch.
+It writes independent expected files into the specified output directory,
+NOT into the committed EXP directory. Review before promoting any fixture.
+Optional --filter narrows generated groups by name. Invalid broadcasts are
+always checked. Original upstream cases remain separately pinned in JSON.
+
+On Linux with LLVM 23, cross-check that temporary directory:
+  python3 regress/validation/ea02_llvm.py /path/to/temporary-matrix
+This requires llvm-mc-23 and llvm-objcopy-23 on PATH.
+
+Existing baseline correction
+----------------------------
+plain_bin/avx512.bin: exactly three VCVTDQ2PD broadcasts changed.
+Source offsets +508, +512, -512 now encode as expected. Previously +512/-512
+incorrectly addressed +256/-256. +508 was correct but used a long disp32.
+The other 6,353 instructions are byte-identical. All three changed encodings
+also match independently pinned upstream expected bytes.
+
+Full suites: 1,480 passed, 0 failed, 0 incomplete on Windows and Linux.
+Go unit tests passed on both hosts.

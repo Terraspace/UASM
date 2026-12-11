@@ -1202,7 +1202,9 @@ bool CompDisp(struct expr* memOpnd, struct Instr_Def* instr, struct code_info* C
 	if (instr->tuple_bytes)
 		elemSize = broadflags ? instr->broadcast_bytes : instr->tuple_bytes;
 	if (!elemSize) return FALSE;
-	if (CodeInfo->evex_flag)
+	/* EVEX-only rows use scaled disp8 even without explicit promotion, a mask,
+	 * or a high register. Match the prefix selection in CodeGenV2. */
+	if (CodeInfo->evex_flag || (instr->evexflags & EVEX_ONLY))
 	{
 		/* Memory displacement is between -8n and +8n. */
 		if (memOpnd->value >= -(128 * elemSize) && memOpnd->value <= (127 * elemSize))

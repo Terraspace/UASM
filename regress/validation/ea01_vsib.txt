@@ -1,0 +1,36 @@
+EA01: typed-memory VSIB index extension
+=======================================
+
+Affected component: legacy codegen.c, output_opc().
+Parser and CodeGenV2 are unchanged. VGATHERDPS uses CodeGenV2 and is included
+as a control alongside every legacy gather/scatter mnemonic.
+
+All 271 EA01 upstream failures differ at EVEX P2 bit 3 (inverted V').
+The parser retains the correct index number. Legacy codegen used an exact
+OP_M test when extending a memory index, so OP_M32/OP_M64 qualifiers bypassed
+it. Vector indices 16-31 consequently became 0-15. The fix handles the
+gather/scatter token range before generic vvvv processing, deriving V' from
+index bit 4 independently of explicit/inferred memory size.
+
+Verification:
+  python3 regress/validation/ea01_vsib.py --uasm GccUnixR/uasm
+Add --write-fixtures only to regenerate after the independent comparison.
+LLVM 23 (llvm-mc-23, llvm-objcopy-23) is required for this validator, but not
+for ordinary Go regression runs.
+
+85,327 instruction cases in 49 fixtures:
+- 271 pinned NASM/LLVM upstream cases, with provenance in ea01_upstream.json.
+- All eight gathers and eight scatters, 32-bit and 64-bit modes.
+- VEX gathers and EVEX gathers/scatters; every applicable vector width.
+- Explicit DWORD/QWORD PTR and unsized memory spellings.
+- Independently varied data/index registers across 0/7/8/15/16/23/24/31
+  boundaries (architecturally available low registers in 32-bit mode).
+- Index-only/bare-vector addresses, 32-bit address overrides in 64-bit mode,
+  RBP/R13 zero displacement, scales 1/2/4/8, and signed tuple boundaries.
+- All nonzero EVEX masks. Existing address_followup tests retain prefetch
+  coverage and invalid-form checks.
+
+The separate eight prefetch explicit-size rejections from the upstream audit
+are not part of these 271 encoding mismatches and are not changed here.
+Historical REPORT.txt remains the original audit; EA01-RESULTS.txt records
+the follow-up verification without replacing the original observations.

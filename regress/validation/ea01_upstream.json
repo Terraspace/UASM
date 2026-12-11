@@ -1,0 +1,1628 @@
+[
+  {
+    "asm": "vgatherdpd zmm6 {k1},QWORD PTR [r14+ymm16*8+0x7b]",
+    "expected": "62d2fd4192b4c67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37905",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd zmm6{k1},QWORD PTR [r9+ymm16*1+0x100]",
+    "expected": "62d2fd4192740120",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37909",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd zmm6{k1},QWORD PTR [rcx+ymm16*4+0x400]",
+    "expected": "62f2fd4192b48100040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37913",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd ymm3{k1},DWORD PTR [r14+zmm17*8+0x7b]",
+    "expected": "62d27d41919cce7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37977",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd ymm3{k1},DWORD PTR [r9+zmm17*1+0x100]",
+    "expected": "62d27d41915c0940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37981",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd ymm3{k1},DWORD PTR [rcx+zmm17*4+0x400]",
+    "expected": "62f27d41919c8900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37985",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq zmm17{k1},QWORD PTR [r14+zmm21*8+0x7b]",
+    "expected": "62c2fd41918cee7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37989",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq zmm17{k1},QWORD PTR [r9+zmm21*1+0x100]",
+    "expected": "62c2fd41914c2920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37993",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq zmm17{k1},QWORD PTR [rcx+zmm21*4+0x400]",
+    "expected": "62e2fd41918ca900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L37997",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd DWORD PTR [r14+zmm16*8+0x7b]{k1},zmm19",
+    "expected": "62c27d41a09cc67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38001",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd DWORD PTR [r14+zmm16*8+0x7b]{k1},zmm19",
+    "expected": "62c27d41a09cc67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38005",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd DWORD PTR [r9+zmm16*1+0x100]{k1},zmm19",
+    "expected": "62c27d41a05c0140",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38009",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd DWORD PTR [rcx+zmm16*4+0x400]{k1},zmm19",
+    "expected": "62e27d41a09c8100040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38013",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq QWORD PTR [r14+zmm20*8+0x7b]{k1},zmm14",
+    "expected": "6252fd41a1b4e67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38049",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq QWORD PTR [r14+zmm20*8+0x7b]{k1},zmm14",
+    "expected": "6252fd41a1b4e67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38053",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq QWORD PTR [r9+zmm20*1+0x100]{k1},zmm14",
+    "expected": "6252fd41a1742120",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38057",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq QWORD PTR [rcx+zmm20*4+0x400]{k1},zmm14",
+    "expected": "6272fd41a1b4a100040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38061",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd QWORD PTR [r14+ymm24*8+0x7b]{k1},zmm18",
+    "expected": "6282fd41a294c67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38065",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd QWORD PTR [r14+ymm24*8+0x7b]{k1},zmm18",
+    "expected": "6282fd41a294c67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38069",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd QWORD PTR [r9+ymm24*1+0x100]{k1},zmm18",
+    "expected": "6282fd41a2540120",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38073",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd QWORD PTR [rcx+ymm24*4+0x400]{k1},zmm18",
+    "expected": "62a2fd41a2948100040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38077",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps DWORD PTR [r14+zmm19*8+0x7b]{k1},zmm17",
+    "expected": "62c27d41a28cde7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38081",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps DWORD PTR [r14+zmm19*8+0x7b]{k1},zmm17",
+    "expected": "62c27d41a28cde7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38085",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps DWORD PTR [r9+zmm19*1+0x100]{k1},zmm17",
+    "expected": "62c27d41a24c1940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38089",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps DWORD PTR [rcx+zmm19*4+0x400]{k1},zmm17",
+    "expected": "62e27d41a28c9900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38093",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd QWORD PTR [r14+zmm28*8+0x7b]{k1},zmm22",
+    "expected": "6282fd41a3b4e67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38097",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd QWORD PTR [r14+zmm28*8+0x7b]{k1},zmm22",
+    "expected": "6282fd41a3b4e67b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38101",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd QWORD PTR [r9+zmm28*1+0x100]{k1},zmm22",
+    "expected": "6282fd41a3742120",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38105",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd QWORD PTR [rcx+zmm28*4+0x400]{k1},zmm22",
+    "expected": "62a2fd41a3b4a100040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38109",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps DWORD PTR [r14+zmm27*8+0x7b]{k1},ymm6",
+    "expected": "62927d41a3b4de7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38113",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps DWORD PTR [r14+zmm27*8+0x7b]{k1},ymm6",
+    "expected": "62927d41a3b4de7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38117",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps DWORD PTR [r9+zmm27*1+0x100]{k1},ymm6",
+    "expected": "62927d41a3741940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38121",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps DWORD PTR [rcx+zmm27*4+0x400]{k1},ymm6",
+    "expected": "62b27d41a3b49900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38125",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd QWORD PTR [r14+ymm27*8-0x7b]{k1},zmm18",
+    "expected": "6282fd41a294de85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38129",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd QWORD PTR [r14+ymm27*8-0x7b]{k1},zmm18",
+    "expected": "6282fd41a294de85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38133",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd QWORD PTR [r9+ymm27*1+0x100]{k1},zmm18",
+    "expected": "6282fd41a2541920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38137",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd QWORD PTR [rcx+ymm27*4+0x400]{k1},zmm18",
+    "expected": "62a2fd41a2949900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38141",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps DWORD PTR [r14+zmm17*8-0x7b]{k1},zmm1",
+    "expected": "62d27d41a28cce85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38145",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps DWORD PTR [r14+zmm17*8-0x7b]{k1},zmm1",
+    "expected": "62d27d41a28cce85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38149",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps DWORD PTR [r9+zmm17*1+0x100]{k1},zmm1",
+    "expected": "62d27d41a24c0940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38153",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps DWORD PTR [rcx+zmm17*4+0x400]{k1},zmm1",
+    "expected": "62f27d41a28c8900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38157",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd QWORD PTR [r14+zmm25*8-0x7b]{k1},zmm8",
+    "expected": "6212fd41a384ce85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38161",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd QWORD PTR [r14+zmm25*8-0x7b]{k1},zmm8",
+    "expected": "6212fd41a384ce85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38165",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd QWORD PTR [r9+zmm25*1+0x100]{k1},zmm8",
+    "expected": "6212fd41a3440920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38169",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd QWORD PTR [rcx+zmm25*4+0x400]{k1},zmm8",
+    "expected": "6232fd41a3848900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38173",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd zmm7{k1},DWORD PTR [r14+zmm16*8-0x7b]",
+    "expected": "62d27d4190bcc685ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38241",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd zmm7{k1},DWORD PTR [r9+zmm16*1+0x100]",
+    "expected": "62d27d41907c0140",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38245",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd zmm7{k1},DWORD PTR [rcx+zmm16*4+0x400]",
+    "expected": "62f27d4190bc8100040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38249",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd ymm19{k1},DWORD PTR [r14+zmm17*8-0x7b]",
+    "expected": "62c27d41919cce85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38265",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd ymm19{k1},DWORD PTR [r9+zmm17*1+0x100]",
+    "expected": "62c27d41915c0940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38269",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd ymm19{k1},DWORD PTR [rcx+zmm17*4+0x400]",
+    "expected": "62e27d41919c8900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38273",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq QWORD PTR [r14+ymm25*8-0x7b]{k1},zmm1",
+    "expected": "6292fd41a08cce85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38305",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq QWORD PTR [r14+ymm25*8-0x7b]{k1},zmm1",
+    "expected": "6292fd41a08cce85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38309",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq QWORD PTR [r9+ymm25*1+0x100]{k1},zmm1",
+    "expected": "6292fd41a04c0920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38313",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq QWORD PTR [rcx+ymm25*4+0x400]{k1},zmm1",
+    "expected": "62b2fd41a08c8900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38317",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd DWORD PTR [r14+zmm22*8-0x7b]{k1},ymm23",
+    "expected": "62c27d41a1bcf685ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38321",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd DWORD PTR [r14+zmm22*8-0x7b]{k1},ymm23",
+    "expected": "62c27d41a1bcf685ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38325",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd DWORD PTR [r9+zmm22*1+0x100]{k1},ymm23",
+    "expected": "62c27d41a17c3140",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38329",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd DWORD PTR [rcx+zmm22*4+0x400]{k1},ymm23",
+    "expected": "62e27d41a1bcb100040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512-intel.s#L38333",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\txmm17 {k1}, qword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "6282fd01928cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L229",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\txmm17 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd01924c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L233",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\txmm17 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd01928cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L237",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\tymm23 {k1}, qword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "6282fd2192bcfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L241",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\tymm23 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd21927c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L245",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\tymm23 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd2192bcb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L249",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\txmm23 {k1}, qword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "6282fd0192bcfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L253",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\txmm23 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd01927c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L257",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\txmm23 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd0192bcb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L261",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\tymm18 {k1}, qword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "6282fd219294fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L265",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\tymm18 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd2192543920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L269",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherdpd\tymm18 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd219294b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L273",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\txmm17 {k1}, qword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "6282fd01938cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L325",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\txmm17 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd01934c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L329",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\txmm17 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd01938cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L333",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\tymm29 {k1}, qword ptr [r14 + 8*ymm31 + 123]",
+    "expected": "6202fd2193acfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L337",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\tymm29 {k1}, qword ptr [r9 + ymm31 + 256]",
+    "expected": "6202fd21936c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L341",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\tymm29 {k1}, qword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "6222fd2193acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L345",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\txmm18 {k1}, qword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "6282fd019394fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L349",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\txmm18 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd0193543920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L353",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\txmm18 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd019394b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L357",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\tymm21 {k1}, qword ptr [r14 + 8*ymm31 - 123]",
+    "expected": "6282fd2193acfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L361",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\tymm21 {k1}, qword ptr [r9 + ymm31 + 256]",
+    "expected": "6282fd21936c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L365",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqpd\tymm21 {k1}, qword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "62a2fd2193acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L369",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm21 {k1}, dword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "62827d0193acfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L373",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm21 {k1}, dword ptr [r9 + xmm31 + 256]",
+    "expected": "62827d01936c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L377",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm21 {k1}, dword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a27d0193acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L381",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm19 {k1}, dword ptr [r14 + 8*ymm31 + 123]",
+    "expected": "62827d21939cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L385",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm19 {k1}, dword ptr [r9 + ymm31 + 256]",
+    "expected": "62827d21935c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L389",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm19 {k1}, dword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "62a27d21939cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L393",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm22 {k1}, dword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "62827d0193b4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L397",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm22 {k1}, dword ptr [r9 + xmm31 + 256]",
+    "expected": "62827d0193743940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L401",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm22 {k1}, dword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a27d0193b4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L405",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm30 {k1}, dword ptr [r14 + 8*ymm31 - 123]",
+    "expected": "62027d2193b4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L409",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm30 {k1}, dword ptr [r9 + ymm31 + 256]",
+    "expected": "62027d2193743940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L413",
+    "mode": 64
+  },
+  {
+    "asm": "vgatherqps\txmm30 {k1}, dword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "62227d2193b4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L417",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\txmm17 {k1}, dword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "62827d01908cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L421",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\txmm17 {k1}, dword ptr [r9 + xmm31 + 256]",
+    "expected": "62827d01904c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L425",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\txmm17 {k1}, dword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a27d01908cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L429",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\tymm19 {k1}, dword ptr [r14 + 8*ymm31 + 123]",
+    "expected": "62827d21909cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L433",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\tymm19 {k1}, dword ptr [r9 + ymm31 + 256]",
+    "expected": "62827d21905c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L437",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\tymm19 {k1}, dword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "62a27d21909cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L441",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\txmm22 {k1}, dword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "62827d0190b4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L445",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\txmm22 {k1}, dword ptr [r9 + xmm31 + 256]",
+    "expected": "62827d0190743940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L449",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\txmm22 {k1}, dword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a27d0190b4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L453",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\tymm29 {k1}, dword ptr [r14 + 8*ymm31 - 123]",
+    "expected": "62027d2190acfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L457",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\tymm29 {k1}, dword ptr [r9 + ymm31 + 256]",
+    "expected": "62027d21906c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L461",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdd\tymm29 {k1}, dword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "62227d2190acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L465",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\txmm17 {k1}, qword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "6282fd01908cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L469",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\txmm17 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd01904c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L473",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\txmm17 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd01908cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L477",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\tymm26 {k1}, qword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "6202fd219094fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L481",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\tymm26 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6202fd2190543920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L485",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\tymm26 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "6222fd219094b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L489",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\txmm25 {k1}, qword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "6202fd01908cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L493",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\txmm25 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6202fd01904c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L497",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\txmm25 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "6222fd01908cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L501",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\tymm22 {k1}, qword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "6282fd2190b4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L505",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\tymm22 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd2190743920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L509",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherdq\tymm22 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd2190b4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L513",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm21 {k1}, dword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "62827d0191acfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L517",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm21 {k1}, dword ptr [r9 + xmm31 + 256]",
+    "expected": "62827d01916c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L521",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm21 {k1}, dword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a27d0191acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L525",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm25 {k1}, dword ptr [r14 + 8*ymm31 + 123]",
+    "expected": "62027d21918cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L529",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm25 {k1}, dword ptr [r9 + ymm31 + 256]",
+    "expected": "62027d21914c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L533",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm25 {k1}, dword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "62227d21918cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L537",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm30 {k1}, dword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "62027d0191b4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L541",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm30 {k1}, dword ptr [r9 + xmm31 + 256]",
+    "expected": "62027d0191743940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L545",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm30 {k1}, dword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62227d0191b4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L549",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm28 {k1}, dword ptr [r14 + 8*ymm31 - 123]",
+    "expected": "62027d2191a4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L553",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm28 {k1}, dword ptr [r9 + ymm31 + 256]",
+    "expected": "62027d2191643940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L557",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqd\txmm28 {k1}, dword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "62227d2191a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L561",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\txmm18 {k1}, qword ptr [r14 + 8*xmm31 + 123]",
+    "expected": "6282fd019194fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L565",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\txmm18 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd0191543920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L569",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\txmm18 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd019194b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L573",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\tymm19 {k1}, qword ptr [r14 + 8*ymm31 + 123]",
+    "expected": "6282fd21919cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L577",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\tymm19 {k1}, qword ptr [r9 + ymm31 + 256]",
+    "expected": "6282fd21915c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L581",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\tymm19 {k1}, qword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "62a2fd21919cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L585",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\txmm23 {k1}, qword ptr [r14 + 8*xmm31 - 123]",
+    "expected": "6282fd0191bcfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L589",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\txmm23 {k1}, qword ptr [r9 + xmm31 + 256]",
+    "expected": "6282fd01917c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L593",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\txmm23 {k1}, qword ptr [rcx + 4*xmm31 + 1024]",
+    "expected": "62a2fd0191bcb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L597",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\tymm26 {k1}, qword ptr [r14 + 8*ymm31 - 123]",
+    "expected": "6202fd219194fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L601",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\tymm26 {k1}, qword ptr [r9 + ymm31 + 256]",
+    "expected": "6202fd2191543920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L605",
+    "mode": 64
+  },
+  {
+    "asm": "vpgatherqq\tymm26 {k1}, qword ptr [rcx + 4*ymm31 + 1024]",
+    "expected": "6222fd219194b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L609",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r14 + 8*xmm31 + 123] {k1}, xmm20",
+    "expected": "62827d01a0a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L613",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r14 + 8*xmm31 + 123] {k1}, xmm20",
+    "expected": "62827d01a0a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L617",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r9 + xmm31 + 256] {k1}, xmm20",
+    "expected": "62827d01a0643940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L621",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm20",
+    "expected": "62a27d01a0a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L625",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r14 + 8*ymm31 + 123] {k1}, ymm28",
+    "expected": "62027d21a0a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L629",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r14 + 8*ymm31 + 123] {k1}, ymm28",
+    "expected": "62027d21a0a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L633",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r9 + ymm31 + 256] {k1}, ymm28",
+    "expected": "62027d21a0643940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L637",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [rcx + 4*ymm31 + 1024] {k1}, ymm28",
+    "expected": "62227d21a0a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L641",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r14 + 8*xmm31 - 123] {k1}, xmm17",
+    "expected": "62827d01a08cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L645",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r14 + 8*xmm31 - 123] {k1}, xmm17",
+    "expected": "62827d01a08cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L649",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r9 + xmm31 + 256] {k1}, xmm17",
+    "expected": "62827d01a04c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L653",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm17",
+    "expected": "62a27d01a08cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L657",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r14 + 8*ymm31 - 123] {k1}, ymm24",
+    "expected": "62027d21a084fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L661",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r14 + 8*ymm31 - 123] {k1}, ymm24",
+    "expected": "62027d21a084fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L665",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [r9 + ymm31 + 256] {k1}, ymm24",
+    "expected": "62027d21a0443940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L669",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdd\tdword ptr [rcx + 4*ymm31 + 1024] {k1}, ymm24",
+    "expected": "62227d21a084b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L673",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r14 + 8*xmm31 + 123] {k1}, xmm21",
+    "expected": "6282fd01a0acfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L677",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r14 + 8*xmm31 + 123] {k1}, xmm21",
+    "expected": "6282fd01a0acfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L681",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r9 + xmm31 + 256] {k1}, xmm21",
+    "expected": "6282fd01a06c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L685",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm21",
+    "expected": "62a2fd01a0acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L689",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r14 + 8*xmm31 + 123] {k1}, ymm28",
+    "expected": "6202fd21a0a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L693",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r14 + 8*xmm31 + 123] {k1}, ymm28",
+    "expected": "6202fd21a0a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L697",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r9 + xmm31 + 256] {k1}, ymm28",
+    "expected": "6202fd21a0643920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L701",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, ymm28",
+    "expected": "6222fd21a0a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L705",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r14 + 8*xmm31 - 123] {k1}, xmm28",
+    "expected": "6202fd01a0a4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L709",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r14 + 8*xmm31 - 123] {k1}, xmm28",
+    "expected": "6202fd01a0a4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L713",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r9 + xmm31 + 256] {k1}, xmm28",
+    "expected": "6202fd01a0643920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L717",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm28",
+    "expected": "6222fd01a0a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L721",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r14 + 8*xmm31 - 123] {k1}, ymm20",
+    "expected": "6282fd21a0a4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L725",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r14 + 8*xmm31 - 123] {k1}, ymm20",
+    "expected": "6282fd21a0a4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L729",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [r9 + xmm31 + 256] {k1}, ymm20",
+    "expected": "6282fd21a0643920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L733",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterdq\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, ymm20",
+    "expected": "62a2fd21a0a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L737",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r14 + 8*xmm31 + 123] {k1}, xmm22",
+    "expected": "62827d01a1b4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L741",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r14 + 8*xmm31 + 123] {k1}, xmm22",
+    "expected": "62827d01a1b4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L745",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r9 + xmm31 + 256] {k1}, xmm22",
+    "expected": "62827d01a1743940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L749",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm22",
+    "expected": "62a27d01a1b4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L753",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r14 + 8*ymm31 + 123] {k1}, xmm24",
+    "expected": "62027d21a184fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L757",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r14 + 8*ymm31 + 123] {k1}, xmm24",
+    "expected": "62027d21a184fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L761",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r9 + ymm31 + 256] {k1}, xmm24",
+    "expected": "62027d21a1443940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L765",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [rcx + 4*ymm31 + 1024] {k1}, xmm24",
+    "expected": "62227d21a184b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L769",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r14 + 8*xmm31 - 123] {k1}, xmm22",
+    "expected": "62827d01a1b4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L773",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r14 + 8*xmm31 - 123] {k1}, xmm22",
+    "expected": "62827d01a1b4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L777",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r9 + xmm31 + 256] {k1}, xmm22",
+    "expected": "62827d01a1743940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L781",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm22",
+    "expected": "62a27d01a1b4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L785",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r14 + 8*ymm31 - 123] {k1}, xmm29",
+    "expected": "62027d21a1acfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L789",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r14 + 8*ymm31 - 123] {k1}, xmm29",
+    "expected": "62027d21a1acfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L793",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [r9 + ymm31 + 256] {k1}, xmm29",
+    "expected": "62027d21a16c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L797",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqd\tdword ptr [rcx + 4*ymm31 + 1024] {k1}, xmm29",
+    "expected": "62227d21a1acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L801",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r14 + 8*xmm31 + 123] {k1}, xmm28",
+    "expected": "6202fd01a1a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L805",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r14 + 8*xmm31 + 123] {k1}, xmm28",
+    "expected": "6202fd01a1a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L809",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r9 + xmm31 + 256] {k1}, xmm28",
+    "expected": "6202fd01a1643920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L813",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm28",
+    "expected": "6222fd01a1a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L817",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r14 + 8*ymm31 + 123] {k1}, ymm19",
+    "expected": "6282fd21a19cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L821",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r14 + 8*ymm31 + 123] {k1}, ymm19",
+    "expected": "6282fd21a19cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L825",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r9 + ymm31 + 256] {k1}, ymm19",
+    "expected": "6282fd21a15c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L829",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [rcx + 4*ymm31 + 1024] {k1}, ymm19",
+    "expected": "62a2fd21a19cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L833",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r14 + 8*xmm31 - 123] {k1}, xmm24",
+    "expected": "6202fd01a184fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L837",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r14 + 8*xmm31 - 123] {k1}, xmm24",
+    "expected": "6202fd01a184fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L841",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r9 + xmm31 + 256] {k1}, xmm24",
+    "expected": "6202fd01a1443920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L845",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm24",
+    "expected": "6222fd01a184b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L849",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r14 + 8*ymm31 - 123] {k1}, ymm17",
+    "expected": "6282fd21a18cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L853",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r14 + 8*ymm31 - 123] {k1}, ymm17",
+    "expected": "6282fd21a18cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L857",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [r9 + ymm31 + 256] {k1}, ymm17",
+    "expected": "6282fd21a14c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L861",
+    "mode": 64
+  },
+  {
+    "asm": "vpscatterqq\tqword ptr [rcx + 4*ymm31 + 1024] {k1}, ymm17",
+    "expected": "62a2fd21a18cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L865",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r14 + 8*xmm31 + 123] {k1}, xmm18",
+    "expected": "6282fd01a294fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L869",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r14 + 8*xmm31 + 123] {k1}, xmm18",
+    "expected": "6282fd01a294fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L873",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r9 + xmm31 + 256] {k1}, xmm18",
+    "expected": "6282fd01a2543920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L877",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm18",
+    "expected": "62a2fd01a294b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L881",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r14 + 8*xmm31 + 123] {k1}, ymm30",
+    "expected": "6202fd21a2b4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L885",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r14 + 8*xmm31 + 123] {k1}, ymm30",
+    "expected": "6202fd21a2b4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L889",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r9 + xmm31 + 256] {k1}, ymm30",
+    "expected": "6202fd21a2743920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L893",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, ymm30",
+    "expected": "6222fd21a2b4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L897",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r14 + 8*xmm31 - 123] {k1}, xmm19",
+    "expected": "6282fd01a29cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L901",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r14 + 8*xmm31 - 123] {k1}, xmm19",
+    "expected": "6282fd01a29cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L905",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r9 + xmm31 + 256] {k1}, xmm19",
+    "expected": "6282fd01a25c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L909",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm19",
+    "expected": "62a2fd01a29cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L913",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r14 + 8*xmm31 - 123] {k1}, ymm26",
+    "expected": "6202fd21a294fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L917",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r14 + 8*xmm31 - 123] {k1}, ymm26",
+    "expected": "6202fd21a294fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L921",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [r9 + xmm31 + 256] {k1}, ymm26",
+    "expected": "6202fd21a2543920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L925",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdpd\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, ymm26",
+    "expected": "6222fd21a294b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L929",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r14 + 8*xmm31 + 123] {k1}, xmm24",
+    "expected": "62027d01a284fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L933",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r14 + 8*xmm31 + 123] {k1}, xmm24",
+    "expected": "62027d01a284fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L937",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r9 + xmm31 + 256] {k1}, xmm24",
+    "expected": "62027d01a2443940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L941",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm24",
+    "expected": "62227d01a284b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L945",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r14 + 8*ymm31 + 123] {k1}, ymm23",
+    "expected": "62827d21a2bcfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L949",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r14 + 8*ymm31 + 123] {k1}, ymm23",
+    "expected": "62827d21a2bcfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L953",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r9 + ymm31 + 256] {k1}, ymm23",
+    "expected": "62827d21a27c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L957",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [rcx + 4*ymm31 + 1024] {k1}, ymm23",
+    "expected": "62a27d21a2bcb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L961",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r14 + 8*xmm31 - 123] {k1}, xmm28",
+    "expected": "62027d01a2a4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L965",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r14 + 8*xmm31 - 123] {k1}, xmm28",
+    "expected": "62027d01a2a4fe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L969",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r9 + xmm31 + 256] {k1}, xmm28",
+    "expected": "62027d01a2643940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L973",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm28",
+    "expected": "62227d01a2a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L977",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r14 + 8*ymm31 - 123] {k1}, ymm25",
+    "expected": "62027d21a28cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L981",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r14 + 8*ymm31 - 123] {k1}, ymm25",
+    "expected": "62027d21a28cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L985",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [r9 + ymm31 + 256] {k1}, ymm25",
+    "expected": "62027d21a24c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L989",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterdps\tdword ptr [rcx + 4*ymm31 + 1024] {k1}, ymm25",
+    "expected": "62227d21a28cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L993",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r14 + 8*xmm31 + 123] {k1}, xmm21",
+    "expected": "6282fd01a3acfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L997",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r14 + 8*xmm31 + 123] {k1}, xmm21",
+    "expected": "6282fd01a3acfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1001",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r9 + xmm31 + 256] {k1}, xmm21",
+    "expected": "6282fd01a36c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1005",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm21",
+    "expected": "62a2fd01a3acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1009",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r14 + 8*ymm31 + 123] {k1}, ymm23",
+    "expected": "6282fd21a3bcfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1013",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r14 + 8*ymm31 + 123] {k1}, ymm23",
+    "expected": "6282fd21a3bcfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1017",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r9 + ymm31 + 256] {k1}, ymm23",
+    "expected": "6282fd21a37c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1021",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [rcx + 4*ymm31 + 1024] {k1}, ymm23",
+    "expected": "62a2fd21a3bcb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1025",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r14 + 8*xmm31 - 123] {k1}, xmm19",
+    "expected": "6282fd01a39cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1029",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r14 + 8*xmm31 - 123] {k1}, xmm19",
+    "expected": "6282fd01a39cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1033",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r9 + xmm31 + 256] {k1}, xmm19",
+    "expected": "6282fd01a35c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1037",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm19",
+    "expected": "62a2fd01a39cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1041",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r14 + 8*ymm31 - 123] {k1}, ymm29",
+    "expected": "6202fd21a3acfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1045",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r14 + 8*ymm31 - 123] {k1}, ymm29",
+    "expected": "6202fd21a3acfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1049",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [r9 + ymm31 + 256] {k1}, ymm29",
+    "expected": "6202fd21a36c3920",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1053",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqpd\tqword ptr [rcx + 4*ymm31 + 1024] {k1}, ymm29",
+    "expected": "6222fd21a3acb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1057",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r14 + 8*xmm31 + 123] {k1}, xmm28",
+    "expected": "62027d01a3a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1061",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r14 + 8*xmm31 + 123] {k1}, xmm28",
+    "expected": "62027d01a3a4fe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1065",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r9 + xmm31 + 256] {k1}, xmm28",
+    "expected": "62027d01a3643940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1069",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm28",
+    "expected": "62227d01a3a4b900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1073",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r14 + 8*ymm31 + 123] {k1}, xmm25",
+    "expected": "62027d21a38cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1077",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r14 + 8*ymm31 + 123] {k1}, xmm25",
+    "expected": "62027d21a38cfe7b000000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1081",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r9 + ymm31 + 256] {k1}, xmm25",
+    "expected": "62027d21a34c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1085",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [rcx + 4*ymm31 + 1024] {k1}, xmm25",
+    "expected": "62227d21a38cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1089",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r14 + 8*xmm31 - 123] {k1}, xmm27",
+    "expected": "62027d01a39cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1093",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r14 + 8*xmm31 - 123] {k1}, xmm27",
+    "expected": "62027d01a39cfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1097",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r9 + xmm31 + 256] {k1}, xmm27",
+    "expected": "62027d01a35c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1101",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [rcx + 4*xmm31 + 1024] {k1}, xmm27",
+    "expected": "62227d01a39cb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1105",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r14 + 8*ymm31 - 123] {k1}, xmm23",
+    "expected": "62827d21a3bcfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1109",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r14 + 8*ymm31 - 123] {k1}, xmm23",
+    "expected": "62827d21a3bcfe85ffffff",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1113",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [r9 + ymm31 + 256] {k1}, xmm23",
+    "expected": "62827d21a37c3940",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1117",
+    "mode": 64
+  },
+  {
+    "asm": "vscatterqps\tdword ptr [rcx + 4*ymm31 + 1024] {k1}, xmm23",
+    "expected": "62a27d21a3bcb900040000",
+    "source": "https://github.com/llvm/llvm-project/blob/1b7818df8583714632105e14cb2d1689c582f9c3/llvm/test/MC/X86/avx512f_vl-intel.s#L1121",
+    "mode": 64
+  }
+]
