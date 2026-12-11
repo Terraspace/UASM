@@ -949,6 +949,7 @@ static ret_code coff_write_data( struct module_info *modinfo, struct coffmod *cm
 
     for( section = SymTables[TAB_SEG].head; section ; section = section->next ) {
         uint_32 size;
+        bool pad = FALSE;
         size = section->sym.max_offset;
 
         /* don't write section data for bss and uninitialized stack segments */
@@ -961,7 +962,7 @@ static ret_code coff_write_data( struct module_info *modinfo, struct coffmod *cm
             offset += size;
             if ((offset & 1) && section->e.seginfo->FixupList.head ) {
                 offset++;
-                size++;
+                pad = TRUE;
             }
             if ( section->e.seginfo->CodeBuffer == NULL ) {
                 fseek( CurrFile[OBJ], size, SEEK_CUR );
@@ -979,6 +980,10 @@ static ret_code coff_write_data( struct module_info *modinfo, struct coffmod *cm
                     WriteError();
             }
 
+            /* Relocation alignment is file padding, not section data. Never
+             * read a byte beyond CodeBuffer (formerly the next segment). */
+            if (pad && fputc(0, CurrFile[OBJ]) == EOF)
+                WriteError();
             coff_write_fixups( section, &offset, &index );
         } /* end if (size) */
 

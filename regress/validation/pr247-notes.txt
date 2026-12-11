@@ -1,0 +1,46 @@
+PR247 - growable per-segment output buffers
+
+Normal non-OMF segments now own a capacity-tracked buffer. OutputByte,
+OutputBytes, OutputBinBytes, OutputInterleavedBytes and OutputSegmentBytes check
+the complete write extent before emission, widening arithmetic to 64 bits.
+Capacity grows by 50% or directly to the required size, with a 64-byte minimum.
+Growth preserves existing bytes and zeros new storage. Final output also ensures
+capacity for unwritten trailing gaps. Pure BSS stays unallocated.
+
+Buffers persist across passes, are cleared for replay, and are not restored by
+FASTPASS. MemAlloc/MemFree are intentional: LclFree is a no-op under FASTMEM,
+which would retain superseded buffers. SegmentFini releases owned buffers even
+when FASTMEM skips individual symbol cleanup. OMF and internally generated
+PE/debug buffers retain their existing ownership and flush conventions.
+
+A related COFF over-read was exposed by separating segments: alignment of the
+relocation table used to read a padding byte past the section data. The writer
+now emits a zero byte explicitly. Exactly 33 padding bytes in 31 existing EXPs
+were changed to zero; every changed offset is outside SizeOfRawData and directly
+before PointerToRelocations. No section contents or file sizes were changed.
+
+Four small computed-byte fixtures cover branch growth in USE32/USE64 and
+interleaved/reopened segments, wide strings and ORG gaps. The validation script
+adds the original 250,000-branch stress test in both modes, INCBIN, wide-string
+and byte emission under growth, multi-module cleanup, and existing branch-phase
+success/error cases. It derives output mathematically; no megabyte EXP needed.
+
+Verification:
+- Original unmodified build reproduced A2169 on the PR example.
+- Linux AddressSanitizer with FASTMEM=0 reproduced the old heap overflow on
+  existing branch_phase64.asm in OutputBytes.
+- Fixed original stress output is 1,500,301 bytes; every branch displacement was
+  checked. Large USE32/USE64 and multi-segment tests pass ASan with FASTPASS on/off.
+- Additional bulk-write tests and existing phase-error cases pass ASan on/off.
+- ASan runs use detect_leaks=0; this is address-safety verification, not a
+  repository-wide leak audit.
+- Windows MSVC x64 and Linux GCC x64 builds, Go unit tests, and complete suites:
+  1,279 passed, 0 failed, 0 incomplete on each platform.
+
+Reproduce (DEBUG required for -nfp):
+  python3 regress/validation/pr247_buffer_growth.py --uasm GccAsan247/uasm
+  python3 regress/validation/pr247_buffer_growth.py --uasm GccAsan247/uasm --fastpass-off
+Use --branch-count 512 for a quicker check; the default is 250000.
+ASan build:
+  make -f Makefile-Linux-GCC-64.mak OUTD=GccAsan247 DEBUG=1 MODE_FLAGS="-O1 -g -DDEBUG_OUT" CFLAGS="-DFASTMEM=0 -fsanitize=address -fno-omit-frame-pointer"
+Set ASAN_OPTIONS=detect_leaks=0 for the runs described above.

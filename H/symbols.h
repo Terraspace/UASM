@@ -327,6 +327,7 @@ struct seg_info {
 #else
     uint_8              *CodeBuffer;
 #endif
+    uint_32             buffer_capacity; /* owned growable buffer; zero for OMF/internal buffers */
     uint_32             bytes_written;  /* initialized bytes in segment */
     union {
         struct asym     *label_list;    /* linked list of labels in this seg */

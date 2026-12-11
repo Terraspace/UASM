@@ -738,7 +738,9 @@ static void free_ext( struct asym *sym )
 #endif
         break;
     case SYM_SEG:
-        if ( ((struct dsym *)sym)->e.seginfo->internal )
+        if ( ((struct dsym *)sym)->e.seginfo->buffer_capacity )
+            MemFree( ((struct dsym *)sym)->e.seginfo->CodeBuffer );
+        else if ( ((struct dsym *)sym)->e.seginfo->internal )
             LclFree( ((struct dsym *)sym)->e.seginfo->CodeBuffer );
         LclFree( ((struct dsym *)sym)->e.seginfo );
         break;

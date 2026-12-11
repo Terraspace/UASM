@@ -262,6 +262,8 @@ void OutputByte( unsigned char byte )
             idx = CurrSeg->e.seginfo->current_loc - CurrSeg->e.seginfo->start_loc;
         }
         //DebugMsg(("OutputByte: buff=%p, idx=%" I32_SPEC "X, byte=%X, codebuff[0]=%X\n", CurrSeg->e.seginfo->CodeBuffer, idx, byte, *CurrSeg->e.seginfo->CodeBuffer ));
+        if ((uint_64)idx + 1 > CurrSeg->e.seginfo->buffer_capacity)
+            SegmentEnsureCapacity(CurrSeg, (uint_64)idx + 1);
         CurrSeg->e.seginfo->CodeBuffer[idx] = byte;
     }
 #if 1
@@ -298,6 +300,8 @@ void OutputBinBytes(unsigned char* pBytes, uint_32 len)
 			idx = CurrSeg->e.seginfo->current_loc - CurrSeg->e.seginfo->start_loc;
 		}
 		//DebugMsg(("OutputByte: buff=%p, idx=%" I32_SPEC "X, byte=%X, codebuff[0]=%X\n", CurrSeg->e.seginfo->CodeBuffer, idx, byte, *CurrSeg->e.seginfo->CodeBuffer ));
+        if ((uint_64)idx + len > CurrSeg->e.seginfo->buffer_capacity)
+            SegmentEnsureCapacity(CurrSeg, (uint_64)idx + len);
 		for (i = 0; i < len; i++)
 		{
 			CurrSeg->e.seginfo->CodeBuffer[idx++] = *(pBytes++);
@@ -356,6 +360,8 @@ void OutputSegmentBytes(struct dsym* segg, const unsigned char *pbytes, int len,
 		if (fixup)
 			store_fixup(fixup, segg, (int_32 *)pbytes);
 		//DebugMsg(("OutputBytes: buff=%p, idx=%" I32_SPEC "X, byte=%X\n", CurrSeg->e.seginfo->CodeBuffer, idx, *pbytes ));
+        if ((uint_64)idx + len > segg->e.seginfo->buffer_capacity)
+            SegmentEnsureCapacity(segg, (uint_64)idx + len);
 		memcpy(&segg->e.seginfo->CodeBuffer[idx], pbytes, len);
 	}
 #if 1
@@ -388,6 +394,8 @@ void OutputBytes( const unsigned char *pbytes, int len, struct fixup *fixup )
             omf_FlushCurrSeg();
             idx = CurrSeg->e.seginfo->current_loc - CurrSeg->e.seginfo->start_loc;
         }
+        if ((uint_64)idx + len > CurrSeg->e.seginfo->buffer_capacity)
+            SegmentEnsureCapacity(CurrSeg, (uint_64)idx + len);
         if ( fixup )
             store_fixup( fixup, CurrSeg, (int_32 *)pbytes );
         memcpy( &CurrSeg->e.seginfo->CodeBuffer[idx], pbytes, len );
@@ -424,6 +432,8 @@ void OutputInterleavedBytes(const unsigned char *pbytes, int len, struct fixup *
 		}
 		if (fixup)
 			store_fixup(fixup, CurrSeg, (int_32 *)pbytes);
+        if ((uint_64)idx + (uint_64)len * 2 > CurrSeg->e.seginfo->buffer_capacity)
+            SegmentEnsureCapacity(CurrSeg, (uint_64)idx + (uint_64)len * 2);
 		pOut = &CurrSeg->e.seginfo->CodeBuffer[idx];
 		for (i = 0; i < len*2; i++)
 		{
@@ -503,6 +513,11 @@ static ret_code WriteModule( struct module_info *modinfo )
     struct dsym *curr;
 
     DebugMsg(("WriteModule enter\n"));
+
+    for (curr = SymTables[TAB_SEG].head; curr; curr = curr->next) {
+        if (curr->e.seginfo->bytes_written && curr->sym.max_offset >= curr->e.seginfo->start_loc)
+            SegmentEnsureCapacity(curr, curr->sym.max_offset - curr->e.seginfo->start_loc);
+    }
 
     /* final checks */
     /* check limit of segments */
@@ -1737,9 +1752,6 @@ int EXPQUAL AssembleModule( const char *source )
 	if (Options.dumpSymbols)
 		WriteSymbols();
 
-    if ( ModuleInfo.g.pCodeBuff ) {
-        LclFree( ModuleInfo.g.pCodeBuff );
-    }
     DebugMsg(("AssembleModule: finished, cleanup\n"));
 
     /* Write a symbol listing file (if requested) */

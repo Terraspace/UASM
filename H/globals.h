@@ -732,7 +732,6 @@ struct fname_item {
 struct module_info;
 
 struct module_vars {
-    uint_8              *pCodeBuff; /* module lifetime; never restored by FASTPASS */
     struct invoke_literal *invoke_literals; /* module-owned, survives FASTPASS restore */
     unsigned            error_count;     /* total of errors so far */
     unsigned            warning_count;   /* total of warnings so far */

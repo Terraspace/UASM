@@ -94,7 +94,6 @@ static int              saved_stkindex;
 
 /* generic byte buffer, used for OMF LEDATA records only */
 static uint_8           codebuf[ 1024 ];
-static uint_32          buffer_size; /* total size of code buffer */
 
 /* min cpu for USE16, USE32 and USE64 */
 static const uint_16 min_cpu[] = { P_86, P_386, P_64 };
@@ -1240,10 +1239,49 @@ ret_code SegmentModuleExit( void )
     return( NOT_ERROR );
 }
 
+/* Normal output segments own reusable buffers. Internal writers and OMF
+ * retain their existing fixed-buffer/flush conventions. */
+void SegmentEnsureCapacity(struct dsym *seg, uint_64 required)
+{
+    struct seg_info *info = seg->e.seginfo;
+    uint_64 capacity;
+    uint_8 *buffer;
+
+    if (Options.output_format == OFORMAT_OMF || info->internal ||
+        required <= info->buffer_capacity)
+        return;
+    /* Widen before arithmetic: a wrapped write extent must never look small. */
+    if (required > (uint_32)-1 || required > (size_t)-1)
+        Fatal(OUT_OF_MEMORY);
+    capacity = (uint_64)info->buffer_capacity + info->buffer_capacity / 2;
+    if (capacity < 64)
+        capacity = 64;
+    if (capacity < required)
+        capacity = required;
+    if (capacity > (uint_32)-1 || capacity > (size_t)-1)
+        capacity = required;
+    buffer = MemAlloc((size_t)capacity);
+    if (info->buffer_capacity)
+        memcpy(buffer, info->CodeBuffer, info->buffer_capacity);
+    memset(buffer + info->buffer_capacity, 0, (size_t)capacity - info->buffer_capacity);
+    MemFree(info->CodeBuffer);
+    info->CodeBuffer = buffer;
+    info->buffer_capacity = (uint_32)capacity;
+}
+
 /* this is called once per module after the last pass is finished */
 void SegmentFini( void )
 /**********************/
 {
+    struct dsym *seg;
+    /* SymFini skips individual symbols with FASTMEM; release owned buffers here. */
+    for (seg = SymTables[TAB_SEG].head; seg; seg = seg->next) {
+        if (seg->e.seginfo->buffer_capacity) {
+            MemFree(seg->e.seginfo->CodeBuffer);
+            seg->e.seginfo->CodeBuffer = NULL;
+            seg->e.seginfo->buffer_capacity = 0;
+        }
+    }
 #if FASTPASS
     if ( saved_SegStack ) {
         LclFree( saved_SegStack );
@@ -1257,45 +1295,28 @@ void SegmentInit( int pass )
 /**************************/
 {
     struct dsym *curr;
-    uint_32     i;
-    char        *p;
     CurrSeg      = NULL;
     stkindex     = 0;
 
     if ( pass == PASS_1 ) {
         grpdefidx   = 0;
-        buffer_size = 0;
         CV8Label = NULL;
     }
 
-    /* The buffer survives FASTPASS replay. Recheck capacity because branch
-     * relaxation may grow segments beyond the previous pass's spare space. */
-    if ( Options.output_format != OFORMAT_OMF ) {
-        uint_32 required = 0;
-        uint_32 reserve = 0;
-        for( curr = SymTables[TAB_SEG].head; curr; curr = curr->next ) {
-            if ( curr->e.seginfo->internal || !curr->e.seginfo->bytes_written )
-                continue;
-            i = curr->sym.max_offset - curr->e.seginfo->start_loc;
-            required += i;
-            reserve += i;
-            if ( curr->e.seginfo->segtype == SEGTYPE_CODE )
-                reserve += i >> 2;
-        }
-        if ( required > buffer_size ) {
-            uint_8 *old_buffer = ModuleInfo.g.pCodeBuff;
-            ModuleInfo.g.pCodeBuff = LclAlloc( reserve );
-            LclFree( old_buffer );
-            buffer_size = reserve;
-        }
-        /* Unwritten gaps must not retain bytes from an earlier pass. */
-        if ( ModuleInfo.g.pCodeBuff )
-            memset( ModuleInfo.g.pCodeBuff, 0, buffer_size );
+    /* Capacity is module-owned, not part of the FASTPASS replay snapshot.
+     * Reserve the previous extent and clear gaps without discarding capacity. */
+    for (curr = SymTables[TAB_SEG].head; curr; curr = curr->next) {
+        if (curr->e.seginfo->internal || Options.output_format == OFORMAT_OMF)
+            continue;
+        if (curr->e.seginfo->bytes_written && curr->sym.max_offset >= curr->e.seginfo->start_loc)
+            SegmentEnsureCapacity(curr, curr->sym.max_offset - curr->e.seginfo->start_loc);
+        if (curr->e.seginfo->buffer_capacity)
+            memset(curr->e.seginfo->CodeBuffer, 0, curr->e.seginfo->buffer_capacity);
     }
     /* Reset length of all segments to zero.
      * set start of segment buffers.
      */
-    for( curr = SymTables[TAB_SEG].head, p = ModuleInfo.g.pCodeBuff; curr; curr = curr->next ) {
+    for( curr = SymTables[TAB_SEG].head; curr; curr = curr->next ) {
         curr->e.seginfo->current_loc = 0;
         curr->sym.org_index = 0;
         if ( curr->e.seginfo->internal )
@@ -1303,10 +1324,6 @@ void SegmentInit( int pass )
         if ( curr->e.seginfo->bytes_written ) {
             if ( Options.output_format == OFORMAT_OMF ) {
                 curr->e.seginfo->CodeBuffer = codebuf;
-            } else {
-                curr->e.seginfo->CodeBuffer = p;
-                i = curr->sym.max_offset - curr->e.seginfo->start_loc;
-                p += i;
             }
         }
         if( curr->e.seginfo->combine != COMB_STACK ) {

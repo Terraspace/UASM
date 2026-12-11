@@ -43,6 +43,7 @@ extern ret_code         SetCurrOffset( struct dsym *, uint_32, bool, bool );
 extern struct asym      *CreateIntSegment( const char *, const char *, uint_8, uint_8, bool );
 /* get symbol's segment index, from the symbol itself */
 extern unsigned         GetSegIdx( const struct asym * );
+extern void             SegmentEnsureCapacity( struct dsym *, uint_64 );
 extern void             SegmentInit( int );     /* init segments */
 extern void             SegmentFini( void );    /* exit segments */
 extern struct asym      *GetGroup( const struct asym * );
