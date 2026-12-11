@@ -1011,7 +1011,7 @@ ins (PSHUFLW, pshuflw,          OpCls( XMM,      XMM_M128, I8_U ), F_F20F, 1,  n
 //insn (PSHUFLW, 1,               OpCls( YMM,      YMM_M256, I8_U ), F_F20F, 1,  no_WDS, 0x70,     0x00,       P_686|P_SSE2,WSIZE|FVM)
 ins (PSLLW, psllw,			        OpCls( MMX,      MMX_M64,  NONE ), F_0F,   1,  no_WDS, 0xF1,     0x00,		   P_586 | P_MMX, WSIZE | FVM)
 insn(PSLLW, 1,				          OpCls( MMX,      I8_U,     NONE ), F_0F,   0,  no_WDS, 0x71,     0x30,		   P_586 | P_MMX, WSIZE | FVM)
-insn(PSLLW, 2,				          OpCls( XMM,      I8_U,     NONE ), F_660F, 0,  no_WDS, 0x71,     0x30,		   P_686 | P_SSE2, WSIZE | T128)
+insn(PSLLW, 2,				          OpCls( XMM,      I8_U,     NONE ), F_660F, 0,  no_WDS, 0x71,     0x30,		   P_686 | P_SSE2, WSIZE | FVM)
 insn(PSLLW, 3,				          OpCls( XMM,      XMM_M128, NONE ), F_660F, 1,  no_WDS, 0xF1,     0x00,		   P_686 | P_SSE2, WSIZE | FVM)
 ins (PSLLD, pslld,			        OpCls( MMX,      MMX_M64,  NONE ), F_0F,   1,  no_WDS, 0xF2,     0x00,		   P_586 | P_MMX, QSIZE)
 insn(PSLLD, 1,				          OpCls( MMX,      I8_U,     NONE ), F_0F,   0,  no_WDS, 0x72,     0x30,		   P_586 | P_MMX, QSIZE)

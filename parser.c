@@ -4073,8 +4073,21 @@ dataInProc:
 							CodeInfo.vexregop = opndx[OPND1].base_reg->bytval + 1;
 							memmove(&opndx[OPND1], &opndx[CurrOpnd], sizeof(opndx[0]) * 3);
 							CodeInfo.rm_byte = 0;
-							if (process_register(&CodeInfo, OPND1, opndx) == ERROR)
-								return(ERROR);
+							if (opndx[OPND1].kind == EXPR_ADDR || opndx[OPND1].indirect) {
+                                /* Immediate shifts accept a memory source only
+                                 * in EVEX, including unmasked XMM/YMM forms. */
+                                CodeInfo.evex_flag = TRUE;
+                                /* Discard the old destination's REX bits;
+                                 * memory_operand rebuilds the address bits. */
+                                CodeInfo.prefix.rex = 0;
+                                if (opndx[OPND1].mem_type == MT_EMPTY) {
+                                    opndx[OPND1].mem_type = CodeInfo.r1type == OP_ZMM ? MT_ZMMWORD :
+                                        (CodeInfo.r1type == OP_YMM ? MT_YMMWORD : MT_OWORD);
+                                }
+                                if (process_address(&CodeInfo, OPND1, &opndx[OPND1]) == ERROR)
+                                    return(ERROR);
+                            } else if (process_register(&CodeInfo, OPND1, opndx) == ERROR)
+                                return(ERROR);
 						}
 					}
 
@@ -4179,10 +4192,21 @@ dataInProc:
 	/* If the above loop removed the NDS register for VEX (opnd1[reg], opnd2[nds reg], opnd3[mem/reg], opnd4[imm]) */
 	if (CodeInfo.vexregop > 0)
 	{
-		memcpy(&CodeInfoV2.opnd[OPND4], &CodeInfoV2.opnd[OPND3], sizeof(struct opnd_item));
-		memcpy(&CodeInfoV2.opnd[OPND3], &CodeInfoV2.opnd[OPND2], sizeof(struct opnd_item));
-		if (process_register(&CodeInfoV2, OPND2, opndxV2) == ERROR)
-			return(ERROR);
+        if ((vex_flags[CodeInfo.token - VEX_START] & VX_DST) &&
+            opndxV2[OPND3].kind == EXPR_CONST) {
+            /* NDD shifts removed the destination, not the source. Restore
+             * the original operands without parsing a memory operand as a
+             * register or creating a second relocation for it. */
+            CodeInfoV2.opnd[OPND3] = CodeInfo.opnd[OPND2];
+            CodeInfoV2.opnd[OPND2] = CodeInfo.opnd[OPND1];
+            if (process_register(&CodeInfoV2, OPND1, opndxV2) == ERROR)
+                return(ERROR);
+        } else {
+            CodeInfoV2.opnd[OPND4] = CodeInfo.opnd[OPND3];
+            CodeInfoV2.opnd[OPND3] = CodeInfo.opnd[OPND2];
+            if (process_register(&CodeInfoV2, OPND2, opndxV2) == ERROR)
+                return(ERROR);
+        }
 	}
 
 	/* ******************************************************* */

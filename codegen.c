@@ -752,7 +752,9 @@ static void output_opc(struct code_info *CodeInfo)
             (CodeInfo->token == T_VPMOVMSKB))
           CodeInfo->prefix.rex &= ~REX_W;
         //if (CodeInfo->indexreg == EMPTY) tmp = 0xB4;
-        if (( ins->byte1_info >= F_0F38) || ( CodeInfo->prefix.rex & ( REX_B | REX_X | REX_W ) )|| 
+        /* NDD memory shifts need the full EVEX address/length handling. */
+        if ((CodeInfo->evex_flag && (vex_flags[CodeInfo->token - VEX_START] & VX_DST) &&
+             (CodeInfo->opnd[OPND1].type & OP_M_ANY)) || ( ins->byte1_info >= F_0F38) || ( CodeInfo->prefix.rex & ( REX_B | REX_X | REX_W ) )||
           (( ins->byte1_info == F_0F) && (CodeInfo->token ==  T_KMOVQ )) || (ins->byte1_info == F_660F) && 
            (CodeInfo->token ==  T_KMOVD )){
             uint_8 byte1 = 0;      //RXBR00MM
@@ -905,12 +907,20 @@ static void output_opc(struct code_info *CodeInfo)
                   }
               }
               if (CodeInfo->opnd[OPND2].type & OP_I8_U){
-                if ((CodeInfo->token >= T_VPSLLW) && (CodeInfo->token <= T_VPSRLQ) ||
+                if ((CodeInfo->token >= T_VPSLLDQ) && (CodeInfo->token <= T_VPSRLQ) ||
                   (CodeInfo->token >= T_VPSLLVD) && (CodeInfo->token <= T_VPSRLVW)){
                   byte1 |= EVEX_P0R1MASK;
                   byte1 |= EVEX_P0RMASK;
+                  if ((CodeInfo->token == T_VPSLLDQ || CodeInfo->token == T_VPSRLDQ) &&
+                      !(CodeInfo->opnd[OPND1].type & OP_M_ANY)) {
+                      byte1 = (byte1 & ~(EVEX_P0BMASK | EVEX_P0XMASK)) |
+                          ((CodeInfo->reg2 & 8) ? 0 : EVEX_P0BMASK) |
+                          ((CodeInfo->reg2 & 16) ? 0 : EVEX_P0XMASK);
+                  }
                   if ((CodeInfo->opnd[OPND1].type == OP_R64) || (CodeInfo->opnd[OPND1].type == OP_RAX) ||
-                    (CodeInfo->opnd[OPND1].type == OP_R32) || (CodeInfo->opnd[OPND1].type == OP_EAX)){
+                    (CodeInfo->opnd[OPND1].type == OP_R32) || (CodeInfo->opnd[OPND1].type == OP_EAX) ||
+                    (CodeInfo->opnd[OPND1].type & OP_M_ANY)){
+                      byte1 |= EVEX_P0BMASK | EVEX_P0XMASK;
                       if (CodeInfo->basereg != 0xFF){
                         if (CodeInfo->basereg <= 7)   
                           byte1 |= EVEX_P0BMASK;
@@ -1056,7 +1066,7 @@ static void output_opc(struct code_info *CodeInfo)
                 /* prevent immediate data for KMOV instruction v2.38 */
                 if (CodeInfo->token >= T_KMOVB && CodeInfo->token <= T_KMOVW)
                   EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);
-                if ((CodeInfo->token >= T_VPSLLW) && (CodeInfo->token <= T_VPSRLQ) ||
+                if ((CodeInfo->token >= T_VPSLLDQ) && (CodeInfo->token <= T_VPSRLQ) ||
                   (CodeInfo->token >= T_VPSLLVD) && (CodeInfo->token <= T_VPSRLVW)) {
                   c = CodeInfo->reg1;
                   lbyte &= 0x0f;
@@ -1328,6 +1338,14 @@ static void output_opc(struct code_info *CodeInfo)
               lbyte |= 0x02;    /* EVEX.pp should be 10  */
               }
             }
+            if (CodeInfo->token == T_VPSLLDQ || CodeInfo->token == T_VPSRLDQ)
+                {
+                lbyte &= ~EVEX_P1WMASK; /* WIG: emit canonical W0. */
+                if (CodeInfo->reg1 <= 15)
+                    CodeInfo->evex_p2 |= EVEX_P2VMASK;
+                else
+                    CodeInfo->evex_p2 &= ~EVEX_P2VMASK;
+                }
             CodeInfo->evex_p1 = lbyte;
             OutputCodeByte( lbyte );
             if (CodeInfo->evex_flag  ){
@@ -2445,12 +2463,17 @@ static void output_opc(struct code_info *CodeInfo)
           else if ((CodeInfo->opnd[OPND2].type & OP_M_ANY) &&
                    (CodeInfo->opnd[OPND1].data32l != -1))
                    index = OPND2;
-          if ((index != -1) && ((Check4CompDisp8(CodeInfo, &comprdsp, &d, CodeInfo->opnd[index].data32l)) && comprdsp)){
+          /* RIP-relative and base-less SIB addresses require disp32. A
+           * relocation must also retain its full, unscaled displacement. */
+          if ((index != -1) && !CodeInfo->opnd[index].InsFixup &&
+              ((tmp & BIT_67) != MOD_00) &&
+              Check4CompDisp8(CodeInfo, &comprdsp, &d, CodeInfo->opnd[index].data32l) && comprdsp){
             CodeInfo->opnd[index].data32l = comprdsp;
             tmp &= ~MOD_10;     /* if        mod = 10, r/m = 100, s-i-b is present */
             tmp |= MOD_01;      /* change to mod = 01, r/m = 100, s-i-b is present */
+            CodeInfo->rm_byte = tmp;
             }
-          else if (CodeInfo->opnd[OPND2].type & OP_I8_U){
+          else if (!(CodeInfo->opnd[OPND1].type & OP_M_ANY) && (CodeInfo->opnd[OPND2].type & OP_I8_U)){
             if ((CodeInfo->token >= T_VPSLLW) && (CodeInfo->token <= T_VPSRLQ) ||
                 (CodeInfo->token == T_VRNDSCALEPD) || (CodeInfo->token == T_VRNDSCALEPS) ||
                 (CodeInfo->token >= T_VPSLLVD) && (CodeInfo->token <= T_VPSRLVW)){
@@ -2657,6 +2680,16 @@ static void output_opc(struct code_info *CodeInfo)
 				}
 
             }
+        /* EVEX disp8 is always scaled, never an ordinary signed byte.
+         * Zero is valid at every scale (including forced RBP/R13 disp8=0). */
+        if (CodeInfo->evex_flag && !comprdsp && (tmp & BIT_67) == MOD_01) {
+          int index = (CodeInfo->opnd[OPND1].type & OP_M_ANY) ? OPND1 : OPND2;
+          if ((CodeInfo->opnd[index].type & OP_M_ANY) && CodeInfo->opnd[index].data32l != 0) {
+            tmp &= NOT_BIT_67;
+            tmp |= MOD_10;
+            CodeInfo->rm_byte = tmp;
+          }
+        }
 		    OutputCodeByte( tmp );
 
         //if( ( CodeInfo->Ofssize == USE16 && CodeInfo->prefix.adrsiz == 0 ) ||

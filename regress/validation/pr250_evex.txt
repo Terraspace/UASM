@@ -1,0 +1,56 @@
+PR #250 / EVEX displacement and immediate-shift verification
+2026-12-11
+
+PR: https://github.com/Terraspace/UASM/pull/250
+Reviewed head: 19942ae506c5ec59d5da42aded55f012453abfd3
+
+The original 27-instruction PR reproducer matches LLVM 23 after the fix.
+EVEX disp8 must be scaled by its tuple size. Nonmultiples require disp32;
+base-less SIB and RIP-relative addresses must retain ModRM.mod=00 and disp32.
+Relocatable displacements must not be compressed. Encoded zero displacements
+remain valid for RBP/R13. Keep CodeInfo.rm_byte synchronized with compression
+so immediate-shift displacement output uses the same width as ModRM.
+
+The related VPSLLD crash was in parser.c, not CodeGenV2's encoder. VX_DST/NDD
+operand rearrangement passed a memory operand to process_register, then the
+V2 operand reconstruction repeated the same error. Parse the memory operand
+as memory, preserve/infer its width, rebuild address REX bits, and restore
+NDD operands separately from NDS operands without duplicating relocations.
+Low-register unmasked XMM/YMM immediate memory shifts require EVEX too.
+
+Related legacy codegen fixes preserve base/index extension bits and avoid
+reconstructing a correctly parsed memory address through the old register
+fallback. Broader testing also corrected the VPSLLW immediate tuple from
+Mem128 to Full Vector Mem and VPSLLDQ/VPSRLDQ high-register EVEX fields.
+No codegenv2.c changes were required.
+
+New fixtures:
+  new_instructions/pr250_evex_displacements: 27 original PR instructions
+  new_instructions/pr250_evex_addresses: 76 full-vector/broadcast addresses
+  new_instructions/pr250_evex_shifts: 1254 immediate-shift combinations
+  new_instructions/pr250_evex_shift_controls: 224 masked/broadcast, register,
+      VEX and VRNDSCALE controls
+  elf64/pr250_evex_relocations: 4 symbolic accesses, including RIP-relative
+      trailing-immediate addends and R_X86_64_32S base+symbol addressing
+
+The BIN EXPs were generated independently by LLVM 23. The ELF EXP's .text and
+relocation offsets/types/symbols/addends were independently checked against
+LLVM; assembler-specific ELF metadata is retained in the normal fixture.
+All 1585 instructions match. No existing EXP files were changed.
+
+Repeat the independent check on Linux from the repository root:
+  python3 regress/validation/pr250_evex.py --uasm GccUnixR/uasm
+Override --llvm-mc and --llvm-objcopy if the tools have different names.
+This script checks both actual output and committed EXPs, without modifying
+baselines or requiring execution of AVX-512 instructions.
+
+Final builds and validation:
+  Windows x64 MSVC /O2 /Ot: 1224 passed, 0 failed, 0 incomplete.
+  Linux x64 GCC:           1224 passed, 0 failed, 0 incomplete.
+  Go runner unit tests passed on Windows and Linux.
+  Independent LLVM 23 oracle passed on the rebuilt Linux executable.
+  Individual Windows matrix comparisons and the full suite passed.
+  git diff --check passed.
+
+Windows rebuilt binary: x64/Release/UASM.exe
+Linux VM rebuilt binary: ~/uasm-jw21302/GccUnixR/uasm
