@@ -1354,8 +1354,17 @@ int Tokenize( char *line, unsigned int start, struct asm_tok tokenarray[], unsig
               }
               if (*p1 == 0)goto nobcst;            /* let parser throw error */
               p1--;                                /* get the 'q' or 'd' */
+              if (_memicmp(p.input, "vcvtps2pd", 9) == 0 && isspace(p.input[9]) &&
+                  *p1 != 'd' && *p1 != 'D') {
+                EmitError(INVALID_OPERAND_SIZE);
+                goto skipline;
+              }
               if (*p1 == 'd' || *p1 == 'D')
-                cnt += cnt;                        /* double it for dword */
+              {
+                /* VCVTPS2PD consumes one FP32 per FP64 result. */
+                if (_memicmp(p.input, "vcvtps2pd", 9) != 0 || !isspace(p.input[9]))
+                  cnt += cnt;
+              }
               else if (*p1 == 'q' || *p1 == 'Q')   /* incorret size? */
                 ;//OK QWORD
               else

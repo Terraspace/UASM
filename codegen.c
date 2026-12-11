@@ -211,6 +211,12 @@ static uint_8 fixed_evex_extensions(const struct code_info *info, uint_8 p0)
             if (!(info->reg2 & 16)) p0 |= EVEX_P0XMASK;
         }
     }
+    if (info->token >= T_VPGATHERDD && info->token <= T_VSCATTERQPD) {
+        /* VSIB extension bits belong to the address, even for [xmmN]. */
+        p0 &= ~(EVEX_P0BMASK | EVEX_P0XMASK);
+        if (info->basereg == 0xff || !(info->basereg & 8)) p0 |= EVEX_P0BMASK;
+        if (!(info->indexreg & 8)) p0 |= EVEX_P0XMASK;
+    }
     return p0;
 }
 
@@ -543,9 +549,10 @@ static void output_opc(struct code_info *CodeInfo)
    * Neither Masm nor Uasm emit a warning, though.
    */
   
-  if (CodeInfo->prefix.adrsiz == TRUE && (CodeInfo->token < T_VPGATHERDD || CodeInfo->token > T_VSCATTERQPD)&&
-      CodeInfo->token != T_VCVTPH2PS && CodeInfo->token != T_VCVTPS2PH &&
-      (CodeInfo->token != T_VCVTPS2PD || (CodeInfo->opnd[OPND2].type & OP_M_ANY))) {
+  if (CodeInfo->prefix.adrsiz == TRUE &&
+      ((CodeInfo->token != T_VCVTPH2PS && CodeInfo->token != T_VCVTPS2PH &&
+        CodeInfo->token != T_VCVTPS2PD) ||
+       ((CodeInfo->opnd[OPND1].type | CodeInfo->opnd[OPND2].type) & OP_M_ANY))) {
 
 	  if (CodeInfo->basereg == 0x10) /* RIP used for relative addressing v2.36 */
 		  ;/* don't output 0x67 */
@@ -2653,14 +2660,7 @@ static void output_opc(struct code_info *CodeInfo)
             }
           else{
             CodeInfo->tuple = 0;
-            if (CodeInfo->token >= T_VPGATHERDD && CodeInfo->token <= T_VSCATTERQPD){
-              if (CodeInfo->token != T_VGATHERDPD && CodeInfo->token != T_VGATHERQPD &&
-                  CodeInfo->token != T_VPGATHERDQ && CodeInfo->token != T_VPGATHERQQ&&
-                  CodeInfo->token != T_VGATHERDPS && CodeInfo->token != T_VPGATHERDD&&
-                  CodeInfo->token != T_VGATHERQPS && CodeInfo->token != T_VPGATHERQD) 
-                  tmp &= ~0xc0;
-                  CodeInfo->rm_byte = tmp;
-              }
+
             }
           }
         if (CodeInfo->token == T_VCVTPS2PH || CodeInfo->token == T_VCVTSI2SS){
@@ -2669,9 +2669,8 @@ static void output_opc(struct code_info *CodeInfo)
             c = CodeInfo->indexreg;
             c = (c & 0x07) << 3;
             CodeInfo->sib |= c;
-            c = CodeInfo->basereg;
-            c &= 0x7;
-            CodeInfo->sib |= c;
+            c = CodeInfo->basereg == 0xff ? 5 : (CodeInfo->basereg & 7);
+            CodeInfo->sib = (CodeInfo->sib & ~7) | c;
             //CodeInfo->sib = 0xf0;       // UASM 2.58 WTH IS THIS???
             tmp |= RM_SIB;
             }
@@ -2787,6 +2786,11 @@ static void output_opc(struct code_info *CodeInfo)
             tmp |= MOD_10;
             CodeInfo->rm_byte = tmp;
           }
+        }
+        if (CodeInfo->token >= T_VPGATHERDD && CodeInfo->token <= T_VSCATTERQPD &&
+            CodeInfo->basereg == 0xff) {
+            tmp &= ~0xc0; /* Index-only VSIB requires mod=00 and disp32. */
+            CodeInfo->rm_byte = tmp;
         }
 		    OutputCodeByte( tmp );
 

@@ -1630,7 +1630,6 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
     int                 index;
     int                 base;
     int                 temp;
-    bool                swapped = FALSE;
     int                 j;
     struct asym         *sym;
     uint_8              Ofssize;
@@ -1784,20 +1783,12 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
       temp    = base;
       base    = index;
       index   = temp;
-      swapped = TRUE; /* this flag is on only for AVX regisres v2.38 */
     }
      
 	if (index != EMPTY) CodeInfo->indexreg = GetRegNo(index);
     if (base != EMPTY)  CodeInfo->basereg = GetRegNo(base);
     
 	/* use base + index from here - don't use opndx-> base_reg/idx_reg! */
-    if (index != EMPTY && base == EMPTY && swapped)
-	{
-		base = 0x87;     /* VEX index with omitted base EG: [+ymm1] */
-        CodeInfo->basereg = GetRegNo(base);
-        CodeInfo->indexreg = GetRegNo(index);
-    }
-    
     /* UASM 2.53 check for use of register assumed to ERROR in an EA */
     if (base != EMPTY && StdAssumeTable[GetRegNo(base)].error)
     {
@@ -1827,6 +1818,12 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
     /* check for index registers */
     if( index != EMPTY ) 
 	{
+        /* VSIB vector width does not select the address size. The GPR base
+         * does; an index-only VSIB operand uses the current address size. */
+        if (GetValueSp(index) & (OP_XMM | OP_YMM | OP_ZMM)) {
+            if (base == EMPTY)
+                CodeInfo->prefix.adrsiz = FALSE;
+        } else {
         if ( ( ( GetValueSp( index ) & OP_R32) && CodeInfo->Ofssize == USE32 ) ||
             ( ( GetValueSp( index ) & OP_R64) && CodeInfo->Ofssize == USE64 ) ||
             ( ( GetValueSp( index ) & OP_R16) && CodeInfo->Ofssize == USE16 ) || 
@@ -1844,6 +1841,8 @@ static ret_code memory_operand( struct code_info *CodeInfo, unsigned CurrOpnd, s
             if ( ( GetValueSp( index ) & OP_R16 ) && CodeInfo->Ofssize == USE64 )
                 return( EmitError( INVALID_ADDRESSING_MODE_WITH_CURRENT_CPU_SETTING ) );
 #endif
+        }
+
         }
 
         /* v2.10: register swapping has been moved to expreval.c, index_connect().
@@ -4517,6 +4516,22 @@ dataInProc:
             if (opndx[i].base_reg->tokval == T_RIP && opndx[i].idx_reg != NULL) {
                 return EmitErr(RIP_ONLY);
             }
+        }
+    }
+
+    /* Gather/scatter memory uses a vector index (possibly temporarily in
+     * base_reg for index-only operands), and cannot zero or broadcast. */
+    if (CodeInfoV2.token >= T_VPGATHERDD && CodeInfoV2.token <= T_VSCATTERQPD) {
+        bool vsib = FALSE;
+        for (i = 0; i < opndCount; i++) {
+            if ((opndxV2[i].kind == EXPR_ADDR || opndxV2[i].indirect) &&
+                ((opndxV2[i].idx_reg && (GetValueSp(opndxV2[i].idx_reg->tokval) & (OP_XMM | OP_YMM | OP_ZMM))) ||
+                 (opndxV2[i].base_reg && (GetValueSp(opndxV2[i].base_reg->tokval) & (OP_XMM | OP_YMM | OP_ZMM)))))
+                vsib = TRUE;
+        }
+        if (!vsib || (decoflags & 0x80) || broadflags) {
+            temp = EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);
+            goto nopor;
         }
     }
 

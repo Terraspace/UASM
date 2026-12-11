@@ -1,0 +1,35 @@
+Address-size, VSIB and conversion follow-up (UASM 2.62)
+=====================================================
+Run from the repository root on Linux with LLVM 23 installed:
+
+  python3 regress/validation/address_followup.py --uasm GccUnixR/uasm
+
+--write-fixtures regenerates only this validation's address_* fixtures after
+checking their encodings against LLVM. Ordinary Go regression runs need no LLVM.
+
+Coverage: 52,992 valid encodings and 99 rejected forms.
+- All eight gather and eight scatter mnemonics, plus all sixteen prefetch
+  gather/scatter mnemonics. VEX gather forms are included as well as EVEX.
+- Valid vector-width combinations, low/high vector registers, every k1-k7 mask,
+  32-bit and 64-bit base GPRs, RBP/R13 zero displacement, SIB scales 1/2/4/8,
+  positive/negative and disp8-boundary displacements, and index-only addresses
+  both with and without an explicit *1.
+- VCVTPS2PH stores and VCVTPH2PS loads, including 32-bit addresses and GPR
+  index-only addresses; VCVTPS2PD DWORD BCST and explicit broadcast spellings.
+- Invalid k0, zeroing and non-vector-index operands for all EVEX gather/scatter
+  families, plus invalid QWORD BCST for VCVTPS2PD at all three vector widths.
+
+LLVM 23's Intel parser rejects valid prefetch gather/scatter syntax. The oracle
+therefore uses LLVM's AT&T syntax for those sixteen families, retaining Intel
+syntax for the UASM sources. Expected BINs are LLVM's extracted .text bytes.
+Negative forms are individually rejected by LLVM, then checked for a UASM
+error on every source line. ERR fixtures contain diagnostics, not ANSI colours.
+
+Implementation ownership:
+- Legacy codegen: missing address-size prefixes, no-base SIB encoding,
+  forced-zero scatter displacements, and VSIB extension bits.
+- Parser: preserve GPR-derived address size regardless of vector index width;
+  eliminate the synthetic base for bare vector indices; validate VSIB operands
+  before either encoder (VGATHERDPS has a CodeGenV2 path).
+- Tokenizer: VCVTPS2PD BCST count is based on FP64 destination lanes, with a
+  DWORD input element. CodeGenV2 itself requires no changes.
