@@ -149,6 +149,36 @@ bool Check4CompDisp8(const struct code_info *CodeInfo, int_8 *comprdsp,int *d, i
 static const char sr_prefix[] =
     { PREFIX_ES, PREFIX_CS, PREFIX_SS, PREFIX_DS, PREFIX_FS, PREFIX_GS };
 
+/* Compare destinations select EVEX mask semantics, not a vector width. */
+bool IsVectorCompare(enum instr_token token)
+{
+    switch (token) {
+    case T_VCMPPS: case T_VCMPPD: case T_VCMPSS: case T_VCMPSD:
+    case T_VPCMPEQB: case T_VPCMPEQW: case T_VPCMPEQD: case T_VPCMPEQQ:
+    case T_VPCMPGTB: case T_VPCMPGTW: case T_VPCMPGTD: case T_VPCMPGTQ:
+    case T_VPCMPB: case T_VPCMPW: case T_VPCMPD: case T_VPCMPQ:
+    case T_VPCMPUB: case T_VPCMPUW: case T_VPCMPUD: case T_VPCMPUQ:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
+/* EVEX B/X describe the address, never the NDS vector source. In particular,
+ * a base-less SIB still has an index and a mandatory disp32. */
+static uint_8 compare_address_prefix(const struct code_info *CodeInfo, uint_8 prefix)
+{
+    if (CodeInfo->r1type == OP_K && IsVectorCompare(CodeInfo->token) &&
+        (CodeInfo->opnd[OPND2].type & OP_M_ANY)) {
+        prefix &= ~(EVEX_P0BMASK | EVEX_P0XMASK);
+        if (CodeInfo->basereg == 0xff || CodeInfo->basereg <= 7 || CodeInfo->basetype == T_RIP)
+            prefix |= EVEX_P0BMASK;
+        if (CodeInfo->indexreg == 0xff || CodeInfo->indexreg <= 7)
+            prefix |= EVEX_P0XMASK;
+    }
+    return prefix;
+}
+
 static void output_opc(struct code_info *CodeInfo)
 /**************************************************/
 /*
@@ -415,6 +445,12 @@ static void output_opc(struct code_info *CodeInfo)
       /* these are only EVEX instructions, v2.46 */
   if ((CodeInfo->pinstr->prefix & 0xF00) == IZSZ || (evexflag == TRUE))
 	  CodeInfo->evex_flag = TRUE;
+  /* A K destination must not silently become an XMM/YMM VEX destination. */
+  if (CodeInfo->r1type == OP_K && IsVectorCompare(CodeInfo->token)) {
+      CodeInfo->evex_flag = TRUE;
+      if (!evex)
+          EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);
+  }
   if (!evex){
 	  CodeInfo->evex_flag = FALSE;
     if (ResWordTable[CodeInfo->token].flags & RWF_VEX) {
@@ -1061,6 +1097,8 @@ static void output_opc(struct code_info *CodeInfo)
 							      byte1 &= 0xEF;
 					      }
 				      }
+              if (CodeInfo->evex_flag)
+                  byte1 = compare_address_prefix(CodeInfo, byte1);
               OutputCodeByte( byte1 );
               if (CodeInfo->opnd[OPND2].type & OP_I8_U){
                 /* prevent immediate data for KMOV instruction v2.38 */
@@ -1821,6 +1859,7 @@ static void output_opc(struct code_info *CodeInfo)
               CodeInfo->opnd[OPND1].type == OP_ZMM)
           CodeInfo->evex_p0 |= EVEX_P0XMASK;
           }
+        CodeInfo->evex_p0 = compare_address_prefix(CodeInfo, CodeInfo->evex_p0);
         OutputCodeByte(CodeInfo->evex_p0);
 			}
 			else {
@@ -3102,7 +3141,8 @@ static ret_code match_phase_3( struct code_info *CodeInfo, enum operand_type opn
                 opnd2 |= OP_M128;
             else if ( opnd2 & OP_M128 )
                 opnd2 |= OP_M64;               //should be: ins->prefix & VX_HALF)
-            else if ( ( opnd2 & OP_XMM ) && !( vex_flags[ CodeInfo->token - VEX_START ] & VX_HALF ) ) {
+            else if ( ( opnd2 & OP_XMM ) && !( vex_flags[ CodeInfo->token - VEX_START ] & VX_HALF ) &&
+                      !(CodeInfo->opnd[OPND1].type == OP_K && IsVectorCompare(CodeInfo->token)) ) {
                 EmitError( INSTRUCTION_OR_REGISTER_NOT_ACCEPTED_IN_CURRENT_CPU_MODE );
                 return( ERROR );
             }
@@ -3382,7 +3422,8 @@ ret_code codegen( struct code_info *CodeInfo, uint_32 oldofs )
 	if (CodeInfo->token >= VEX_START) {
 		if (vex_flags[CodeInfo->token - VEX_START] & VX_L) {
 			if (opnd1 & (OP_K | OP_ZMM | OP_YMM | OP_M256 | OP_M512)) {
-				if (CodeInfo->opnd[OPND2].type & OP_XMM && !(vex_flags[CodeInfo->token - VEX_START] & VX_HALF)) {
+				if (CodeInfo->opnd[OPND2].type & OP_XMM && !(vex_flags[CodeInfo->token - VEX_START] & VX_HALF) &&
+                    !((opnd1 & OP_K) && IsVectorCompare(CodeInfo->token))) {
 					EmitErr(INVALID_INSTRUCTION_OPERANDS);
 					return(ERROR);
 				}

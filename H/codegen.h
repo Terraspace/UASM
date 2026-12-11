@@ -134,6 +134,7 @@ enum vex_info {
 };
 
 #endif
+extern bool             IsVectorCompare(enum instr_token token);
 extern ret_code         codegen( struct code_info *, uint_32 );
 
 #endif

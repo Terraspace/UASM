@@ -1,0 +1,62 @@
+PR #251: mask-destination compares and integer predicate aliases
+Verified 2026-12-11
+https://github.com/Terraspace/UASM/pull/251
+
+Both reported bugs reproduced after #250: unmasked low-register XMM/YMM
+compares wrote a vector destination via VEX instead of the requested K
+register; integer predicate aliases omitted their immediate predicate byte.
+
+Fix:
+- Select EVEX for mask-destination compares, including low XMM/YMM sources.
+- Normalize the 60 integer predicate aliases into their base compare plus
+  predicate immediate after operand parsing; preserve macro/REPT expansion.
+- Share compare classification between parser validation and legacy codegen.
+- Do not interpret a K destination as a vector width in the old width checks.
+- Construct memory B/X bits from base/index registers, not the NDS source;
+  include base-less low/high-index and absolute-address coverage.
+- Reject GP operands, unequal source widths, scalar YMM/ZMM sources, zeroing
+  on K destinations and unsupported byte/word/scalar broadcast forms.
+- Preserve valid vector-destination VEX encodings.
+No CodeGenV2 encoder change was needed.
+
+Seven generated fixtures cover 11664 valid forms:
+  Integer base compares: 2304
+  Integer aliases:       2160
+  Legacy EQ/GT compares:  288
+  Floating base compares:3072
+  Floating aliases:      3072
+  Register/address sweep: 480
+  Vector VEX controls:    288
+
+Axes include all 8 integer predicates, all 32 floating predicates, signed/
+unsigned B/W/D/Q, PS/PD/SS/SD, XMM/YMM/ZMM, masked/unmasked K destinations,
+registers 0..31 and K0..K7 in the register sweep, full-width memory, broadcasts,
+base/index/no-base/absolute addresses and divisible/nondivisible offsets.
+This exhausts the selected axes, not every possible x86 instruction/address.
+
+The original PR fixture is also included as pr251_pr_original.asm (38
+instructions after macro/REPT expansion), plus 13 invalid-operand cases and
+14 EVEX-disabled cases. Total: 11702 valid encodings, 27 expected rejections.
+
+All positive BIN EXP bytes were independently generated with LLVM 23.
+No existing EXP files changed. The original PR's independently expanded LLVM
+source is preserved in pr251_original_llvm.s.
+
+Reproduce the generated matrix check from repository root on Linux:
+  python3 regress/validation/pr251_compare_matrix.py --uasm GccUnixR/uasm
+For a DEBUG build with FASTPASS disabled:
+  python3 regress/validation/pr251_compare_matrix.py --uasm GccDebugCheck/uasm --extra-asm-arg=-nfp
+Tool names can be overridden with --llvm-mc and --llvm-objcopy.
+Default mode checks source/generator consistency, committed EXPs and UASM
+output against LLVM. --write-fixtures explicitly regenerates the seven
+matrix ASM/BIN pairs; expected bytes still come from LLVM, not UASM.
+No AVX-512-capable runtime CPU is needed.
+
+Validation:
+  Windows x64 MSVC build and full suite: 1234 passed, 0 failed, 0 incomplete.
+  Linux x64 GCC build and full suite:   1234 passed, 0 failed, 0 incomplete.
+  Go runner unit tests pass on Windows and Linux.
+  LLVM matrix passes on Windows and Linux output.
+  Linux DEBUG/-nfp matrix passes, and original macro/REPT output also matches
+  both LLVM and its EXP with FASTPASS disabled.
+  git diff --check passes.

@@ -3886,6 +3886,59 @@ dataInProc:
 		return(EmitErr(SYNTAX_ERROR_EX, tokenarray[i].tokpos));
 	}
 
+	/* vpcmp<predicate>{d,q,w,b} is vpcmp[u]{d,q,w,b} with the predicate as an
+	 * immediate. The tokens VPCMPLTD..VPCMPTRUEUB are four blocks (d, q, w, b)
+	 * of 15: LT..TRUE are predicates 1..7, EQU..TRUEU are 0..7. */
+	if (CodeInfo.token >= T_VPCMPLTD && CodeInfo.token <= T_VPCMPTRUEUB && j == 3)
+	{
+		static const struct { enum instr_token token; const char *name; } base[8] = {
+			{ T_VPCMPD, "vpcmpd" }, { T_VPCMPUD, "vpcmpud" }, { T_VPCMPQ, "vpcmpq" }, { T_VPCMPUQ, "vpcmpuq" },
+			{ T_VPCMPW, "vpcmpw" }, { T_VPCMPUW, "vpcmpuw" }, { T_VPCMPB, "vpcmpb" }, { T_VPCMPUB, "vpcmpub" } };
+		int k = (CodeInfo.token - T_VPCMPLTD) % 15;
+		int n = (CodeInfo.token - T_VPCMPLTD) / 15 * 2 + (k >= 7);
+
+		memset(&opndx[3], 0, sizeof(opndx[3]));
+		opndx[3].kind     = EXPR_CONST;
+		opndx[3].value    = (k < 7) ? k + 1 : k - 7;
+		opndx[3].instr    = (enum special_token)EMPTY;
+		opndx[3].mem_type = MT_EMPTY;
+		opndx[3].Ofssize  = USE_EMPTY;
+		j = opndCount = 4;
+		CodeInfo.token  = base[n].token;
+		CodeInfo.pinstr = &InstrTable[IndexFromToken(CodeInfo.token)];
+		opcodePtr       = base[n].name;
+	}
+
+    /* Validate compare operands before the legacy NDS rearrangement loses
+     * their original positions. A mask destination has no vector width. */
+    if (IsVectorCompare(CodeInfo.token) && j >= 3) {
+        enum operand_type dst, src, rhs;
+        bool scalar = CodeInfo.token == T_VCMPSS || CodeInfo.token == T_VCMPSD;
+        if (opndx[0].kind != EXPR_REG || opndx[0].indirect ||
+            opndx[1].kind != EXPR_REG || opndx[1].indirect)
+            return EmitError(INVALID_INSTRUCTION_OPERANDS);
+        dst = GetValueSp(opndx[0].base_reg->tokval);
+        src = GetValueSp(opndx[1].base_reg->tokval);
+        if (!(dst & (OP_K | OP_XMM | OP_YMM)) || !(src & (OP_XMM | OP_YMM | OP_ZMM)))
+            return EmitError(INVALID_INSTRUCTION_OPERANDS);
+        if ((scalar && src != OP_XMM) || (dst != OP_K && dst != src))
+            return EmitError(INVALID_OPERAND_SIZE);
+        /* K destinations merge or clear individual mask bits; EVEX.z is reserved. */
+        if ((dst == OP_K && (decoflags & 0x80)) || (dst != OP_K && (decoflags || evexflag)))
+            return EmitError(INVALID_INSTRUCTION_OPERANDS);
+        if (opndx[2].kind == EXPR_REG && !opndx[2].indirect) {
+            rhs = GetValueSp(opndx[2].base_reg->tokval);
+            if (rhs != src)
+                return EmitError(INVALID_OPERAND_SIZE);
+        } else if (!opndx[2].indirect && opndx[2].kind != EXPR_ADDR)
+            return EmitError(INVALID_INSTRUCTION_OPERANDS);
+        if (broadflags && (scalar || CodeInfo.token == T_VPCMPB || CodeInfo.token == T_VPCMPUB ||
+            CodeInfo.token == T_VPCMPW || CodeInfo.token == T_VPCMPUW ||
+            CodeInfo.token == T_VPCMPEQB || CodeInfo.token == T_VPCMPEQW ||
+            CodeInfo.token == T_VPCMPGTB || CodeInfo.token == T_VPCMPGTW))
+            return EmitError(INVALID_INSTRUCTION_OPERANDS);
+    }
+
 	/* ********************************************************* */
 	/* UASM 2.36 SIMD aligned check                              */
 	/* ********************************************************* */

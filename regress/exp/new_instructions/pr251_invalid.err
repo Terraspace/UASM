@@ -1,0 +1,13 @@
+../src/new_instructions/pr251_invalid.asm(5) : Error A2210: Syntax error: ,5
+../src/new_instructions/pr251_invalid.asm(6) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr251_invalid.asm(7) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr251_invalid.asm(8) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr251_invalid.asm(9) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr251_invalid.asm(10) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr251_invalid.asm(11) : Error A2071: Invalid operand size for instruction
+../src/new_instructions/pr251_invalid.asm(12) : Error A2071: Invalid operand size for instruction
+../src/new_instructions/pr251_invalid.asm(13) : Error A2071: Invalid operand size for instruction
+../src/new_instructions/pr251_invalid.asm(14) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr251_invalid.asm(15) : Error A2071: Invalid operand size for instruction
+../src/new_instructions/pr251_invalid.asm(16) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr251_invalid.asm(17) : Error A2049: Invalid instruction operands
