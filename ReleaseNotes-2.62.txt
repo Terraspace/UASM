@@ -1,0 +1,10 @@
+UASM 2.62
+
+- Reviewed JWasm 2.13-2.22 historical fixes; applied relevant fixes and added regression coverage, preserving UASM extensions and MASM compatibility.
+- Corrected AVX-512/EVEX displacement compression, register extensions, shifts/rotates, comparisons and conversion encodings.
+- Fixed KMOV operand validation and GPR encodings, plus BMI displacement, relocation and BLSI encoding bugs.
+- Added growable per-segment output buffers to handle branch expansion safely.
+- Reduced per-procedure System V memory overhead, restoring large-project assembly with UASM32.
+- Fixed spurious custom-epilogue macro argument warnings following brace-argument expansion.
+- Expanded LLVM-verified instruction matrices and cross-platform regression coverage.
+- Windows x64, XP-compatible x86 and Linux x64 release builds.

@@ -1504,6 +1504,8 @@ int Tokenize( char *line, unsigned int start, struct asm_tok tokenarray[], unsig
     StringBufferEnd = p.output;
 skipline:
     tokenarray[p.index].token  = T_FINAL;
+    /* A new terminator is not a continuation of an earlier macro rescan. */
+    tokenarray[p.index].lastidx = 0;
     tokenarray[p.index].bytval = p.flags3;
     tokenarray[p.index].string_ptr = "";
     return( p.index );

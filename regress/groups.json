@@ -354,5 +354,10 @@
     "-q",
     "-bin",
     "-Sg"
+  ],
+  "macro_frame_rescan": [
+    "-q",
+    "-bin",
+    "-WX"
   ]
 }

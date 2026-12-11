@@ -1,0 +1,20 @@
+Custom epilogue false A4150 warning after brace macro arguments
+
+Root cause: Tokenize created T_FINAL without initializing its lastidx union
+member. The JW-221-02 brace-rescan return handling can interpret stale state
+as a continuation. Custom epilogues append their token stream beyond the
+original Token_Count, so RunMacro's clearing of the original terminator does
+not clear the new one. Initialize lastidx=0 whenever Tokenize creates T_FINAL;
+actual rescans explicitly install their continuation after tokenization.
+
+Both new fixtures reproduce A4150 (A2150 with -WX) in the prior release.
+Each contains 29 procedures, custom prologue and epilogue macros, locals,
+parameters and USES registers, with varying preceding brace-argument counts.
+The nested fixture reaches RET via two nested macros. Each procedure must
+emit 55 8B EC 83 EC 04 53 56 57 8B 45 08 5F 5E 5B C9 C2 04 00;
+the expected binary is that independently specified sequence repeated 29 times.
+The dedicated regression group uses -WX to catch warnings even if code matches.
+
+validation/macro_frame_rescan.py verifies both new fixtures and existing
+JW-221-02 brace/MACRO25 fixtures with debug UASM, FASTPASS on and -nfp off.
+No change to brace argument semantics or existing EXP files.
