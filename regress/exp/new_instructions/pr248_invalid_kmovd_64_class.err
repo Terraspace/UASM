@@ -1,0 +1,32 @@
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(3) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(4) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(5) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(6) : Error A2022: Use of zmm register not allowed
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(7) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(8) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(9) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(10) : Error A2022: Use of zmm register not allowed
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(11) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(12) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(13) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(14) : Error A2022: Use of zmm register not allowed
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(15) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(16) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(17) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(18) : Error A2022: Use of zmm register not allowed
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(19) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(20) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(21) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(22) : Error A2022: Use of zmm register not allowed
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(23) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(24) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(25) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(26) : Error A2022: Use of zmm register not allowed
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(27) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(28) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(29) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(30) : Error A2022: Use of zmm register not allowed
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(31) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(32) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(33) : Error A2049: Invalid instruction operands
+../src/new_instructions/pr248_invalid_kmovd_64_class.asm(34) : Error A2022: Use of zmm register not allowed

@@ -1,0 +1,34 @@
+PR248: KMOV operand selection and VEX prefixes
+
+codegen.c changes are limited to KMOVB/KMOVW/KMOVD/KMOVQ:
+- Require the second operand to match the selected instruction table row,
+  rather than accepting the generic vector fallback. This selects the GPR
+  prefix correctly and rejects SIMD registers masquerading as K registers.
+- KMOVD GPR transfers use W0/F2; other KMOVD forms and KMOVQ use W1.
+
+Validation:
+  python3 regress/validation/pr248_kmov.py --uasm GccUnixR/uasm
+Requires llvm-mc-23 and llvm-objcopy-23. --write-fixtures regenerates the
+sources and EXPs only after independent comparisons/rejection checks.
+
+95,936 legal encodings, in eight fixtures:
+- Both 32-bit and 64-bit code; all four KMOV widths.
+- All 8 x 8 K-register pairs, including self-moves.
+- Every available GPR with every K register, both directions, using the
+  required GPR width. KMOVQ GPR forms are unavailable in 32-bit mode.
+- Every available base and legal index register, all scales, index-only,
+  absolute addresses, positive/negative disp8 boundaries and disp32.
+- Memory loads and stores with every K register; address-size overrides
+  and RIP-relative addressing in 64-bit mode.
+
+LLVM is explicitly asked for an EIZ SIB on absolute 32-bit operands, to
+match UASM's equivalent redundant-SIB encoding rather than treating that
+existing encoding choice as a bug.
+
+418 invalid forms, in sixteen fixtures, rejected by both LLVM and UASM:
+- XMM/YMM/ZMM sources, XMM destinations, all K registers.
+- Incorrect memory and GPR widths, immediates, GPR-to-GPR, memory-to-memory.
+
+This is exhaustive for legal register combinations; memory coverage spans
+encoding classes and boundaries, not every possible numeric displacement.
+No existing expected output files were changed.
