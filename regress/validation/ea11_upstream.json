@@ -1,0 +1,29 @@
+[
+  {
+    "origin": "nasm",
+    "file": "avx.asm",
+    "line": 19,
+    "mode": 64,
+    "source": "vpextrw rax,xmm1,0x33",
+    "asm": "vpextrw rax,xmm1,0x33",
+    "expected": "c5f9c5c133",
+    "reference": "NASM-3.02 CPU all",
+    "oracle_cpu": "all",
+    "id": 12707,
+    "actual": "c4e1f8c5c1",
+    "status": "encoding_mismatch",
+    "diagnostic": "",
+    "actual_slot": "c4e1f8c5c133cccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "actual_text": "(bad)",
+    "expected_text": "vpextrw eax,xmm1,33h",
+    "isolated_actual": "c4e1f8c5c133",
+    "isolated_status": "encoding_mismatch",
+    "confirmation": "reproduced",
+    "nasm_actual": "c5f9c5c133",
+    "nasm_text": "vpextrw eax,xmm1,33h",
+    "nasm_crosscheck": "matches upstream bytes",
+    "family": "EA11",
+    "assessment": "confirmed_encoding_mismatch",
+    "source_url": "https://github.com/netwide-assembler/nasm/blob/fbdc88565ccccfa0e8c69b21b1953d1eded02e89/test/avx.asm#L19"
+  }
+]

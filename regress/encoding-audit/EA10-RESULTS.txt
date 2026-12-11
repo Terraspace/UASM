@@ -1,0 +1,27 @@
+EA10 verification -- 2026-12-11
+==============================
+
+Both original VMOVHPS/VMOVLPS store failures match upstream expected bytes.
+21,632 forms across VMOVHPS/VMOVLPS/VMOVHPD/VMOVLPD were checked against
+NASM 3.02 and LLVM 23. UASM matches 19,264 exactly; 2,368 differ only in
+explicitly checked ignored prefix bits and decode identically. See
+../validation/ea10_half_moves.txt for the equivalence rules and reproduction.
+Nine new Go fixtures include the original cases and 32/64-bit matrices.
+
+Only legacy codegen.c changes for EA10: correct the source-register and
+memory-address extension roles of memory-destination half-vector stores.
+Parser, instruction tables and CodeGenV2 unchanged; loads are controls.
+
+Full 22,245-case audit compared with EA09-fixed baseline:
+  Exact:                    21,611 -> 21,613
+  Raw semantic mismatches:        8 -> 6
+  Rejected:                    497 -> 497
+  Encoding-form differences:    80 -> 80
+  Decoded equivalents:          49 -> 49
+Exactly the two EA10 cases change to exact matches. All others unchanged.
+The same five original review cases remain, leaving the one confirmed EA11
+mismatch. Original REPORT.txt/results.json remain the historical baseline.
+
+Windows x64 and Linux x64 full suites: 1,587 passed, 0 failed, 0 incomplete each.
+Go unit tests passed on both hosts. No existing EXP changes for EA10.
+Windows x64/Release/UASM.exe refreshed.

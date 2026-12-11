@@ -1,0 +1,42 @@
+EA10: half-vector stores
+========================
+
+Instructions: VMOVHPS, VMOVLPS, VMOVHPD, VMOVLPD.
+
+Cause and fix
+-------------
+Legacy codegen.c cleared EVEX.R for all source registers above 7 in the PS
+store path. Registers 16-23 instead require R set and R' clear. This changed
+xmm18 to xmm26 and xmm21 to xmm29 in the original reproducers.
+Use the shared reversed-operand extension calculation for memory-destination
+half-vector stores: source in ModRM.reg, memory base/index in ModRM.r/m/SIB.
+The explicit memory-destination condition leaves three-operand loads alone.
+Parser, instruction tables and CodeGenV2 are unchanged.
+
+Coverage and oracle handling
+----------------------------
+Two original LLVM cases in ea10_upstream.asm; provenance and expected bytes
+in ea10_upstream.json. Eight generated matrices cover 21,632 forms:
+all available source registers, typed/untyped stores, load controls with
+low/high merge registers, extended addresses, base-less index, address-size
+override, and compressed-displacement boundaries in 32-bit and 64-bit code.
+NASM 3.02 and LLVM 23 agree byte-for-byte for all oracle encodings.
+UASM agrees exactly for 19,264 forms. The remaining 2,368 have identical
+iced-x86 decoded instructions and only a specifically permitted ignored bit:
+- VEX.WIG for VMOVHPD/VMOVLPD (UASM may use W=1; NASM/LLVM choose W=0).
+- EVEX.B for base-less indexed load addresses (there is no base to extend).
+The comparison accepts no other differing bits and requires equal decoded
+instructions and lengths. These equivalent encodings are preserved rather
+than changing unrelated output. The Go EXP matrices contain the validated
+UASM spelling of these equivalent encodings; the generator also retains
+canonical independent oracle bytes as .bin for the LLVM comparison.
+No AVX512-capable execution host is required; instructions are not executed.
+
+Reproduce from repository root (supply installed tool paths):
+  python regress/validation/ea10_half_moves.py --uasm x64/Release/UASM.exe --nasm NASM_EXE --out OUTPUT_DIRECTORY
+  python regress/validation/ea02_llvm.py OUTPUT_DIRECTORY
+Install iced-x86 for the Python comparison, or supply --decoder-path pointing
+to an existing package directory. The LLVM checker requires llvm-mc-23 and
+llvm-objcopy-23 on PATH. Generator .fixture.bin files are the validated Go
+expected outputs; .bin files are NASM outputs. Run the normal Go suite from
+regress to check the permanent fixtures.

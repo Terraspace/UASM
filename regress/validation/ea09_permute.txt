@@ -1,0 +1,34 @@
+EA09: immediate qword permutes
+==============================
+
+Instructions: VPERMQ and VPERMPD, immediate-control forms.
+
+Cause and fix
+-------------
+Legacy codegen.c could encode source vector register 23 as register 31.
+Use the shared EVEX operand-role register-extension calculation for these
+two immediate-control forms: destination in ModRM.reg; source register or
+memory in ModRM.r/m. The condition explicitly requires operand 3 to be an
+immediate, leaving register-controlled forms on their existing path.
+Parser, instruction tables and CodeGenV2 are unchanged.
+
+Coverage
+--------
+Four original LLVM VPERMQ cases in ea09_upstream.asm, with original bytes
+and provenance in ea09_upstream.json.
+35,392 generated forms in four fixtures, both mnemonics in 32/64-bit code:
+- Every available source/destination register pair, 256/512-bit vectors.
+- Unmasked, merging-mask and zeroing-mask forms.
+- Memory and broadcast inputs, all available vector destinations, extended
+  base/index registers, base-less indices, address-size override, and
+  compressed-displacement boundaries/nonmultiples.
+- Register-controlled forms as controls, varying every source register
+  against representative low/high destination and index registers.
+NASM 3.02 supplies independent expected bytes; LLVM 23 confirms all 35,392.
+The tests assemble bytes only and require no AVX512 execution host.
+
+Reproduce from repository root (supply installed tool paths):
+  python regress/validation/ea09_permute.py --uasm x64/Release/UASM.exe --nasm NASM_EXE --out OUTPUT_DIRECTORY
+  python regress/validation/ea02_llvm.py OUTPUT_DIRECTORY
+The LLVM checker requires llvm-mc-23 and llvm-objcopy-23 on PATH.
+Run the regular Go suite from regress to check the permanent fixtures.

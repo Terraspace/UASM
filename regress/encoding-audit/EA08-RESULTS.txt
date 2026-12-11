@@ -1,0 +1,27 @@
+EA08 verification -- 2026-12-11
+==============================
+
+All four original FP-class broadcast failures match upstream expected bytes.
+16,080 generated forms match NASM 3.02 AND LLVM 23 across VFPCLASSPD/PS/SD/SS.
+The expanded matrix found and fixes 192 source-register-23 misencodings.
+11 new Go-suite fixtures include 16 EVEX-disabled diagnostics.
+
+Only legacy codegen.c changes: derive broadcast vector width independently
+of the mask destination, correct source register-extension bits and reject
+EVEX-disabled FP-class instructions. Parser, tables and CodeGenV2 unchanged.
+Details: ../validation/ea08_fpclass.txt.
+
+Full 22,245-case audit compared with EA06-fixed baseline:
+  Exact:                    21,603 -> 21,607
+  Raw semantic mismatches:       16 -> 12
+  Rejected:                    497 -> 497
+  Encoding-form differences:    80 -> 80
+  Decoded equivalents:          49 -> 49
+Exactly the four EA08 cases change to exact matches. All others unchanged.
+The same five original review cases remain, leaving seven confirmed semantic
+mismatches for subsequent groups. EA07 was already resolved by EA04.
+Original REPORT.txt/results.json remain the historical baseline.
+
+Windows x64 and Linux x64 full suites: 1,573 passed, 0 failed, 0 incomplete each.
+Go unit tests passed on both hosts. No existing EXP changes.
+Windows x64/Release/UASM.exe refreshed.

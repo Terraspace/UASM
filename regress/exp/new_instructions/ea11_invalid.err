@@ -1,0 +1,4 @@
+../src/new_instructions/ea11_invalid.asm(4) : Error A2049: Invalid instruction operands
+../src/new_instructions/ea11_invalid.asm(5) : Error A2014: invalid combination of opcode and operands
+../src/new_instructions/ea11_invalid.asm(6) : Error A2014: invalid combination of opcode and operands
+../src/new_instructions/ea11_invalid.asm(7) : Error A2049: Invalid instruction operands

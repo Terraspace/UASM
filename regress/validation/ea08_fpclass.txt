@@ -1,0 +1,37 @@
+EA08: floating-point class instructions
+=======================================
+
+Instructions: VFPCLASSPD, VFPCLASSPS, VFPCLASSSD, VFPCLASSSS.
+
+Root causes and fixes (legacy codegen.c only)
+--------------------------------------------
+The packed memory forms have a mask destination, so it cannot supply the
+vector width. The old final prefix handling used the memory-size qualifier
+but missed the width implied by an explicit broadcast count. As a result,
+PD {1to4} and PS {1to8} encoded 128-bit operations instead of 256-bit ones.
+Derive EVEX.L'L from the element size and explicit broadcast lane count.
+
+The expanded matrix also exposed source register 23 being encoded as 31
+in all four instructions (192 cases in this matrix). Use the shared
+operand-role register extension calculation for these instructions.
+Reject OPTION EVEX:0 rather than emitting a nonexistent VEX form.
+Parser, instruction tables and CodeGenV2 are unchanged.
+
+Coverage and independent expected outputs
+-----------------------------------------
+Four original LLVM reproducers in ea08_upstream.asm; provenance and original
+expected bytes in ea08_upstream.json.
+16,080 generated forms in eight matrix fixtures: all mask destinations,
+unmasked/k1/k7 forms, every available vector register, packed 128/256/512-bit
+widths, scalar controls, broadcasts at every supported width, normal memory,
+base-less indices, high base/index registers, address-size override, scaled
+displacement boundaries and nonmultiples, in 32-bit and 64-bit code.
+NASM 3.02 generates the expected binaries; LLVM 23 independently matches
+all of them. Two additional fixtures check 16 EVEX-disabled diagnostics.
+No instructions are executed; an AVX512 execution host is not required.
+
+Reproduce from repository root, supplying installed tool paths:
+  python regress/validation/ea08_fpclass.py --uasm x64/Release/UASM.exe --nasm NASM_EXE --out OUTPUT_DIRECTORY
+  python regress/validation/ea02_llvm.py OUTPUT_DIRECTORY
+LLVM comparison requires llvm-mc-23 and llvm-objcopy-23 on PATH.
+Run the regular Go regression suite from regress for the permanent cases.

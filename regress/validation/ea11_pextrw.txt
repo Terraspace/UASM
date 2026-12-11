@@ -1,0 +1,44 @@
+EA11: VPEXTRW
+==============
+
+Root causes and fixes
+---------------------
+Legacy codegen.c treated the r64 spelling as requiring VEX.W=1. VPEXTRW
+extracts a word and zero-extends it; rax/eax spellings must select the same
+operation. Clear REX.W before choosing VEX length, and enforce W=0/pp=66
+at prefix emission while preserving the R bit in the two-byte VEX form.
+The broader matrix also found a missing pp=66 in three-byte VEX output
+and incorrect EVEX extension roles. Register destinations use the 0F C5
+form; memory destinations reverse the register/address roles in 0F3A 15.
+Use the shared operand-role EVEX calculation for both forms.
+H/instruct.h: correct the memory row from T1S to T1S16. Its compressed
+EVEX displacement scale must be 2 bytes, not the 4-byte W0 scalar default.
+Parser and CodeGenV2 are unchanged.
+
+Coverage and independent oracles
+--------------------------------
+The original NASM rax case is retained as ea11_upstream.asm, with its source
+provenance and expected bytes in ea11_upstream.json.
+7,856 generated forms: all available GPR32/GPR64 and XMM registers, immediate
+values 0/7/8/255, typed/untyped word memory, extended and base-less addresses,
+address-size override, and compressed displacement boundaries/nonmultiples,
+in 32-bit and 64-bit code. Four invalid-operand checks cover 16-bit GPR,
+YMM/ZMM source and dword memory destinations.
+
+UASM matches LLVM 23 byte-for-byte for all 7,856 valid forms. NASM 3.02 uses
+the alternate EVEX 0F3A 15 encoding for high-register source -> GPR forms,
+where LLVM/UASM use EVEX 0F C5. Both are valid. The generator accepts only
+these two specific decoded opcode IDs as alternatives, then requires all
+other decoded instruction fields to be identical. Other differences fail.
+Go EXP matrices contain the independently LLVM-verified UASM encoding;
+the generator preserves NASM's bytes separately in the root output folder.
+No instructions are executed and no AVX512 execution host is required.
+
+Reproduce from repository root (supply installed tool paths):
+  python regress/validation/ea11_pextrw.py --uasm x64/Release/UASM.exe --nasm NASM_EXE --out OUTPUT_DIRECTORY
+  python regress/validation/ea02_llvm.py OUTPUT_DIRECTORY/llvm
+Install iced-x86, or pass --decoder-path for an existing package directory.
+LLVM requires llvm-mc-23 and llvm-objcopy-23 on PATH. The shared LLVM checker
+prints its historical LLVM/NASM label; here its input is the validated UASM
+spelling, and the NASM alternate is checked separately by ea11_pextrw.py.
+Run the regular Go regression suite from regress for all permanent fixtures.

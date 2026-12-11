@@ -193,7 +193,11 @@ static uint_8 fixed_evex_extensions(const struct code_info *info, uint_8 p0)
         info->token == T_VEXTRACTI32x4 || info->token == T_VEXTRACTI64x2 ||
         info->token == T_VEXTRACTI32x8 || info->token == T_VEXTRACTI64x4 ||
         info->token == T_VCOMPRESSPD || info->token == T_VCOMPRESSPS ||
-        info->token == T_VPCOMPRESSD || info->token == T_VPCOMPRESSQ;
+        info->token == T_VPCOMPRESSD || info->token == T_VPCOMPRESSQ ||
+        ((info->token == T_VMOVHPS || info->token == T_VMOVLPS ||
+          info->token == T_VMOVHPD || info->token == T_VMOVLPD) &&
+         (info->opnd[OPND1].type & OP_M_ANY)) ||
+        (info->token == T_VPEXTRW && (info->opnd[OPND1].type & OP_M_ANY));
     if ((info->token == T_VPROLD || info->token == T_VPROLQ ||
          info->token == T_VPRORD || info->token == T_VPRORQ ||
          (info->token == T_VPSRAQ && (info->opnd[OPND2].type & OP_I))) &&
@@ -212,7 +216,11 @@ static uint_8 fixed_evex_extensions(const struct code_info *info, uint_8 p0)
                reverse || info->token == T_VCVTTPS2UQQ ||
                info->token == T_VCVTUDQ2PD || info->token == T_VCVTSS2USI ||
                info->token == T_VCVTSD2USI || info->token == T_VCVTTSS2USI ||
-               info->token == T_VCVTTSD2USI) {
+               info->token == T_VCVTTSD2USI || info->token == T_VFPCLASSPD ||
+               info->token == T_VFPCLASSPS || info->token == T_VFPCLASSSD ||
+               info->token == T_VFPCLASSSS || info->token == T_VPEXTRW ||
+               ((info->token == T_VPERMQ || info->token == T_VPERMPD) &&
+                (info->opnd[OPND3].type & OP_I))) {
         unsigned reg = reverse ? info->reg2 : info->reg1;
         unsigned rm = reverse ? info->reg1 : info->reg2;
         unsigned mem = reverse ? OPND1 : OPND2;
@@ -878,7 +886,9 @@ static void output_opc(struct code_info *CodeInfo)
     }
     /* emit 4 byte (0x62), 3 (0xC4) or 2 (0xC5) byte VEX prefix */
         if ((CodeInfo->token ==  T_VMOVMSKPD )||(CodeInfo->token ==  T_VMOVMSKPS ) ||
-            (CodeInfo->token == T_VPMOVMSKB))
+            (CodeInfo->token == T_VPMOVMSKB) || CodeInfo->token == T_VPEXTRW)
+          /* VPEXTRW also writes a zero-extended word for an r64 spelling;
+           * that spelling must not set VEX.W or force a three-byte prefix. */
           CodeInfo->prefix.rex &= ~REX_W;
         //if (CodeInfo->indexreg == EMPTY) tmp = 0xB4;
         /* NDD memory shifts need the full EVEX address/length handling. */
@@ -1487,6 +1497,9 @@ static void output_opc(struct code_info *CodeInfo)
           if (CodeInfo->evex_flag && (CodeInfo->token == T_VCVTPS2PD ||
               CodeInfo->token == T_VCVTUDQ2PD || CodeInfo->token == T_VCVTTPS2UQQ))
               lbyte &= ~EVEX_P1WMASK;
+          /* VPEXTRW requires pp=66 and W=0 in VEX and EVEX forms. */
+          if (CodeInfo->token == T_VPEXTRW)
+              lbyte = (lbyte & ~(EVEX_P1WMASK | 0x03)) | 0x01;
           CodeInfo->evex_p1 = lbyte;
             OutputCodeByte( lbyte );
             if (CodeInfo->evex_flag  ){
@@ -1755,7 +1768,17 @@ static void output_opc(struct code_info *CodeInfo)
                     }
                 }
               if (CodeInfo->token == T_VFPCLASSPD || CodeInfo->token == T_VFPCLASSPS){
-                if (CodeInfo->mem_type == MT_ZMMWORD)
+                /* A mask destination has no vector width. For broadcasts,
+                 * derive it from the element size and explicit lane count. */
+                if (broadflags) {
+                  unsigned lanes = broadflags & ~EVEX_P2AAAMASK;
+                  unsigned first = CodeInfo->token == T_VFPCLASSPD ? 0x10 : 0x20;
+                  CodeInfo->evex_p2 &= ~EVEX_P2LLMASK;
+                  if (lanes == first + 0x10)
+                    CodeInfo->evex_p2 |= EVEX_P2LMASK;
+                  else if (lanes == first + 0x20)
+                    CodeInfo->evex_p2 |= EVEX_P2L1MASK;
+                } else if (CodeInfo->mem_type == MT_ZMMWORD)
                   CodeInfo->evex_p2 |= EVEX_P2L1MASK;
                 else if (CodeInfo->mem_type == MT_YMMWORD)
                   CodeInfo->evex_p2 |= EVEX_P2LMASK;
@@ -2152,6 +2175,9 @@ static void output_opc(struct code_info *CodeInfo)
           if (CodeInfo->evex_flag && (CodeInfo->token == T_VCVTPS2PD ||
               CodeInfo->token == T_VCVTUDQ2PD || CodeInfo->token == T_VCVTTPS2UQQ))
               lbyte &= ~EVEX_P1WMASK;
+          /* VPEXTRW requires pp=66 and W=0 in VEX and EVEX forms. */
+          if (CodeInfo->token == T_VPEXTRW)
+              lbyte = (lbyte & ~((CodeInfo->evex_flag ? EVEX_P1WMASK : 0) | 0x03)) | 0x01;
           CodeInfo->evex_p1 = lbyte;
           OutputCodeByte( lbyte );
           if (CodeInfo->evex_flag) {
@@ -3534,10 +3560,12 @@ ret_code codegen( struct code_info *CodeInfo, uint_32 oldofs )
         EmitError( INSTRUCTION_OR_REGISTER_NOT_ACCEPTED_IN_CURRENT_CPU_MODE );
         return( ERROR );
     }
-    /* These scalar instructions have no VEX fallback when EVEX is disabled. */
+    /* These instructions have no VEX fallback when EVEX is disabled. */
     if ((CodeInfo->token == T_VGETEXPSD || CodeInfo->token == T_VGETEXPSS ||
          CodeInfo->token == T_VCVTSS2USI || CodeInfo->token == T_VCVTSD2USI ||
-         CodeInfo->token == T_VCVTTSS2USI || CodeInfo->token == T_VCVTTSD2USI) && !evex)
+         CodeInfo->token == T_VCVTTSS2USI || CodeInfo->token == T_VCVTTSD2USI ||
+         CodeInfo->token == T_VFPCLASSPD || CodeInfo->token == T_VFPCLASSPS ||
+         CodeInfo->token == T_VFPCLASSSD || CodeInfo->token == T_VFPCLASSSS) && !evex)
         return EmitError(UNAUTHORISED_USE_OF_EVEX_ENCODING);
     /* VPSRAQ has no VEX encoding, including XMM/YMM vector-count forms. */
     if (CodeInfo->token == T_VPSRAQ) {

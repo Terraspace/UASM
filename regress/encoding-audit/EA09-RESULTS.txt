@@ -1,0 +1,25 @@
+EA09 verification -- 2026-12-11
+==============================
+
+All four original VPERMQ register-source failures match upstream bytes.
+35,392 VPERMQ/VPERMPD forms match NASM 3.02 AND LLVM 23.
+Five new Go-suite fixtures cover original failures, immediate forms and
+register-controlled forms as controls, in 32-bit and 64-bit code.
+
+Only legacy codegen.c changes for EA09: use corrected EVEX register-bit
+roles for immediate-control VPERMQ/VPERMPD. Parser, tables and CodeGenV2
+unchanged. Details: ../validation/ea09_permute.txt.
+
+Full 22,245-case audit compared with EA08-fixed baseline:
+  Exact:                    21,607 -> 21,611
+  Raw semantic mismatches:       12 -> 8
+  Rejected:                    497 -> 497
+  Encoding-form differences:    80 -> 80
+  Decoded equivalents:          49 -> 49
+Exactly the four EA09 cases change to exact matches. All others unchanged.
+The same five original review cases remain, leaving three confirmed semantic
+mismatches for EA10/EA11. Original REPORT.txt/results.json are preserved.
+
+Windows x64 and Linux x64 full suites: 1,578 passed, 0 failed, 0 incomplete each.
+Go unit tests passed on both hosts. No existing EXP changes for EA09.
+Windows x64/Release/UASM.exe refreshed.
