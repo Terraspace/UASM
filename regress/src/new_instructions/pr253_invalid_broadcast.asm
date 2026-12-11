@@ -1,0 +1,51 @@
+; Generated PR253 memory-immediate matrix. Expected bytes from LLVM.
+.x64
+option evex:1
+_TEXT segment use64
+vpsllw xmm1,[rax]{1to32},5
+vpsllw ymm1,[rax]{1to32},5
+vpsllw zmm1,[rax]{1to32},5
+vpsrlw xmm1,[rax]{1to32},5
+vpsrlw ymm1,[rax]{1to32},5
+vpsrlw zmm1,[rax]{1to32},5
+vpsraw xmm1,[rax]{1to32},5
+vpsraw ymm1,[rax]{1to32},5
+vpsraw zmm1,[rax]{1to32},5
+vpslld xmm1,[rax]{1to32},5
+vpslld ymm1,[rax]{1to32},5
+vpslld zmm1,[rax]{1to32},5
+vpsrld xmm1,[rax]{1to32},5
+vpsrld ymm1,[rax]{1to32},5
+vpsrld zmm1,[rax]{1to32},5
+vpsrad xmm1,[rax]{1to32},5
+vpsrad ymm1,[rax]{1to32},5
+vpsrad zmm1,[rax]{1to32},5
+vpsllq xmm1,[rax]{1to32},5
+vpsllq ymm1,[rax]{1to32},5
+vpsllq zmm1,[rax]{1to32},5
+vpsrlq xmm1,[rax]{1to32},5
+vpsrlq ymm1,[rax]{1to32},5
+vpsrlq zmm1,[rax]{1to32},5
+vpsraq xmm1,[rax]{1to32},5
+vpsraq ymm1,[rax]{1to32},5
+vpsraq zmm1,[rax]{1to32},5
+vpslldq xmm1,[rax]{1to32},5
+vpslldq ymm1,[rax]{1to32},5
+vpslldq zmm1,[rax]{1to32},5
+vpsrldq xmm1,[rax]{1to32},5
+vpsrldq ymm1,[rax]{1to32},5
+vpsrldq zmm1,[rax]{1to32},5
+vprold xmm1,[rax]{1to32},5
+vprold ymm1,[rax]{1to32},5
+vprold zmm1,[rax]{1to32},5
+vprolq xmm1,[rax]{1to32},5
+vprolq ymm1,[rax]{1to32},5
+vprolq zmm1,[rax]{1to32},5
+vprord xmm1,[rax]{1to32},5
+vprord ymm1,[rax]{1to32},5
+vprord zmm1,[rax]{1to32},5
+vprorq xmm1,[rax]{1to32},5
+vprorq ymm1,[rax]{1to32},5
+vprorq zmm1,[rax]{1to32},5
+_TEXT ends
+end

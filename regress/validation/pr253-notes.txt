@@ -1,0 +1,35 @@
+PR #253 - immediate memory shift/rotate validation
+
+The PR's original 39-instruction example already matches LLVM after PR250.
+Retained the shared encoding paths; did not add the PR's duplicate encoder.
+The only assembler source change is parser.c: validate original operands before
+rearrangement or immediate truncation. Applies to the 15 memory/immediate forms:
+VPSLLW/D/Q, VPSRLW/D/Q, VPSRAW/D/Q, VPSLLDQ, VPSRLDQ, VPROLD/Q, VPRORD/Q.
+Register-source and variable-count forms are unchanged.
+
+Checks: EVEX enabled, destination vector type, explicit memory size, imm8 range
+(-128..255, including upper expression bits), supported broadcast and correct
+broadcast element/count, no SAE, and no masks on VPSLLDQ/VPSRLDQ.
+
+27 new regression fixtures:
+- 16 generated positive groups: 8,829 encodings independently match LLVM 23.1.6.
+  XMM/YMM/ZMM, all destination register numbers, 64-bit base registers, indexed
+  and no-base addressing, address-size override, FS override, USE32, inferred
+  sizes, masks/zeroing where supported, BCST and {1toN}, displacement boundaries
+  and immediate boundaries. USE32 byte comparisons use base/index forms.
+- Original PR fixture: 39 encodings independently match LLVM (301 bytes).
+- 10 negative groups: 246 invalid operand forms rejected.
+Existing PR250 regression/oracle covers symbolic operands and ELF relocations.
+No existing EXPs changed.
+
+Reproduce independent verification:
+  python3 regress/validation/pr253_shift_matrix.py --uasm GccUnixR/uasm
+  python3 regress/validation/pr253_shift_matrix.py --uasm GccDebugCheck/uasm --extra-asm-arg=-nfp
+The -nfp switch requires a DEBUG build. The script normally verifies existing
+fixtures; --write-fixtures deliberately regenerates positive EXPs from LLVM and
+sources. Negative diagnostic EXPs are maintained through the regression runner.
+The original example's independent assembly is pr253_original_llvm.s.
+
+Windows MSVC x64 and Linux GCC x64 builds succeeded. Go unit tests and full
+regression suites: 1,275 passed, 0 failed, 0 incomplete on each platform.
+Generated positives and negatives also pass Linux DEBUG with FASTPASS disabled.

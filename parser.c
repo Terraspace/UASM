@@ -3350,6 +3350,53 @@ static ret_code ElfGotInstruction(int inst, int first, struct asm_tok tok[])
     return ModuleInfo.g.error_count == errors ? NOT_ERROR : ERROR;
 }
 
+/* Validate EVEX immediate memory shifts before operand rearrangement loses
+ * the destination width and before the immediate is narrowed to a byte. */
+static ret_code check_shift_mem_immediate(const struct code_info *info, const struct expr opndx[])
+{
+    unsigned element, width, memory_size, broadcast;
+    enum operand_type dst;
+    bool lane_shift = FALSE;
+
+    switch (info->token) {
+    case T_VPSLLDQ: case T_VPSRLDQ:
+        lane_shift = TRUE;
+        /* fall through */
+    case T_VPSLLW: case T_VPSRLW: case T_VPSRAW:
+        element = 0;
+        break;
+    case T_VPSLLD: case T_VPSRLD: case T_VPSRAD: case T_VPROLD: case T_VPRORD:
+        element = 4;
+        break;
+    case T_VPSLLQ: case T_VPSRLQ: case T_VPSRAQ: case T_VPROLQ: case T_VPRORQ:
+        element = 8;
+        break;
+    default:
+        return NOT_ERROR;
+    }
+    if (!evex)
+        return EmitError(UNAUTHORISED_USE_OF_EVEX_ENCODING);
+    if (opndx[0].kind != EXPR_REG || opndx[0].indirect)
+        return EmitError(INVALID_INSTRUCTION_OPERANDS);
+    dst = GetValueSp(opndx[0].base_reg->tokval);
+    if (!(dst & (OP_XMM | OP_YMM | OP_ZMM)))
+        return EmitError(INVALID_INSTRUCTION_OPERANDS);
+    width = dst == OP_ZMM ? 64 : (dst == OP_YMM ? 32 : 16);
+    if (opndx[2].hlvalue || opndx[2].value64 < -128 || opndx[2].value64 > 255 ||
+        info->evex_sae || (lane_shift && decoflags))
+        return EmitError(INVALID_INSTRUCTION_OPERANDS);
+    memory_size = opndx[1].mem_type == MT_EMPTY ? 0 :
+        SizeFromMemtype(opndx[1].mem_type, ModuleInfo.Ofssize, opndx[1].type);
+    if (broadflags) {
+        broadcast = (width == 64 ? 0x40 : (width == 32 ? 0x30 : 0x20)) -
+            (element == 8 ? 0x10 : 0);
+        if (!element || broadflags != broadcast || (memory_size && memory_size != element))
+            return EmitError(INVALID_INSTRUCTION_OPERANDS);
+    } else if (memory_size && memory_size != width)
+        return EmitError(INVALID_OPERAND_SIZE);
+    return NOT_ERROR;
+}
+
 ret_code ParseLine(struct asm_tok tokenarray[]) {
 	int                i;
 	int                j;
@@ -3930,6 +3977,11 @@ dataInProc:
 		CodeInfo.pinstr = &InstrTable[IndexFromToken(CodeInfo.token)];
 		opcodePtr       = base[n].name;
 	}
+
+    if (j == 3 && opndx[2].kind == EXPR_CONST &&
+        (opndx[1].kind == EXPR_ADDR || opndx[1].indirect) &&
+        check_shift_mem_immediate(&CodeInfo, opndx) == ERROR)
+        return ERROR;
 
     /* Validate compare operands before the legacy NDS rearrangement loses
      * their original positions. A mask destination has no vector width. */
