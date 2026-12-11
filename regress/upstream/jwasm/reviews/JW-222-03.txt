@@ -1,0 +1,25 @@
+JW-222-03 / OPTSEG1: missing default FLAT membership fixed
+
+UASM selected USE32/USE64 for OPTION SEGMENT:FLAT but never created FLAT
+or applied default membership. Original OPTSEG1 assembles to BIN before
+and after; its simple addresses are already resolved correctly by BIN.
+The missing membership is observable in segment listings and affects the
+frame associated with address fixups. No OMF suite reintroduced.
+
+Add defFlat to per-pass/saved module state, reset with defaults. Set it
+and define the FLAT group for SEGMENT:FLAT; successful SEGMENT:USE options
+clear it. Newly created segments inherit FLAT membership and record that
+its origin was the default. Explicit GROUP replaces only this inherited
+membership. Explicit segment FLAT attributes clear the origin flag.
+Preserve existing MODEL FLAT and explicit-FLAT regrouping semantics: an
+initial broader change altered VXDSMPL fixups and was narrowed before
+acceptance. No OPTION FLAT:1 or OFFSET:FLAT changes here.
+
+Original OPTSEG1 retained unchanged in plain_bin. USE32/USE64 controls
+match old assembler output with explicit FLAT segment attributes. Switch
+case verifies USE16 reset and explicit real-group precedence. Listings
+are retained in equate_listing so coverage detects metadata, not merely
+unchanged BIN bytes. check_segment_flat_default.py independently checks
+membership and bytes, including Linux debug -nfp. Existing mixed-mode and
+group-conflict tests remain active. No existing EXP changes.
+Full rebuilds after header changes: Windows MSVC and Linux GCC release/debug successful. Go tests pass. Final full Windows/Linux suites: 1215 passed, 0 failed, 0 incomplete each. No commit performed.

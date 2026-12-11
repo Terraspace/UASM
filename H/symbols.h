@@ -314,6 +314,7 @@ struct grp_info {
 typedef uint_8 * (* FlushSegFunc)( struct dsym *, uint_8 *, unsigned, void * );
 
 struct seg_info {
+    bool default_flat; /* membership inherited from OPTION SEGMENT:FLAT */
     struct asym         *group;         /* segment's group or NULL */
     uint_32             start_loc;      /* starting offset of current ledata or lidata */
     union {

@@ -551,7 +551,16 @@ static ret_code DoFixup( struct dsym *curr, struct calc_param *cp )
             default:
                 /* v2.01: don't use group if fixup explicitely refers the segment! */
                 //if ( seg->e.seginfo->group ) {
-                if ( seg && seg->e.seginfo->group && fixup->frame_type != FRAME_SEG ) {
+                if (seg && ModuleInfo.g.flat_grp && fixup->frame_type == FRAME_GRP &&
+                    fixup->frame_datum == ModuleInfo.g.flat_grp->e.grpinfo->grp_idx &&
+                    (ModuleInfo.sub_format == SFORMAT_NONE || ModuleInfo.sub_format == SFORMAT_MZ)) {
+                    /* FLAT is image-relative, even when the target belongs to
+                     * a real group located beyond the first paragraph. */
+                    value = (ModuleInfo.sub_format == SFORMAT_MZ
+                        ? seg->e.seginfo->fileoffset - cp->sizehdr
+                        : seg->e.seginfo->start_offset + (seg->e.seginfo->group ? seg->e.seginfo->group->offset : 0))
+                        + fixup->offset + offset;
+                } else if ( seg && seg->e.seginfo->group && fixup->frame_type != FRAME_SEG ) {
                     value = (seg->e.seginfo->group->offset & 0xF) + seg->e.seginfo->start_offset + fixup->offset + offset;
 #if PE_SUPPORT
                     if ( ModuleInfo.sub_format == SFORMAT_PE || ModuleInfo.sub_format == SFORMAT_64BIT ) {

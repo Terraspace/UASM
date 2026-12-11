@@ -3744,8 +3744,17 @@
     ],
     "missing_references": [],
     "id": "JW-222-01",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L7"
+    "review_status": "already_fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L7",
+    "review": {
+      "outcome": "VXDSMPL succeeds; retain source unchanged as BIN regression plus flat-model forward-group controls.",
+      "active_tests": [
+        "plain_bin/jw222_01_vxdsmpl.asm",
+        "plain_bin/jw222_01_flat32.asm",
+        "plain_bin/jw222_01_flat64.asm"
+      ],
+      "evidence": "reviews/JW-222-01.txt"
+    }
   },
   {
     "version": "2.22",
@@ -3766,8 +3775,19 @@
     ],
     "missing_references": [],
     "id": "JW-222-02",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L10"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L10",
+    "review": {
+      "outcome": "Reject SEGMENT:FLAT and OFFSET:FLAT below 386 before mutating option state.",
+      "active_tests": [
+        "plain_bin/jw222_02_option1.asm",
+        "plain_bin/jw222_02_8086.asm",
+        "plain_bin/jw222_02_valid16.asm",
+        "plain_bin/jw222_02_valid32.asm",
+        "plain_bin/jw222_02_valid64.asm"
+      ],
+      "evidence": "reviews/JW-222-02.txt"
+    }
   },
   {
     "version": "2.22",
@@ -3788,8 +3808,21 @@
     ],
     "missing_references": [],
     "id": "JW-222-03",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L12"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L12",
+    "review": {
+      "outcome": "OPTION SEGMENT:FLAT now supplies default FLAT membership, cleared by USE options; explicit groups override inherited membership.",
+      "active_tests": [
+        "plain_bin/jw222_03_optseg1.asm",
+        "plain_bin/jw222_03_flat32.asm",
+        "plain_bin/jw222_03_flat64.asm",
+        "plain_bin/jw222_03_switch.asm",
+        "equate_listing/jw222_03_flat32.asm",
+        "equate_listing/jw222_03_flat64.asm",
+        "equate_listing/jw222_03_switch.asm"
+      ],
+      "evidence": "reviews/JW-222-03.txt"
+    }
   },
   {
     "version": "2.22",
@@ -3819,7 +3852,17 @@
     ],
     "missing_references": [],
     "id": "JW-222-04",
-    "review_status": "unreviewed",
-    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L14"
+    "review_status": "fixed",
+    "upstream_history_url": "https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L14",
+    "review": {
+      "outcome": "OFFSET:FLAT defines/selects FLAT fixup frame; BIN/MZ resolve image-relative address instead of target group base.",
+      "active_tests": [
+        "plain_bin/jw222_04_optofs1.asm",
+        "plain_bin/jw222_04_optofs2.asm",
+        "plain_bin/jw222_04_frames.asm",
+        "mz/jw222_04_frames.asm"
+      ],
+      "evidence": "reviews/JW-222-04.txt"
+    }
   }
 ]

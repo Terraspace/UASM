@@ -728,6 +728,9 @@ OPTFUNC( SetOffset )
     if ( 0 == _stricmp( tokenarray[i].string_ptr, "GROUP" ) ) {
         ModuleInfo.offsettype = OT_GROUP;
     } else if ( 0 == _stricmp( tokenarray[i].string_ptr, "FLAT" ) ) {
+        if ( ( ModuleInfo.curr_cpu & P_CPU_MASK ) < P_386 )
+            return( EmitError( INSTRUCTION_OR_REGISTER_NOT_ACCEPTED_IN_CURRENT_CPU_MODE ) );
+        DefineFlatGroup();
         ModuleInfo.offsettype = OT_FLAT;
     } else if ( 0 == _stricmp( tokenarray[i].string_ptr, "SEGMENT" ) ) {
         ModuleInfo.offsettype = OT_SEGMENT;
@@ -818,14 +821,19 @@ OPTFUNC( SetSegment )
 /*******************/
 {
     int i = *pi;
+    bool isflat = FALSE;
 
     if ( tokenarray[i].token == T_RES_ID && tokenarray[i].tokval == T_FLAT ) {
+        if ( ( ModuleInfo.curr_cpu & P_CPU_MASK ) < P_386 )
+            return( EmitError( INSTRUCTION_OR_REGISTER_NOT_ACCEPTED_IN_CURRENT_CPU_MODE ) );
 #if AMD64_SUPPORT
         if ( ( ModuleInfo.curr_cpu & P_CPU_MASK ) >= P_64 )
             ModuleInfo.defOfssize = USE64;
         else
 #endif
             ModuleInfo.defOfssize = USE32;
+        DefineFlatGroup();
+        isflat = TRUE;
     } else if ( tokenarray[i].token == T_ID && _stricmp( tokenarray[i].string_ptr, "USE16" ) == 0) {
         ModuleInfo.defOfssize = USE16;
     } else if ( tokenarray[i].token == T_ID && _stricmp( tokenarray[i].string_ptr, "USE32" ) == 0) {
@@ -837,6 +845,7 @@ OPTFUNC( SetSegment )
     } else {
         return( EmitErr( SYNTAX_ERROR_EX, tokenarray[i].string_ptr ) );
     }
+    ModuleInfo.defFlat = isflat;
     i++;
     *pi = i;
     return( NOT_ERROR );

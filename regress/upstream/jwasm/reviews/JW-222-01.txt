@@ -1,0 +1,17 @@
+JW-222-01 / VXDSMPL: not reproducible in current UASM
+
+Upstream rejected a not-yet-defined segment added to a real group in
+MODEL FLAT because placeholder offset size was treated as authoritative.
+Original omf/VXDSMPL.ASM succeeds unchanged with -bin. Its 132 output bytes
+are identical to a scratch control with DGROUP declaration removed.
+The VxD sample is assembly-only; privileged port I/O is not executed.
+No OMF regression group reintroduced.
+
+Current GroupDir gives newly created placeholders the existing group size;
+our JW-213-18 SegmentDir fix checks real definitions against defined group
+members. Thus the upstream scenario already works; no C change needed.
+Two minimal MODEL FLAT controls at USE32/USE64 each produce exactly 11 22.
+Existing GROUP4 mismatch cases remain active. Linux debug -nfp output for
+all three new cases matches EXP. Latest MSVC/GCC builds reused because
+no assembler source changed. No existing EXP altered.
+Full Windows/Linux suites: 1203 passed, 0 failed, 0 incomplete each. Go tests passed on both. No commit performed.

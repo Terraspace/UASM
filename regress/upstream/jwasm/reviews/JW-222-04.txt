@@ -1,0 +1,27 @@
+JW-222-04 / OPTOFS1/2: FLAT fixup-frame selection fixed
+
+SetOffset now defines FLAT. SetFixupFrame uses FLAT for internal/external
+symbols with segments when offsettype is OT_FLAT. Explicit segment/group
+symbols retain their existing framing. SEGMENT/GROUP modes unchanged.
+
+Original sources retained unchanged as BIN tests. Their simple addresses
+have identical values despite wrong frame metadata. A stronger probe with
+32 bytes preceding a group demonstrated FLAT returning 4 instead of 36.
+BIN resolution still used the target's own group after selecting FLAT;
+correct plain BIN/MZ FLAT-framed image-relative calculation. PE and COFF/
+ELF writer code unchanged; full suites check those existing paths too.
+
+Final independent BIN/MZ fixture places group at 32, target segment at 48,
+and symbol at 52: FLAT=52, explicit segment override=4, GROUP=20, SEGMENT=4.
+MZ payload equals BIN exactly after its 32-byte header. Linux debug -nfp
+outputs identical and independently asserted against these values.
+
+One existing EXP correction: plain_bin/LITERAL2.bin previously contained
+string pointers 0,3,5 instead of actual image locations 32,35,37. Verified
+by reading each DWORD and checking target bytes are .1 NUL, X NUL, and
+.1\X NUL respectively. Only the three pointer values change; strings and
+other fields unchanged. This fixes MODEL FLAT's existing OT_FLAT path too.
+
+Windows MSVC/Linux GCC release and Linux debug rebuilt. Go tests passed.
+Full suites each 1219 passed, 0 failed, 0 incomplete. No commit performed.
+All indexed 2.22 items are now reviewed.

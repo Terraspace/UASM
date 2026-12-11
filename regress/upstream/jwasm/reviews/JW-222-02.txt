@@ -1,0 +1,14 @@
+JW-222-02 / OPTION1: missing CPU checks reproduced and fixed
+
+Original OPTION1 succeeds silently before fix although both FLAT options
+require at least 386. Add existing current-CPU-mask check to SetOffset and
+SetSegment, specifically FLAT branches, before changing any option state.
+Both lines now emit A2030 matching upstream. UASM OPTION FLAT:1 is separate
+and unchanged, as are USE16/USE32/USE64 and GROUP/SEGMENT offset options.
+
+Original source promoted unchanged; extra 8086 rejection; valid 286 USE16
+with OFFSET:GROUP/SEGMENT emits B83412C3. 386 FLAT emits B878563412C3;
+x64 FLAT emits 48C7C078563412C3. Positive outputs independently checked;
+Linux debug full-pass -nfp outputs identical. Existing mixed-mode OPTION
+FLAT and group regressions remain active. No existing EXP changes.
+MSVC and Linux GCC release/debug builds succeeded. Go tests pass. Full Windows/Linux suites: 1208 passed, 0 failed, 0 incomplete each. No commit performed.

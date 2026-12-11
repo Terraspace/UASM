@@ -822,6 +822,7 @@ static void ModulePassInit( void )
 
     SetMasm510( Options.masm51_compat );
     ModuleInfo.defOfssize = USE16;
+    ModuleInfo.defFlat = FALSE;
     ModuleInfo.ljmp       = TRUE;
 
     ModuleInfo.list                = Options.write_listing;

@@ -282,6 +282,10 @@ static struct dsym *CreateSegment( struct dsym *seg, const char *name, bool add_
         seg->e.seginfo = LclAlloc( sizeof( struct seg_info ) );
         memset( seg->e.seginfo, 0, sizeof( struct seg_info ) );
         seg->e.seginfo->Ofssize = ModuleInfo.defOfssize;
+        if (ModuleInfo.defFlat) {
+            seg->e.seginfo->group = &ModuleInfo.g.flat_grp->sym;
+            seg->e.seginfo->default_flat = TRUE;
+        }
         seg->e.seginfo->alignment = 4; /* this is PARA (2^4) */
         seg->e.seginfo->combine = COMB_INVALID;
         /* null class name, in case none is mentioned */
@@ -378,6 +382,12 @@ ret_code GrpDir( int i, struct asm_tok tokenarray[] )
             if( seg == NULL || seg->sym.state != SYM_SEG || seg->sym.segment == NULL ) {
                 return( EmitErr( SEGMENT_NOT_DEFINED, name ) );
             }
+        }
+
+        /* Explicit GROUP replaces OPTION SEGMENT:FLAT default membership. */
+        if (seg->e.seginfo->default_flat) {
+            seg->e.seginfo->group = NULL;
+            seg->e.seginfo->default_flat = FALSE;
         }
 
         /* insert segment in group if it's not there already */
@@ -1017,6 +1027,7 @@ ret_code SegmentDir( int i, struct asm_tok tokenarray[] )
                  * the segment into another group will cause an error.
                  */
                 dir->e.seginfo->group = &ModuleInfo.g.flat_grp->sym;
+                dir->e.seginfo->default_flat = FALSE;
             } else
                 dir->e.seginfo->Ofssize = type->value;
             break;

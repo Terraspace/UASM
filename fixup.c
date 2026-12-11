@@ -156,7 +156,10 @@ void SetFixupFrame( const struct asym *sym, char ign_grp )
         case SYM_INTERNAL:
         case SYM_EXTERNAL:
             if( sym->segment != NULL ) {
-                if( ign_grp == FALSE && ( grp = (struct dsym *)GetGroup( sym ) ) ) {
+                if ( ModuleInfo.offsettype == OT_FLAT && ModuleInfo.g.flat_grp ) {
+                    Frame_Type = FRAME_GRP;
+                    Frame_Datum = ModuleInfo.g.flat_grp->e.grpinfo->grp_idx;
+                } else if( ign_grp == FALSE && ( grp = (struct dsym *)GetGroup( sym ) ) ) {
                     Frame_Type = FRAME_GRP;
                     Frame_Datum = grp->e.grpinfo->grp_idx;
                 } else {

@@ -802,6 +802,7 @@ struct module_info {
 #endif
     enum listmacro      list_macro;      /* current .LISTMACRO setting */
     unsigned char       Ofssize;         /* current offset size (USE16,USE32,USE64) */
+    bool                defFlat;         /* OPTION SEGMENT:FLAT default membership */
     unsigned char       defOfssize;      /* default segment offset size (16,32 [,64]-bit) */
     unsigned char       wordsize;        /* current word size (2,4,8) */
     unsigned char       inside_comment;  /* v2.10: moved from tokenize.c */

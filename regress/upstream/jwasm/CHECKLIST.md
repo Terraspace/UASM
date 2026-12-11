@@ -720,25 +720,25 @@ Review: already working; three active regression cases. See [evidence](reviews/J
 
 ### JW-222-01
 
-- [ ] error 'Group/Segment offset size conflict' was emitted if memory model was flat and a "not yet defined" segment was added to a group; see vxdsmpl.asm.
+- [x] error 'Group/Segment offset size conflict' was emitted if memory model was flat and a "not yet defined" segment was added to a group; see vxdsmpl.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L7).
 - [omf/VXDSMPL.ASM](snapshot/omf/VXDSMPL.ASM) Â· [EXP](snapshot/omf/VXDSMPL.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-222-02
 
-- [ ] option segment:flat and option offset:flat didn't check current cpu; see option1.asm.
+- [x] option segment:flat and option offset:flat didn't check current cpu; see option1.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L10).
 - [error/OPTION1.ASM](snapshot/error/OPTION1.ASM) Â· [EXP](snapshot/error/OPTION1.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-222-03
 
-- [ ] option segment:flat will now set the offset size and flat as default segment attributes; see optseg1.asm.
+- [x] option segment:flat will now set the offset size and flat as default segment attributes; see optseg1.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L12).
 - [omf/OPTSEG1.ASM](snapshot/omf/OPTSEG1.ASM) Â· [EXP](snapshot/omf/OPTSEG1.EXP) Â· **not_run** Â· no same-name UASM source.
 
 ### JW-222-04
 
-- [ ] option offset:flat will now prefer fixups with FLAT frame; see optofs1.asm & optofs2.asm.
+- [x] option offset:flat will now prefer fixups with FLAT frame; see optofs1.asm & optofs2.asm.
 - [Pinned upstream history](https://github.com/Baron-von-Riedesel/JWasm/blob/ba5fdf61f0c44fcce99db41f5b32a43519e8536a/History.txt#L14).
 - [omf/OPTOFS1.ASM](snapshot/omf/OPTOFS1.ASM) Â· [EXP](snapshot/omf/OPTOFS1.EXP) Â· **not_run** Â· no same-name UASM source.
 - [omf/OPTOFS2.ASM](snapshot/omf/OPTOFS2.ASM) Â· [EXP](snapshot/omf/OPTOFS2.EXP) Â· **not_run** Â· no same-name UASM source.
