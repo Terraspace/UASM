@@ -36,6 +36,7 @@
 #include "reswords.h"
 #include "codegen.h"
 #include "codegenv2.h"
+#include "pseudoFilter.h"
 #include "dwarf.h"
 #include "lqueue.h"
 
@@ -3880,6 +3881,27 @@ dataInProc:
 		opndCount = j;
 	}
 	opndCount++; // Track the number of operands for CodeGenV2.
+
+	/* cmpeqps, vcmpltsd, pclmulhqlqdq ... are another instruction plus an immediate */
+	{
+		struct pseudo_instr pseudo;
+
+		if (get_pseudo_instr(CodeInfo.token, &pseudo))
+		{
+			if (pseudo.imm < 0 || j != pseudo.operands || j >= MAX_OPND)
+				return(EmitErr(INVALID_INSTRUCTION_OPERANDS));
+			memset(&opndx[j], 0, sizeof(opndx[j]));
+			opndx[j].kind     = EXPR_CONST;
+			opndx[j].value    = pseudo.imm;
+			opndx[j].instr    = (enum special_token)EMPTY;
+			opndx[j].mem_type = MT_EMPTY;
+			opndx[j].Ofssize  = USE_EMPTY;
+			opndCount = ++j;
+			CodeInfo.token  = (enum instr_token)pseudo.token;
+			CodeInfo.pinstr = &InstrTable[IndexFromToken(CodeInfo.token)];
+			opcodePtr       = pseudo.name;
+		}
+	}
 
 	if (tokenarray[i].token != T_FINAL) 
 	{

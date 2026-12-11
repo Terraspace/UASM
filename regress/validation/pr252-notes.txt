@@ -1,0 +1,28 @@
+PR #252 - fixed-immediate instruction aliases
+
+The tokenizer formerly rewrote source lines for CMP/VCMP and PCLMUL/VPCLMUL
+aliases. This corrupted macro arguments and REPT/FOR storage, and mishandled
+trailing comments. Aliases now retain their tokens through macro expansion;
+ParseLine resolves them and appends their fixed immediate after operand parsing.
+Explicit operand counts are checked. Unsupported SSE predicate aliases (8-31)
+are rejected rather than silently reduced to an unrelated 3-bit predicate.
+The obsolete line-rewriting helpers and their unused itoa implementation are removed.
+
+Coverage: 14 regression fixtures; seven generated expansion contexts contain
+5,960 instructions, the original PR fixture contains 32, and controls contain 12.
+All 6,004 encodings match LLVM 23.1.6. Controls preserve string CMPSD, explicit
+immediates and PR251 integer aliases. Negative fixtures reject all 96 unsupported
+SSE names and eight missing/extra-operand forms. SAE aliases are included.
+No existing EXP files changed.
+
+Regenerate/verify the matrix on Linux:
+  python3 regress/validation/pr252_alias_matrix.py --uasm GccUnixR/uasm
+  python3 regress/validation/pr252_alias_matrix.py --uasm GccDebugCheck/uasm --extra-asm-arg=-nfp
+Use --write-fixtures only for an intentional fixture update after comparison.
+-nfp is a DEBUG-build switch; release builds do not implement it.
+Original/control LLVM assembly is supplied alongside this script.
+
+Validation: Windows x64 MSVC and Linux x64 GCC release builds, Go unit tests,
+and full suites: 1,248 passed, 0 failed, 0 incomplete on each platform.
+Linux DEBUG with FASTPASS disabled also passed the matrix, original/control
+LLVM checks and all 104 expected operand/predicate rejections.
