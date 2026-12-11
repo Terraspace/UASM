@@ -1137,6 +1137,11 @@ static void output_opc(struct code_info *CodeInfo)
 							      byte1 &= 0xEF;
 					      }
 				      }
+              /* BLS* has an opcode extension in ModRM.reg, not a register.
+               * Encode the unused inverted R bit canonically as one. */
+              if (CodeInfo->token == T_BLSI || CodeInfo->token == T_BLSR ||
+                  CodeInfo->token == T_BLSMSK)
+                  byte1 |= 0x80;
               if (CodeInfo->evex_flag)
                   byte1 = fixed_evex_extensions(CodeInfo, compare_address_prefix(CodeInfo, byte1));
               OutputCodeByte( byte1 );
@@ -2680,6 +2685,10 @@ static void output_opc(struct code_info *CodeInfo)
           tmp &= ~0x38;
           tmp |= 0x08;
           }
+        if (CodeInfo->token == T_BLSI){
+          tmp &= ~0x38;
+          tmp |= 0x18;
+          }
         /* ModR/M.mod (bit 7:6) = 0 specifies the scale factor [Scaled Vector Register] + Disp32, Uasm 2.16 */
         if ((CodeInfo->basetype == 0xfe) && ((CodeInfo->indextype == OP_XMM) ||
           (CodeInfo->indextype == OP_YMM) || (CodeInfo->indextype == OP_ZMM))){
@@ -2827,7 +2836,8 @@ static void output_data(struct code_info *CodeInfo, enum operand_type determinan
     if (CodeInfo->token >= VEX_START){
       if ((CodeInfo->token == T_ANDN) || (CodeInfo->token == T_MULX) ||
         (CodeInfo->token == T_PDEP) || (CodeInfo->token == T_PEXT)){
-        if ((CodeInfo->opnd[OPND2].data32l == 0) || (index == 2))
+        /* Zero displacements can still require bytes and relocations. */
+        if (index == 2)
           return;
       }
       if ((CodeInfo->token >= T_BEXTR) && (CodeInfo->token <= T_SHRX) || (CodeInfo->token == T_BZHI)) {

@@ -1,0 +1,38 @@
+PR249 BMI displacement and BLSI fixes
+
+Implementation: legacy codegen.c only.
+- ANDN/MULX/PDEP/PEXT now retain required zero displacement bytes and
+  fixups, using normal ModRM displacement sizing rather than value != 0.
+- BLSI clears ModRM.reg before setting the /3 opcode extension.
+- BLSI/BLSR/BLSMSK emit canonical inverted VEX.R=1. Their destination is
+  encoded in VEX.vvvv, not ModRM.reg. This matches LLVM and NASM without
+  relying on a particular CPU tolerating a noncanonical extension bit.
+
+Validation commands (LLVM 23 tools required):
+  python3 regress/validation/pr249_bmi.py --uasm GccUnixR/uasm
+  python3 regress/validation/pr249_relocations.py --uasm GccUnixR/uasm
+Use --write-fixtures to regenerate baselines after independent checks.
+
+333,552 encodings across 39 raw-binary fixtures:
+  ANDN, MULX, PDEP, PEXT, BLSI, BLSR, BLSMSK, BEXTR, BZHI,
+  SARX, SHLX, SHRX, RORX.
+All legal register combinations in 32/64-bit code and 32/64-bit operand
+widths. Memory coverage includes every base register, representative
+indexes with every scale, every legal index-only register, zero and
+nonzero displacements around signed-byte boundaries, absolute addressing,
+RIP-relative addressing and 32-bit address overrides in 64-bit code.
+
+Some UASM instructions use a redundant SIB for absolute 32-bit addresses;
+the oracle explicitly requests EIZ for those equivalent encodings.
+
+Two additional object fixtures cover ANDN/MULX/PDEP/PEXT external-symbol
+references with zero/+4/-4 offsets, 32/64-bit operands, low/high registers.
+For each of COFF and ELF64, all 24 instructions' code bytes, relocation
+offsets, types, targets and addends are checked against LLVM. Object EXPs
+are UASM-generated after these checks because object metadata/layout can
+differ between assemblers. The same relative source path as the suite is used when generating
+them (the object symbol table embeds it).
+
+Existing expected files were not changed.
+Intel SDM operand encoding reference (BLSI is VEX.NDD /3):
+https://cdrdv2-public.intel.com/789581/325383-sdm-vol-2abcd.pdf
