@@ -12,7 +12,7 @@ MODE_FLAGS = -O0 -g -DDEBUG_OUT
 endif
 
 # Preserve UASM's unsigned-byte bool and historical plain-char behaviour.
-UASM_CFLAGS = -std=gnu99 -m64 -funsigned-char -fno-strict-aliasing $(MODE_FLAGS)
+UASM_CFLAGS = -std=gnu99 -funsigned-char -fno-strict-aliasing $(MODE_FLAGS)
 UASM_CPPFLAGS = -D__UNIX__ -IH
 include gccmod.inc
 objects = $(OUTD)/main.o $(proj_obj)
@@ -34,7 +34,7 @@ $(OUTD)/%.o: %.c $(OUTD)/.build-flags | $(OUTD)
 	$(CC) $(UASM_CPPFLAGS) $(CPPFLAGS) $(UASM_CFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
 
 $(OUTD)/$(TARGET1): $(objects) $(OUTD)/.build-flags
-	$(CC) -m64 $(CFLAGS) $(LDFLAGS) -o $@ $(objects) $(LDLIBS)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(objects) $(LDLIBS)
 
 -include $(objects:.o=.d)
 

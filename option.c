@@ -11,6 +11,7 @@
 #include <ctype.h>
 
 #include "globals.h"
+#include "segment.h"
 extern void CreateMacroLibCases32(void);
 extern void CreateMacroLibCases64(void);
 #include "memalloc.h"
