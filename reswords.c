@@ -911,11 +911,11 @@ VX_LL|VX_L,      /* VPMULTISHIFTQB */
     VX_LL | VX_L, /* VFNMSUB213SH */
     VX_LL | VX_L, /* VFNMSUB231PH */
     VX_LL | VX_L, /* VFNMSUB231SH */
-    VX_LL | VX_L, /* VFPCLASSPH */
-    VX_LL | VX_L, /* VFPCLASSSH */
+    VX_LL | VX_L | VX_NND, /* VFPCLASSPH */
+    VX_LL | VX_L | VX_NND, /* VFPCLASSSH */
     VX_LL | VX_L, /* VGETEXPPH */
     VX_LL | VX_L, /* VGETEXPSH */
-    VX_LL | VX_L, /* VGETMANTPH */
+    VX_LL | VX_L | VX_NND, /* VGETMANTPH */
     VX_LL | VX_L, /* VGETMANTSH */
     VX_LL | VX_L, /* VMAXPH */
     VX_LL | VX_L, /* VMAXSH */
@@ -927,9 +927,9 @@ VX_LL|VX_L,      /* VPMULTISHIFTQB */
     VX_LL | VX_L, /* VMULSH */
     VX_LL | VX_L, /* VRCPPH */
     VX_LL | VX_L, /* VRCPSH */
-    VX_LL | VX_L, /* VREDUCEPH */
+    VX_LL | VX_L | VX_NND, /* VREDUCEPH */
     VX_LL | VX_L, /* VREDUCESH */
-    VX_LL | VX_L, /* VRNDSCALEPH */
+    VX_LL | VX_L | VX_NND, /* VRNDSCALEPH */
     VX_LL | VX_L, /* VRNDSCALESH */
     VX_LL | VX_L, /* VRSQRTPH */
     VX_LL | VX_L, /* VRSQRTSH */
@@ -948,6 +948,7 @@ VX_LL|VX_L,      /* VPMULTISHIFTQB */
     VX_LL | VX_L, /* VCVTNEOPH2PS */
     VX_LL | VX_L, /* VCVTNEPS2BF16 */
     VX_LL | VX_L, /* VCVTNE2PS2BF16 */
+    VX_LL | VX_L, /* VCVT2PS2PHX */
     VX_LL | VX_L, /* VDPBF16PS */
     VX_LL | VX_L, /* VSHA512MSG1 */
     VX_LL | VX_L, /* VSHA512MSG2 */

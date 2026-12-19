@@ -1,0 +1,7 @@
+../src/new_instructions/avx10_vcvt2ps2phx_invalid.asm(4) : Error A2049: Invalid instruction operands
+../src/new_instructions/avx10_vcvt2ps2phx_invalid.asm(5) : Error A2300: EVEX decorator not supported
+../src/new_instructions/avx10_vcvt2ps2phx_invalid.asm(6) : Error A2300: EVEX decorator not supported
+../src/new_instructions/avx10_vcvt2ps2phx_invalid.asm(7) : Error A2049: Invalid instruction operands
+../src/new_instructions/avx10_vcvt2ps2phx_invalid.asm(8) : Error A2049: Invalid instruction operands
+../src/new_instructions/avx10_vcvt2ps2phx_invalid.asm(9) : Error A2021: Embedded rounding is available only with reg-reg op
+../src/new_instructions/avx10_vcvt2ps2phx_invalid.asm(10) : Error A2300: EVEX decorator not supported

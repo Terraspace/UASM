@@ -4548,6 +4548,19 @@ dataInProc:
         }
     }
 
+    /* AVX10.2 VCVT2PS2PHX has no VEX form. Embedded rounding is
+     * available only for the 512-bit register source, never bare SAE. */
+    if (CodeInfoV2.token == T_VCVT2PS2PHX) {
+        if (!evex) {
+            temp = EmitError(UNAUTHORISED_USE_OF_EVEX_ENCODING);
+            goto nopor;
+        }
+        if (CodeInfoV2.evex_sae == 0x10) {
+            temp = EmitError(EVEX_DECORATOR_NOT_ALLOWED);
+            goto nopor;
+        }
+    }
+
     /* Only the FP16 family currently supports a 32-element broadcast. */
     if (broadflags == 0x50 && (CodeInfoV2.token < T_VADDPH || CodeInfoV2.token > T_VUCOMISH)) {
         temp = EmitError(MISMATCH_IN_THE_NUMBER_OF_BROADCASTING_ELEMENTS);

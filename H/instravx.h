@@ -218,8 +218,8 @@ avxins (HSUBPD  , vhsubpd  ,     P_AVX, VX_L )     /* L, s */
 avxins (HSUBPS  , vhsubps  ,     P_AVX, VX_L )     /* L, s */
 avxins (INSERTPS, vinsertps,     P_AVX, VX_LL )        /* -, s */
 avxins (LDDQU   , vlddqu   ,     P_AVX, VX_L|VX_NND ) /* L, ns */ /* format: xmm|ymm, mem */
-avxins (LDMXCSR , vldmxcsr ,     P_AVX, 0 )        /* -, ns */ /* format: mem32 */
-avxins (STMXCSR , vstmxcsr ,     P_AVX, 0 )        /* -, ns */ /* format: mem32 */
+avxins (LDMXCSR , vldmxcsr ,     P_AVX, VX_NND )        /* -, ns */ /* format: mem32 */
+avxins (STMXCSR , vstmxcsr ,     P_AVX, VX_NND )        /* -, ns */ /* format: mem32 */
 
 avxins (MASKMOVDQU,vmaskmovdqu,  P_AVX, VX_NND )   /* -, ns */
 avxins (MOVAPD  , vmovapd  ,     P_AVX, VX_LL|VX_L|VX_NND ) /* L, ns */
