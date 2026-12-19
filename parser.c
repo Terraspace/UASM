@@ -4522,12 +4522,25 @@ dataInProc:
     /* Gather/scatter memory uses a vector index (possibly temporarily in
      * base_reg for index-only operands), and cannot zero or broadcast. */
     if (CodeInfoV2.token >= T_VPGATHERDD && CodeInfoV2.token <= T_VSCATTERQPD) {
-        bool vsib = FALSE;
+        const struct asm_tok *vsib = NULL;
         for (i = 0; i < opndCount; i++) {
-            if ((opndxV2[i].kind == EXPR_ADDR || opndxV2[i].indirect) &&
-                ((opndxV2[i].idx_reg && (GetValueSp(opndxV2[i].idx_reg->tokval) & (OP_XMM | OP_YMM | OP_ZMM))) ||
-                 (opndxV2[i].base_reg && (GetValueSp(opndxV2[i].base_reg->tokval) & (OP_XMM | OP_YMM | OP_ZMM)))))
-                vsib = TRUE;
+            if (opndxV2[i].kind != EXPR_ADDR && !opndxV2[i].indirect)
+                continue;
+            if (opndxV2[i].idx_reg && (GetValueSp(opndxV2[i].idx_reg->tokval) & (OP_XMM | OP_YMM | OP_ZMM)))
+                vsib = opndxV2[i].idx_reg;
+            else if (opndxV2[i].base_reg && (GetValueSp(opndxV2[i].base_reg->tokval) & (OP_XMM | OP_YMM | OP_ZMM)))
+                vsib = opndxV2[i].base_reg;
+        }
+        /* Gather overlap causes #UD. Compare physical vector numbers across
+         * XMM/YMM/ZMM widths. Only VEX uses a vector mask in operand 3. */
+        if (vsib && CodeInfoV2.token <= T_VGATHERQPS && opndCount >= 2 && opndxV2[0].base_reg) {
+            int dst = GetRegNo(opndxV2[0].base_reg->tokval);
+            int idx = GetRegNo(vsib->tokval);
+            int mask = (opndCount == 3 && opndxV2[2].base_reg) ? GetRegNo(opndxV2[2].base_reg->tokval) : -1;
+            if (dst == idx || dst == mask || idx == mask) {
+                temp = EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);
+                goto nopor;
+            }
         }
         if (!vsib || (decoflags & 0x80) || broadflags) {
             temp = EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);

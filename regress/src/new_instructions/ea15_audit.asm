@@ -1,0 +1,61 @@
+.x64
+option evex:1
+_TEXT segment use64
+vgatherdps ymm15, dword ptr [eax+ymm5*4+127], ymm13
+vgatherdps ymm7, dword ptr [rax+ymm14*4-129], ymm15
+vgatherdps ymm7, dword ptr [rbp+ymm5*4+4096], ymm15
+vgatherdps ymm15, dword ptr [rax+ymm14*4+32], ymm13
+vgatherdps ymm7, dword ptr [eax+ymm9*4+4], ymm15
+vgatherdps ymm15, dword ptr [rbp+ymm5*4], ymm13
+vgatherdps ymm15, dword ptr [eax+ymm9*4+4096], ymm13
+vgatherdps ymm7, dword ptr [rax+ymm6*4-512], ymm15
+vgatherdps ymm7, dword ptr [rbp+ymm9*4+32], ymm15
+vgatherdps ymm7, dword ptr [rax+ymm6*4+127], ymm15
+vgatherdps ymm7, dword ptr [rbp+ymm9*4+256], ymm15
+vgatherdps ymm15, dword ptr [rax+ymm6*4-516], ymm13
+vgatherdps ymm7, dword ptr [eax+ymm5*4+128], ymm15
+vgatherdps ymm15, dword ptr [eax+ymm9*4+1], ymm13
+vgatherdps ymm7, dword ptr [rax+ymm6*4+128], ymm15
+vgatherdps ymm7, dword ptr [rbp+ymm9*4+512], ymm15
+vgatherdps ymm7, dword ptr [eax+ymm9*4-512], ymm15
+vgatherdps ymm15, dword ptr [rbp+ymm5*4+12], ymm13
+vgatherdps ymm15, dword ptr [eax+ymm9*4-1], ymm13
+vgatherdps ymm15, dword ptr [rax+ymm14*4+508], ymm13
+vgatherdps ymm7, dword ptr [eax+ymm9*4-516], ymm15
+vgatherdps ymm15, dword ptr [rbp+ymm5*4-12], ymm13
+vgatherdps ymm7, dword ptr [rax+ymm14*4+1], ymm15
+vgatherdps ymm7, dword ptr [rbp+ymm5*4-129], ymm15
+vgatherdps ymm15, dword ptr [rax+ymm14*4+512], ymm13
+vgatherdps ymm15, dword ptr [eax+ymm5*4+2], ymm13
+vgatherdps ymm7, dword ptr [rax+ymm14*4-1], ymm15
+vgatherdps ymm7, dword ptr [rbp+ymm5*4+64], ymm15
+vgatherdps xmm15, dword ptr [eax+xmm5*4+127], xmm13
+vgatherdps xmm7, dword ptr [rax+xmm14*4-129], xmm15
+vgatherdps xmm7, dword ptr [rbp+xmm5*4+4096], xmm15
+vgatherdps xmm15, dword ptr [rax+xmm14*4+32], xmm13
+vgatherdps xmm7, dword ptr [eax+xmm9*4+4], xmm15
+vgatherdps xmm15, dword ptr [rbp+xmm5*4], xmm13
+vgatherdps xmm15, dword ptr [eax+xmm9*4+4096], xmm13
+vgatherdps xmm7, dword ptr [rax+xmm6*4-512], xmm15
+vgatherdps xmm7, dword ptr [rbp+xmm9*4+32], xmm15
+vgatherdps xmm7, dword ptr [rax+xmm6*4+127], xmm15
+vgatherdps xmm7, dword ptr [rbp+xmm9*4+256], xmm15
+vgatherdps xmm15, dword ptr [rax+xmm6*4-516], xmm13
+vgatherdps xmm7, dword ptr [eax+xmm5*4+128], xmm15
+vgatherdps xmm15, dword ptr [eax+xmm9*4+1], xmm13
+vgatherdps xmm7, dword ptr [rax+xmm6*4+128], xmm15
+vgatherdps xmm7, dword ptr [rbp+xmm9*4+512], xmm15
+vgatherdps xmm7, dword ptr [eax+xmm9*4-512], xmm15
+vgatherdps xmm15, dword ptr [rbp+xmm5*4+12], xmm13
+vgatherdps xmm15, dword ptr [eax+xmm9*4-1], xmm13
+vgatherdps xmm15, dword ptr [rax+xmm14*4+508], xmm13
+vgatherdps xmm7, dword ptr [eax+xmm9*4-516], xmm15
+vgatherdps xmm15, dword ptr [rbp+xmm5*4-12], xmm13
+vgatherdps xmm7, dword ptr [rax+xmm14*4+1], xmm15
+vgatherdps xmm7, dword ptr [rbp+xmm5*4-129], xmm15
+vgatherdps xmm15, dword ptr [rax+xmm14*4+512], xmm13
+vgatherdps xmm15, dword ptr [eax+xmm5*4+2], xmm13
+vgatherdps xmm7, dword ptr [rax+xmm14*4-1], xmm15
+vgatherdps xmm7, dword ptr [rbp+xmm5*4+64], xmm15
+_TEXT ends
+end

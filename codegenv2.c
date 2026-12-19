@@ -832,7 +832,10 @@ void BuildVEX(bool* needVex, unsigned char* vexSize, unsigned char* vexBytes, st
 	{
 		if (opnd[0].base_reg && GetRegisterNo(opnd[0].base_reg) > 7)
 			VEXr = 0; /* REG_DST requires R~ extension */
-		if (opnd[instr->srcidx].base_reg && !opnd[instr->srcidx].indirect && GetRegisterNo(opnd[instr->srcidx].base_reg) > 7)
+		/* For VSIB gathers srcidx names the mask in VEX.vvvv.
+		   Only BuildMemoryEncoding supplies the base extension. */
+		if (!(instr->vexflags & VEX_VSIB) && opnd[instr->srcidx].base_reg &&
+			!opnd[instr->srcidx].indirect && GetRegisterNo(opnd[instr->srcidx].base_reg) > 7)
 			VEXb = 0; /* RM_SRC requires B~ extension */
 	}
 	else if (instr->op_dir == RM_DST)
@@ -1320,6 +1323,10 @@ int BuildMemoryEncoding(unsigned char* pmodRM, unsigned char* pSIB, unsigned cha
 		return returnASO;
 	}
 
+	/* Without a base, the GPR index selects the address size. */
+	if (ModuleInfo.Ofssize == USE64 && baseRegNo == 17 && idxRegSize == 4)
+		returnASO = 1;
+
 	/* If the memory address refers to a symbol indirectly.. */
 	if (opExpr[instr->memOpnd].sym && opExpr[instr->memOpnd].kind == EXPR_ADDR)
 	{
@@ -1327,7 +1334,7 @@ int BuildMemoryEncoding(unsigned char* pmodRM, unsigned char* pSIB, unsigned cha
 
 		/* For 64bit mode, all symbol references are RIP relative, unless the symbol is on the stack.
 		   EXCEPT, if the memory address includes a register. */
-		if (ModuleInfo.Ofssize == USE64 && opExpr[instr->memOpnd].sym->state != SYM_STACK && baseRegNo == 0x11)
+		if (ModuleInfo.Ofssize == USE64 && opExpr[instr->memOpnd].sym->state != SYM_STACK && baseRegNo == 0x11 && idxRegNo == 0x11)
 		{
 			baseRegNo = 16;
 		}

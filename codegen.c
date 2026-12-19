@@ -278,6 +278,15 @@ static uint_8 conversion_evex_p2(const struct code_info *info, uint_8 p2)
     return p2;
 }
 
+/* A SIB base of 5 means no base only with mod=00. Changing mod
+   * would introduce EBP/RBP or R13, even for an unscaled disp32. */
+static bool index_only_sib(const struct code_info *CodeInfo)
+{
+  return CodeInfo->basereg == 0xff && CodeInfo->indexreg != 0xff &&
+      (CodeInfo->sib & BIT_012) == RM_D32 &&
+      ((CodeInfo->opnd[OPND1].type | CodeInfo->opnd[OPND2].type) & OP_M_ANY);
+}
+
 static void output_opc(struct code_info *CodeInfo)
 /**************************************************/
 /*
@@ -302,6 +311,7 @@ static void output_opc(struct code_info *CodeInfo)
   int              rn;
   unsigned char    c;
   int_8            comprdsp = 0;
+  const bool index_only = index_only_sib(CodeInfo);
 
   DebugMsg1(("output_opc enter, ins.opc/rm=%X/%X, byte1_info=%X CodeInfo->rm=%X opsiz=%u\n", ins->opcode, ins->rm_byte, ins->byte1_info, CodeInfo->rm_byte, CodeInfo->prefix.opsiz));
   /* A conversion memory operand has a data width, not its base GPR's type. */
@@ -696,7 +706,7 @@ static void output_opc(struct code_info *CodeInfo)
         if (CodeInfo->evex_flag == TRUE) {
           if (CodeInfo->opnd[OPND2].type & OP_M_ANY){
             CodeInfo->prefix.rex |= EVEX_P0XMASK;  /* set X in RXB */
-            if (CodeInfo->opnd[OPND2].data32l){
+            if (!index_only && CodeInfo->opnd[OPND2].data32l){
               CodeInfo->rm_byte &= ~MOD_11;          /* clear MOD    */
               CodeInfo->rm_byte |= MOD_10;           /* set disp32   */
               }
@@ -761,11 +771,6 @@ static void output_opc(struct code_info *CodeInfo)
       if (CodeInfo->reg1 <= 15 && CodeInfo->reg3 <= 15 && CodeInfo->zreg == 0) /* fix for ZMM v2.38 */
         CodeInfo->evex_flag = 0;
       else EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);
-      /* Check if any pair of the index, mask, or destination registers are not the same,
-        otherwise this instruction results a GP fault. v2.38 */
-      if (CodeInfo->reg1 == CodeInfo->reg3 || CodeInfo->reg1 == CodeInfo->indexreg||
-          CodeInfo->reg3 == CodeInfo->indexreg)
-          EmitError(INVALID_COMBINATION_OF_OPCODE_AND_OPERANDS);
       }
     }
     /* All these instrctions need a Kn mask register present, v2.38 */
@@ -1040,8 +1045,11 @@ static void output_opc(struct code_info *CodeInfo)
               }
               if ((CodeInfo->token == T_VMOVNTPD)||(CodeInfo->token == T_VMOVNTPS)||                                
                 (CodeInfo->token >= T_VPMOVQB)&&(CodeInfo->token <= T_VPMOVUSWB)){
-                if (CodeInfo->reg2 <= 15) byte1 |= EVEX_P0R1MASK;
-                else byte1 &= ~EVEX_P0R1MASK;
+                /* R' belongs to the opcode map in VEX. */
+                if (CodeInfo->evex_flag) {
+                  if (CodeInfo->reg2 <= 15) byte1 |= EVEX_P0R1MASK;
+                  else byte1 &= ~EVEX_P0R1MASK;
+                }
                 if ((CodeInfo->reg2 <= 7) || (CodeInfo->reg2 >= 16 && CodeInfo->reg2 <= 23))
                   byte1 |= EVEX_P0RMASK;
                 else byte1 &= ~EVEX_P0RMASK;
@@ -1215,6 +1223,9 @@ static void output_opc(struct code_info *CodeInfo)
                   byte1 |= 0x80;
               if (CodeInfo->evex_flag)
                   byte1 = fixed_evex_extensions(CodeInfo, memory_evex_extensions(CodeInfo, byte1));
+              if (CodeInfo->evex_flag && (CodeInfo->token == T_VPSLLDQ || CodeInfo->token == T_VPSRLDQ))
+                  byte1 |= EVEX_P0RMASK | EVEX_P0R1MASK;
+              if (index_only) byte1 |= EVEX_P0BMASK;
               OutputCodeByte( byte1 );
               if (CodeInfo->opnd[OPND2].type & OP_I8_U){
                 /* prevent immediate data for KMOV instruction v2.38 */
@@ -1508,6 +1519,9 @@ static void output_opc(struct code_info *CodeInfo)
           /* VPEXTRW requires pp=66 and W=0 in VEX and EVEX forms. */
           if (CodeInfo->token == T_VPEXTRW)
               lbyte = (lbyte & ~(EVEX_P1WMASK | 0x03)) | 0x01;
+            /* VEX.W is ignored for non-temporal packed stores. */
+            if (!CodeInfo->evex_flag && (CodeInfo->token == T_VMOVNTPD || CodeInfo->token == T_VMOVNTPS))
+                lbyte &= ~EVEX_P1WMASK;
           CodeInfo->evex_p1 = lbyte;
             OutputCodeByte( lbyte );
             if (CodeInfo->evex_flag  ){
@@ -2000,6 +2014,9 @@ static void output_opc(struct code_info *CodeInfo)
           CodeInfo->evex_p0 |= EVEX_P0XMASK;
           }
         CodeInfo->evex_p0 = fixed_evex_extensions(CodeInfo, memory_evex_extensions(CodeInfo, CodeInfo->evex_p0));
+        if (CodeInfo->token == T_VPSLLDQ || CodeInfo->token == T_VPSRLDQ)
+            CodeInfo->evex_p0 |= EVEX_P0RMASK | EVEX_P0R1MASK;
+        if (index_only) CodeInfo->evex_p0 |= EVEX_P0BMASK;
         OutputCodeByte(CodeInfo->evex_p0);
 			}
 			else {
@@ -2186,6 +2203,9 @@ static void output_opc(struct code_info *CodeInfo)
           /* VPEXTRW requires pp=66 and W=0 in VEX and EVEX forms. */
           if (CodeInfo->token == T_VPEXTRW)
               lbyte = (lbyte & ~((CodeInfo->evex_flag ? EVEX_P1WMASK : 0) | 0x03)) | 0x01;
+          /* C5.R is inverted and unused for a ModRM opcode extension. */
+          if (!CodeInfo->evex_flag && (CodeInfo->token == T_VPSLLDQ || CodeInfo->token == T_VPSRLDQ))
+              lbyte |= 0x80;
           CodeInfo->evex_p1 = lbyte;
           OutputCodeByte( lbyte );
           if (CodeInfo->evex_flag) {
@@ -2878,9 +2898,9 @@ static void output_opc(struct code_info *CodeInfo)
             CodeInfo->rm_byte = tmp;
           }
         }
-        if (CodeInfo->token >= T_VPGATHERDD && CodeInfo->token <= T_VSCATTERQPD &&
-            CodeInfo->basereg == 0xff) {
-            tmp &= ~0xc0; /* Index-only VSIB requires mod=00 and disp32. */
+        if (index_only || (CodeInfo->token >= T_VPGATHERDD && CodeInfo->token <= T_VSCATTERQPD &&
+            CodeInfo->basereg == 0xff)) {
+            tmp &= ~0xc0; /* Index-only SIB and VSIB require mod=00 and disp32. */
             CodeInfo->rm_byte = tmp;
         }
 		    OutputCodeByte( tmp );
@@ -3072,13 +3092,13 @@ static void output_data(struct code_info *CodeInfo, enum operand_type determinan
       }
     }
         /* if the TupleType is present output only 1 byte for the multiplier */
-        if ((CodeInfo->tuple)&&(CodeInfo->opnd[OPND2].type != OP_I8)) {
+        if (CodeInfo->tuple && (determinant & OP_M_ANY) && CodeInfo->opnd[OPND2].type != OP_I8) {
           OutputByte(CodeInfo->opnd[index].data32l);
         }
 		else
 		{
 			/* UASM 2.43 in the event of optimised signed byte displacement, only output single low byte */
-			if (CodeInfo->token == T_VMOVDQA || CodeInfo->token == T_VMOVDQU)
+			if ((CodeInfo->token == T_VMOVDQA || CodeInfo->token == T_VMOVDQU) && !index_only_sib(CodeInfo))
 			{
 				if ((CodeInfo->opnd[OPND2].type & OP_M_ANY) && (CodeInfo->opnd[OPND2].data32l >= -128) && (CodeInfo->opnd[OPND2].data32l < 128))
 				{
