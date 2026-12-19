@@ -2114,6 +2114,8 @@ insx(VSM3MSG2, vsm3msg2, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AV
 insx(VSM3RNDS2, vsm3rnds2, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AVX, 2, RWF_VEX)
 insx(VSM4KEY4, vsm4key4, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AVX, 2, RWF_VEX)
 insx(VSM4RNDS4, vsm4rnds4, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AVX, 2, RWF_VEX)
+insx(VP2INTERSECTD, vp2intersectd, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AVX, 2, RWF_VEX)
+insx(VP2INTERSECTQ, vp2intersectq, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AVX, 2, RWF_VEX)
 insx(VPCOMPRESSB, vpcompressb, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AVX, 2, RWF_VEX)
 insx(VPCOMPRESSW, vpcompressw, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AVX, 2, RWF_VEX)
 insx(VPEXPANDB, vpexpandb, OpCls(K, K, NONE), F_0F, 1, 0, 0x99, 0x00, P_686 | P_AVX, 2, RWF_VEX)

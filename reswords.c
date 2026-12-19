@@ -958,6 +958,8 @@ VX_LL|VX_L,      /* VPMULTISHIFTQB */
     VX_LL | VX_L, /* VSM3RNDS2 */
     VX_LL | VX_L, /* VSM4KEY4 */
     VX_LL | VX_L, /* VSM4RNDS4 */
+    VX_LL | VX_L, /* VP2INTERSECTD */
+    VX_LL | VX_L, /* VP2INTERSECTQ */
     VX_LL | VX_L, /* VPCOMPRESSB */
     VX_LL | VX_L, /* VPCOMPRESSW */
     VX_LL | VX_L, /* VPEXPANDB */

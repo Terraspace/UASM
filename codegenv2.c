@@ -1737,10 +1737,10 @@ ret_code CodeGenV2(const char* instr, struct code_info* CodeInfo, uint_32 oldofs
 
 	/* These conversions/crypto forms have fixed memory widths. Do not let
 	 * the generic M_ANY fallback silently accept a wrong explicit PTR size. */
-	if (matchedInstr && CodeInfo->token >= T_VBCSTNEBF162PS && CodeInfo->token <= T_VSM4RNDS4 &&
+	if (matchedInstr && CodeInfo->token >= T_VBCSTNEBF162PS && CodeInfo->token <= T_VP2INTERSECTQ &&
 		matchedInstr->memOpnd != NO_MEM) {
 		unsigned mi = matchedInstr->memOpnd;
-		unsigned expected = broadflags ? 4 : matchedInstr->op_size;
+		unsigned expected = broadflags ? (CodeInfo->token == T_VP2INTERSECTQ ? 8 : 4) : matchedInstr->op_size;
 		if (CodeInfo->token == T_VBCSTNEBF162PS || CodeInfo->token == T_VBCSTNESH2PS)
 			expected = 2;
 		if (opExpr[mi].explicit && SizeFromMemtype(opExpr[mi].mem_type, CodeInfo->Ofssize, opExpr[mi].sym) != expected)

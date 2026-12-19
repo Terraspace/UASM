@@ -1308,10 +1308,9 @@ int Tokenize( char *line, unsigned int start, struct asm_tok tokenarray[], unsig
               while (isspace(*input1))
                 input1++;
               p.input = input1;        /* skip '{evex}' */
-              goto nobcst;
             }
           }
-		  else if (*p.input == 'v' || *p.input == 'V') {
+          if (*p.input == 'v' || *p.input == 'V') {
             /* Implement ml64 BCST for broadcast */
             /* BCST is an operand token, not part of a mnemonic or symbol. */
             for (p1 = p.input; *p1 && !isspace(*p1); p1++)
@@ -1331,9 +1330,10 @@ int Tokenize( char *line, unsigned int start, struct asm_tok tokenarray[], unsig
               while (isspace(*p1)) p1++;
               /* find which register is used */
               if (*p1 == 'k' || *p1 == 'K') {      /* check if it is mask register */
-                if ((*(p1 + 1) >= '1') && (*(p1 + 1) <= '7')) {
+                if (p1[1] >= '0' && p1[1] <= '7') { /* K0 is a valid destination. */
                   p1++;                            /* skip register number */
-                  while (*p1 != ',') p1++;          /* find the comma  */
+                  while (p1 < input1 && *p1 != ',') p1++;
+                  if (p1 == input1) goto nobcst;
                   p1++;                            /* skip the comma  */
                   while (isspace(*p1)) p1++;       /* skip the space  */
                 }

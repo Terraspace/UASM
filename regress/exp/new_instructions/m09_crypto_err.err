@@ -7,6 +7,6 @@
 ..\src\new_instructions\m09_crypto_err.asm(12) : Error A2049: Invalid instruction operands
 ..\src\new_instructions\m09_crypto_err.asm(13) : Error A2049: Invalid instruction operands
 ..\src\new_instructions\m09_crypto_err.asm(14) : Error A2049: Invalid instruction operands
-..\src\new_instructions\m09_crypto_err.asm(15) : Error A2302: Not possible to EVEX encode requested instruction
-..\src\new_instructions\m09_crypto_err.asm(16) : Error A2302: Not possible to EVEX encode requested instruction
+..\src\new_instructions\m09_crypto_err.asm(15) : Error A2300: EVEX decorator not supported
+..\src\new_instructions\m09_crypto_err.asm(16) : Error A2049: Invalid instruction operands
 ..\src\new_instructions\m09_crypto_err.asm(17) : Error A2302: Not possible to EVEX encode requested instruction
