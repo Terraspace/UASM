@@ -267,6 +267,14 @@ static uint_8 conversion_evex_p2(const struct code_info *info, uint_8 p2)
         else if (info->r1type == OP_ZMM) p2 |= EVEX_P2L1MASK;
         else if (info->r1type == OP_YMM) p2 |= EVEX_P2LMASK;
     }
+    /* Full-width memory sources take EVEX.L'L from the destination. */
+    if ((info->token == T_VCVTUDQ2PS || info->token == T_VCVTUQQ2PD ||
+         info->token == T_VPSHUFHW || info->token == T_VPSHUFLW) &&
+        (info->opnd[OPND2].type & OP_M_ANY) && !info->evex_sae) {
+        p2 &= ~EVEX_P2LLMASK;
+        if (info->r1type == OP_YMM) p2 |= EVEX_P2LMASK;
+        if (info->r1type == OP_ZMM) p2 |= EVEX_P2L1MASK;
+    }
     return p2;
 }
 
@@ -2271,7 +2279,8 @@ static void output_opc(struct code_info *CodeInfo)
                   }
                   
                   else{
-                    if (CodeInfo->token < T_VPSLLD && CodeInfo->token > T_VPRORVQ)
+                    if (CodeInfo->token < T_VPSLLD && CodeInfo->token > T_VPRORVQ &&
+                        !(CodeInfo->token == T_VPSLLW && CodeInfo->mem_type == MT_OWORD))
                     EmitError(INVALID_OPERAND_SIZE);
                     }
                 }
